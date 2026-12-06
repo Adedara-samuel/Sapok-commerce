@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "../db";
+import { dayKeys } from "@/lib/range";
 
 /**
  * Platform metrics for SAPOK TECH. Revenue figures here are SUBSCRIPTION revenue
@@ -59,16 +60,13 @@ export async function platformOverview(range: { from: Date; to: Date }) {
   const ts = Object.fromEntries(tenantStatus.map((t) => [t.status, t._count._all])) as Record<string, number>;
   const ls = Object.fromEntries(licenseStatus.map((t) => [t.status, t._count._all])) as Record<string, number>;
 
-  const days = Math.max(1, Math.round((range.to.getTime() - range.from.getTime()) / 86_400_000));
   const revenueSeries: { date: string; revenue: number; vendors: number }[] = [];
   let cumulativeVendors = await db.tenant.count({ where: { deletedAt: null, createdAt: { lt: range.from } } });
-  for (let i = 0; i <= days; i++) {
-    const d = new Date(range.from.getTime() + i * 86_400_000);
-    const key = d.toISOString().slice(0, 10);
-    const r = revenueDaily.find((x) => new Date(x.day).toISOString().slice(0, 10) === key);
-    const v = vendorDaily.find((x) => new Date(x.day).toISOString().slice(0, 10) === key);
-    cumulativeVendors += Number(v?.count ?? 0);
-    revenueSeries.push({ date: key, revenue: Number(r?.amount ?? 0), vendors: cumulativeVendors });
+  const revByDay = new Map(revenueDaily.map((x) => [new Date(x.day).toISOString().slice(0, 10), Number(x.amount)]));
+  const vendorsByDay = new Map(vendorDaily.map((x) => [new Date(x.day).toISOString().slice(0, 10), Number(x.count)]));
+  for (const key of dayKeys(range.from, range.to)) {
+    cumulativeVendors += vendorsByDay.get(key) ?? 0;
+    revenueSeries.push({ date: key, revenue: revByDay.get(key) ?? 0, vendors: cumulativeVendors });
   }
 
   const renewalStats = { success: 0, failed: 0 };
