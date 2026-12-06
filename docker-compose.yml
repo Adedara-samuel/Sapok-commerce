@@ -1,0 +1,62 @@
+# SAPOK COMMERCE — local infrastructure.
+#   docker compose up -d postgres redis        # dev: app runs natively with `pnpm dev`
+#   docker compose --profile full up -d        # everything containerized, including the app
+name: sapok-commerce
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sapok-commerce-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sapok_commerce}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sapok_commerce_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-sapok_commerce}
+    ports:
+      - "${POSTGRES_PORT:-5435}:5432"
+    volumes:
+      - sapok_commerce_postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sapok_commerce} -d ${POSTGRES_DB:-sapok_commerce}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: sapok-commerce-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6381}:6379"
+    volumes:
+      - sapok_commerce_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sapok-commerce-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-sapok_commerce}:${POSTGRES_PASSWORD:-sapok_commerce_dev_password}@postgres:5432/${POSTGRES_DB:-sapok_commerce}?schema=public
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    profiles: ["full"]
+
+volumes:
+  sapok_commerce_postgres_data:
+  sapok_commerce_redis_data:
