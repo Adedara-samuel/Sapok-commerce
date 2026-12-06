@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Check, Copy, MailWarning } from "lucide-react";
 import { toast } from "sonner";
 import { subdomainFromBusinessName } from "@/lib/slug";
@@ -19,7 +18,6 @@ import { cn } from "@/lib/utils";
 type PlanOpt = { id: string; name: string; trialDays: number; priceLabel: string };
 
 export function CreateVendorForm({ plans, rootDomain, emailConfigured, approvalRequired }: { plans: PlanOpt[]; rootDomain: string; emailConfigured: boolean; approvalRequired: boolean }) {
-  const router = useRouter();
   const [f, setF] = React.useState({
     businessName: "",
     ownerName: "",
@@ -50,7 +48,7 @@ export function CreateVendorForm({ plans, rootDomain, emailConfigured, approvalR
 
   const template = getTemplate(templateForCategory(f.category));
 
-  if (created) return <CreatedPanel {...created} businessName={f.businessName} onAnother={() => router.refresh()} />;
+  if (created) return <CreatedPanel {...created} businessName={f.businessName} />;
 
   return (
     <form
@@ -161,7 +159,16 @@ export function CreateVendorForm({ plans, rootDomain, emailConfigured, approvalR
                   key={p.id}
                   className={cn("flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 transition-colors", f.planId === p.id ? "border-brand bg-brand-soft/50" : "border-line hover:border-line-strong")}
                 >
-                  <input type="radio" name="planId" value={p.id} checked={f.planId === p.id} onChange={() => set("planId", p.id)} className="mt-1 accent-[var(--brand)]" />
+                  <input type="radio" name="planId" value={p.id} checked={f.planId === p.id} onChange={() => set("planId", p.id)} className="peer sr-only" />
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border peer-focus-visible:ring-3 peer-focus-visible:ring-brand/30",
+                      f.planId === p.id ? "border-brand bg-brand" : "border-line-strong bg-surface",
+                    )}
+                  >
+                    {f.planId === p.id && <span className="size-1.5 rounded-full bg-brand-ink" />}
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2 text-sm font-medium text-ink">
                       {p.name}
@@ -201,7 +208,7 @@ export function CreateVendorForm({ plans, rootDomain, emailConfigured, approvalR
   );
 }
 
-function CreatedPanel({ id, invitationUrl, emailDelivered, businessName }: { id: string; invitationUrl: string; emailDelivered: boolean; businessName: string; onAnother: () => void }) {
+function CreatedPanel({ id, invitationUrl, emailDelivered, businessName }: { id: string; invitationUrl: string; emailDelivered: boolean; businessName: string }) {
   const [copied, setCopied] = React.useState(false);
   return (
     <Card className="mx-auto max-w-xl">
