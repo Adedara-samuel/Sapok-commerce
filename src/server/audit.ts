@@ -25,6 +25,7 @@ export async function audit(
     data: {
       actorType: entry.actor.type,
       actorId: entry.actor.id ?? null,
+      actorName: entry.actor.name ?? null,
       action: entry.action,
       entityType: entry.entityType,
       entityId: entry.entityId ?? null,

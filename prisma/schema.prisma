@@ -382,6 +382,7 @@ model AuditLog {
   tenantId   String?  @db.Uuid
   actorType  String   // platform_user | vendor_user | customer | system
   actorId    String?  @db.Uuid
+  actorName  String?
   action     String
   entityType String
   entityId   String?
