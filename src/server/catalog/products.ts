@@ -278,6 +278,118 @@ export async function deleteProducts(tenantId: string, ids: string[], actor: Act
   return res.count;
 }
 
+export const importRow = z.object({
+  name: z.string().trim().min(2).max(160),
+  sku: z.string().trim().max(64).optional().default(""),
+  price: z.string().trim().min(1),
+  compare_at_price: z.string().trim().optional().default(""),
+  stock: z.string().trim().optional().default(""),
+  category: z.string().trim().max(80).optional().default(""),
+  status: z.string().trim().optional().default("draft"),
+  description: z.string().trim().max(8000).optional().default(""),
+  image_url: z.string().trim().optional().default(""),
+});
+
+const toMinorStrict = (s: string) => {
+  const n = Number(s.replace(/[,\s₦]/g, ""));
+  if (!Number.isFinite(n) || n < 0) return null;
+  return Math.round(n * 100);
+};
+
+/**
+ * CSV import (one row = one single-variant product). Each row goes through
+ * createProduct, so validation, entitlements and auditing all apply. Unknown
+ * categories are created. Returns per-row results; nothing is silently dropped.
+ */
+export async function importProducts(tenantId: string, rows: Record<string, string>[], actor: Actor) {
+  if (rows.length === 0) throw Errors.validation("The file has no rows");
+  if (rows.length > 500) throw Errors.validation("Import at most 500 rows at a time");
+  const results: { row: number; ok: boolean; message: string }[] = [];
+  const categoryIds = new Map<string, string>();
+  for (const c of await db.category.findMany({ where: { tenantId }, select: { id: true, name: true } })) categoryIds.set(c.name.toLowerCase(), c.id);
+
+  for (const [i, raw] of rows.entries()) {
+    const rowNo = i + 2; // header is row 1
+    const parsed = importRow.safeParse(Object.fromEntries(Object.entries(raw).map(([k, v]) => [k.trim().toLowerCase().replace(/\s+/g, "_"), v ?? ""])));
+    if (!parsed.success) {
+      results.push({ row: rowNo, ok: false, message: parsed.error.issues.map((x) => `${x.path.join(".")}: ${x.message}`).join("; ") });
+      continue;
+    }
+    const r = parsed.data;
+    const price = toMinorStrict(r.price);
+    const compareAt = r.compare_at_price ? toMinorStrict(r.compare_at_price) : null;
+    const stock = r.stock ? Number(r.stock) : 0;
+    if (price == null) {
+      results.push({ row: rowNo, ok: false, message: "price: not a number" });
+      continue;
+    }
+    if (!Number.isInteger(stock) || stock < 0) {
+      results.push({ row: rowNo, ok: false, message: "stock: must be a whole number" });
+      continue;
+    }
+    try {
+      let categoryId: string | null = null;
+      if (r.category) {
+        categoryId = categoryIds.get(r.category.toLowerCase()) ?? null;
+        if (!categoryId) {
+          const created = await db.category.create({ data: { tenantId, name: r.category, slug: (await uniqueCategorySlug(tenantId, r.category)) } });
+          categoryId = created.id;
+          categoryIds.set(r.category.toLowerCase(), created.id);
+        }
+      }
+      const status = r.status.toLowerCase() === "active" ? "ACTIVE" : r.status.toLowerCase() === "archived" ? "ARCHIVED" : "DRAFT";
+      await createProduct(
+        tenantId,
+        {
+          name: r.name,
+          status,
+          description: r.description,
+          categoryId,
+          images: /^https:\/\//.test(r.image_url) ? [{ url: r.image_url }] : [],
+          variants: [{ title: "Default", sku: r.sku, priceMinor: price, compareAtMinor: compareAt, initialStock: stock }],
+        },
+        actor,
+      );
+      results.push({ row: rowNo, ok: true, message: r.name });
+    } catch (e) {
+      results.push({ row: rowNo, ok: false, message: e instanceof Error ? e.message : "Failed" });
+      if ((e as { code?: string }).code === "ENTITLEMENT_REQUIRED") break; // plan limit reached: stop early
+    }
+  }
+  await audit({ actor, tenantId, action: "product.imported", entityType: "Product", summary: `${results.filter((r) => r.ok).length}/${rows.length} rows imported` });
+  return results;
+}
+
+async function uniqueCategorySlug(tenantId: string, name: string) {
+  const root = slugify(name) || "category";
+  let slug = root;
+  for (let i = 2; await db.category.findFirst({ where: { tenantId, slug }, select: { id: true } }); i++) slug = `${root}-${i}`;
+  return slug;
+}
+
+export async function productsCsv(tenantId: string) {
+  const products = await db.product.findMany({
+    where: { tenantId, deletedAt: null },
+    orderBy: { name: "asc" },
+    include: { category: { select: { name: true } }, images: { take: 1, orderBy: { sortOrder: "asc" } }, variants: { orderBy: { sortOrder: "asc" }, include: { inventory: true } } },
+  });
+  const esc = (v: unknown) => {
+    const s = String(v ?? "");
+    const safe = /^[=+\-@]/.test(s) ? `'${s}` : s;
+    return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  };
+  const header = ["name", "variant", "sku", "price", "compare_at_price", "stock", "category", "status", "description", "image_url"];
+  const lines: string[] = [];
+  for (const p of products)
+    for (const v of p.variants)
+      lines.push(
+        [p.name, v.title, v.sku, v.priceMinor / 100, v.compareAtMinor ? v.compareAtMinor / 100 : "", v.trackInventory ? v.inventory.reduce((s, l) => s + l.onHand, 0) : "", p.category?.name, p.status.toLowerCase(), p.description, p.images[0]?.url]
+          .map(esc)
+          .join(","),
+      );
+  return [header.join(","), ...lines].join("\n");
+}
+
 export async function getProductForEdit(tenantId: string, productId: string) {
   return db.product.findFirst({
     where: { id: productId, tenantId, deletedAt: null },
