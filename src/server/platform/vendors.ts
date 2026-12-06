@@ -262,6 +262,29 @@ export async function resetVendorAccess(tenantId: string, actor: Actor & { type:
   return { url, delivered: res.delivered, kind: purpose };
 }
 
+export async function getVendorDetail(tenantId: string) {
+  const tenant = await db.tenant.findFirst({
+    where: { id: tenantId, deletedAt: null },
+    include: {
+      domains: { orderBy: [{ isPrimary: "desc" }, { createdAt: "desc" }] },
+      license: { include: { events: { orderBy: { createdAt: "desc" }, take: 15 } } },
+      subscriptions: { orderBy: { createdAt: "desc" }, take: 5, include: { plan: { select: { name: true } } } },
+      store: { select: { isOnline: true, name: true } },
+      vendorUsers: { where: { isOwner: true }, select: { id: true, name: true, email: true, status: true, lastLoginAt: true } },
+      _count: { select: { products: true, orders: true, vendorUsers: true } },
+    },
+  });
+  if (!tenant) return null;
+  const [transactions, activity, plan, gmv, customers] = await Promise.all([
+    db.subscriptionTransaction.findMany({ where: { tenantId }, orderBy: { createdAt: "desc" }, take: 10 }),
+    db.auditLog.findMany({ where: { tenantId }, orderBy: { createdAt: "desc" }, take: 15 }),
+    tenant.license?.planId ? db.subscriptionPlan.findUnique({ where: { id: tenant.license.planId }, select: { id: true, name: true } }) : null,
+    db.order.aggregate({ where: { tenantId, paymentStatus: { in: ["PAID", "PARTIALLY_REFUNDED"] } }, _sum: { totalMinor: true } }),
+    db.customerStoreMembership.count({ where: { tenantId } }),
+  ]);
+  return { tenant, owner: tenant.vendorUsers[0] ?? null, transactions, activity, plan, gmvMinor: gmv._sum.totalMinor ?? 0, customers };
+}
+
 export async function listVendors(q: { search?: string; status?: string; category?: string; plan?: string; page?: number; pageSize?: number }) {
   const page = Math.max(1, q.page ?? 1);
   const pageSize = Math.min(100, q.pageSize ?? 20);
