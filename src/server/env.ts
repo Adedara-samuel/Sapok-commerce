@@ -1,0 +1,73 @@
+import "server-only";
+import { z } from "zod";
+
+/**
+ * Validated server environment. Secrets live only here (never NEXT_PUBLIC_*).
+ * Optional integrations are reported via `integrations()` so the UI can show
+ * honest "not configured" states instead of pretending they work.
+ */
+const schema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  DATABASE_URL: z.string().optional(),
+  REDIS_URL: z.string().optional().default(""),
+  ROOT_DOMAIN: z.string().default("localhost:3000"),
+  APP_HOSTS: z.string().default("localhost:3000"),
+  DEMO_HOST: z.string().default(""),
+  APP_URL: z.string().default("http://localhost:3000"),
+  STORE_PROTOCOL: z.enum(["http", "https"]).default("http"),
+  ENCRYPTION_KEY: z.string().optional().default(""),
+  PAYSTACK_SECRET_KEY: z.string().optional().default(""),
+  PAYSTACK_PUBLIC_KEY: z.string().optional().default(""),
+  PAYSTACK_BASE_URL: z.string().default("https://api.paystack.co"),
+  CLOUDINARY_CLOUD_NAME: z.string().optional().default(""),
+  CLOUDINARY_API_KEY: z.string().optional().default(""),
+  CLOUDINARY_API_SECRET: z.string().optional().default(""),
+  CLOUDINARY_UPLOAD_FOLDER: z.string().default("sapok-commerce"),
+  SMTP_HOST: z.string().optional().default(""),
+  SMTP_PORT: z.coerce.number().default(587),
+  SMTP_USER: z.string().optional().default(""),
+  SMTP_PASSWORD: z.string().optional().default(""),
+  SMTP_SECURE: z.string().default("false"),
+  EMAIL_FROM: z.string().default("SAPOK COMMERCE <no-reply@sapoktech.xyz>"),
+  WHATSAPP_PROVIDER: z.string().optional().default(""),
+  WHATSAPP_API_TOKEN: z.string().optional().default(""),
+  JOBS_SECRET: z.string().optional().default(""),
+  DEMO_ENABLED: z.string().default("true"),
+});
+
+export type Env = z.infer<typeof schema>;
+
+let cached: Env | null = null;
+
+export function env(): Env {
+  if (!cached) cached = schema.parse(process.env);
+  return cached;
+}
+
+export function appHosts(): string[] {
+  return env()
+    .APP_HOSTS.split(",")
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function integrations() {
+  const e = env();
+  return {
+    paystackPlatform: Boolean(e.PAYSTACK_SECRET_KEY),
+    cloudinary: Boolean(e.CLOUDINARY_CLOUD_NAME && e.CLOUDINARY_API_KEY && e.CLOUDINARY_API_SECRET),
+    email: Boolean(e.SMTP_HOST),
+    whatsapp: Boolean(e.WHATSAPP_PROVIDER && e.WHATSAPP_API_TOKEN),
+    redis: Boolean(e.REDIS_URL),
+    encryption: Boolean(e.ENCRYPTION_KEY),
+  };
+}
+
+/** Public URL of a store hostname. */
+export function storeUrl(hostname: string, path = "") {
+  return `${env().STORE_PROTOCOL}://${hostname}${path}`;
+}
+
+export function subdomainHost(label: string) {
+  return `${label}.${env().ROOT_DOMAIN}`.toLowerCase();
+}
