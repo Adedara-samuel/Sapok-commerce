@@ -1,4 +1,4 @@
-"use server";
+﻿"use server";
 
 import { redirect } from "next/navigation";
 import type { TicketStatus } from "@prisma/client";
@@ -84,17 +84,17 @@ export async function renameSubdomainAction(tenantId: string, label: string) {
 
 export async function savePlanAction(id: string | null, input: z.input<typeof planInput>) {
   return runAction(async () => {
-    const plan = await savePlan(id, input, await actor(["SUPER_ADMIN", "BILLING"]));
+    const plan = await savePlan(id, input, await actor(["SUPER_ADMIN", "FINANCE"]));
     return { id: plan.id };
   }, "Plan saved");
 }
 
 export async function setPlanActiveAction(id: string, isActive: boolean) {
-  return runAction(async () => setPlanActive(id, isActive, await actor(["SUPER_ADMIN", "BILLING"])), isActive ? "Plan activated" : "Plan hidden from new sign-ups");
+  return runAction(async () => setPlanActive(id, isActive, await actor(["SUPER_ADMIN", "FINANCE"])), isActive ? "Plan activated" : "Plan hidden from new sign-ups");
 }
 
 export async function adjustLicenseAction(tenantId: string, input: Parameters<typeof adminAdjustLicense>[1]) {
-  return runAction(async () => adminAdjustLicense(tenantId, input, await actor(["SUPER_ADMIN", "BILLING"])), "License updated");
+  return runAction(async () => adminAdjustLicense(tenantId, input, await actor(["SUPER_ADMIN", "FINANCE"])), "License updated");
 }
 
 /* Settings */
