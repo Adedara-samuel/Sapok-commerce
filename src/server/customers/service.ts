@@ -68,7 +68,6 @@ export async function getCustomerForVendor(tenantId: string, customerId: string)
   const orders = await db.order.findMany({ where: { tenantId, customerId }, orderBy: { placedAt: "desc" }, take: 50, include: { _count: { select: { items: true } } } });
   const paid = orders.filter((o) => o.paymentStatus === "PAID" || o.paymentStatus === "PARTIALLY_REFUNDED");
   // Addresses are shown only when used for an order at this store (data minimisation).
-  const usedAddressKeys = new Set(orders.map((o) => JSON.stringify(o.shippingAddress ?? null)));
   return {
     membership,
     customer: {
@@ -87,7 +86,6 @@ export async function getCustomerForVendor(tenantId: string, customerId: string)
       averageMinor: paid.length ? Math.round(paid.reduce((s, o) => s + o.totalMinor, 0) / paid.length) : 0,
       lastOrderAt: orders[0]?.placedAt ?? null,
     },
-    _usedAddressCount: usedAddressKeys.size,
   };
 }
 
