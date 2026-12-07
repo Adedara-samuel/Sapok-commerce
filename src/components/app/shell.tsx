@@ -9,6 +9,7 @@ import {
   BarChart3,
   Boxes,
   Building2,
+  CalendarCheck,
   CreditCard,
   ExternalLink,
   FileClock,
@@ -58,6 +59,7 @@ const ADMIN_NAV: NavGroup[] = [
   {
     label: "Operations",
     items: [
+      { href: "/demo-requests", label: "Demo requests", icon: CalendarCheck },
       { href: "/support", label: "Support", icon: LifeBuoy },
       { href: "/audit", label: "Audit log", icon: FileClock },
       { href: "/settings", label: "Settings", icon: Settings },

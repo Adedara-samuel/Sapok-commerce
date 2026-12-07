@@ -11,6 +11,7 @@ import { savePlan, setPlanActive, planInput } from "@/server/billing/plans";
 import { adminAdjustLicense } from "@/server/billing/subscriptions";
 import { savePlatformSettings, type PlatformSettings } from "@/server/platform/settings";
 import { replyTicket, setTicketStatus } from "@/server/support/service";
+import { updateDemoRequest } from "@/server/marketing/demo-requests";
 import { enforceRateLimit, LIMITS } from "@/server/rate-limit";
 import type { z } from "zod";
 
@@ -104,6 +105,12 @@ export async function saveSettingsAction(input: Partial<PlatformSettings>) {
     const a = await actor(["SUPER_ADMIN"]);
     await savePlatformSettings(input, a.id);
   }, "Settings saved");
+}
+
+/* Demo requests (leads from the marketing site) */
+
+export async function updateDemoRequestAction(id: string, input: { status?: "NEW" | "CONTACTED" | "SCHEDULED" | "CONVERTED" | "CLOSED"; notes?: string }) {
+  return runAction(async () => updateDemoRequest(id, input, await actor(["SUPER_ADMIN", "PLATFORM_ADMIN", "SUPPORT"])), "Demo request updated");
 }
 
 /* Support */
