@@ -1,0 +1,22 @@
+import { platformGateway } from "@/server/payments/gateways";
+import { handlePaystackWebhook } from "@/server/payments/webhooks";
+import { confirmSubscriptionPayment } from "@/server/billing/subscriptions";
+
+/** Paystack webhook for SAPOK TECH subscription payments (platform account). */
+export async function POST(req: Request) {
+  let gateway;
+  try {
+    gateway = platformGateway();
+  } catch {
+    return new Response("not configured", { status: 503 });
+  }
+  const rawBody = await req.text();
+  const out = await handlePaystackWebhook({
+    rawBody,
+    signature: req.headers.get("x-paystack-signature"),
+    scope: "platform",
+    gateway,
+    confirm: (reference) => confirmSubscriptionPayment(reference, gateway),
+  });
+  return new Response(out.body, { status: out.status });
+}
