@@ -39,6 +39,8 @@ type Ctx = {
   storeName: string;
   customer: { id: string; name: string; email: string } | null;
   paymentsReady: boolean;
+  /** "Continue with Google" start URL (without ?next); null when Google sign-in isn't available */
+  googleStartUrl: string | null;
   actions: StoreActions;
   href: (path: string) => string;
   cart: CartView | null;
@@ -66,9 +68,10 @@ export function StoreProvider({
   storeName,
   customer,
   paymentsReady,
+  googleStartUrl = null,
   actions,
   children,
-}: Omit<Ctx, "href" | "cart" | "setCart" | "cartOpen" | "setCartOpen" | "addToCart" | "refreshCart" | "isDraft" | "isDemo"> & { isDraft?: boolean; isDemo?: boolean; children: React.ReactNode }) {
+}: Omit<Ctx, "href" | "cart" | "setCart" | "cartOpen" | "setCartOpen" | "addToCart" | "refreshCart" | "isDraft" | "isDemo" | "googleStartUrl"> & { isDraft?: boolean; isDemo?: boolean; googleStartUrl?: string | null; children: React.ReactNode }) {
   const [cart, setCart] = React.useState<CartView | null>(null);
   const [cartOpen, setCartOpen] = React.useState(false);
 
@@ -105,6 +108,7 @@ export function StoreProvider({
     storeName,
     customer,
     paymentsReady,
+    googleStartUrl: isDemo ? null : googleStartUrl,
     actions,
     href: (p) => sfHref(basePath, p, isDraft),
     cart,
