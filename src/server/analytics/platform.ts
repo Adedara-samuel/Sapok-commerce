@@ -107,18 +107,20 @@ export async function platformOverview(range: { from: Date; to: Date }) {
 
 export async function platformAlerts() {
   const soon = new Date(Date.now() + 7 * 86_400_000);
-  const [pending, grace, expiringSoon, failed24h, openTickets] = await Promise.all([
+  const [pending, grace, expiringSoon, failed24h, openTickets, newLeads] = await Promise.all([
     db.tenant.count({ where: { status: "PENDING", deletedAt: null } }),
     db.license.count({ where: { status: "GRACE_PERIOD" } }),
     db.license.count({ where: { status: { in: ["ACTIVE", "TRIAL"] }, expiresAt: { lte: soon, gt: new Date() } } }),
     db.subscriptionTransaction.count({ where: { status: "FAILED", createdAt: { gte: new Date(Date.now() - 86_400_000) } } }),
     db.supportTicket.count({ where: { status: { in: ["OPEN", "PENDING"] } } }),
+    db.demoRequest.count({ where: { status: "NEW" } }),
   ]);
   const alerts: { tone: "warning" | "danger" | "info"; title: string; href: string }[] = [];
   if (pending) alerts.push({ tone: "info", title: `${pending} vendor${pending > 1 ? "s" : ""} awaiting approval`, href: "/admin/vendors?status=PENDING" });
   if (grace) alerts.push({ tone: "warning", title: `${grace} store${grace > 1 ? "s" : ""} in grace period`, href: "/admin/licenses?status=GRACE_PERIOD" });
   if (expiringSoon) alerts.push({ tone: "info", title: `${expiringSoon} license${expiringSoon > 1 ? "s" : ""} expire within 7 days`, href: "/admin/licenses" });
   if (failed24h) alerts.push({ tone: "danger", title: `${failed24h} failed subscription payment${failed24h > 1 ? "s" : ""} in 24h`, href: "/admin/billing?status=FAILED" });
+  if (newLeads) alerts.push({ tone: "info", title: `${newLeads} new demo request${newLeads > 1 ? "s" : ""} from the website`, href: "/admin/demo-requests?status=NEW" });
   if (openTickets) alerts.push({ tone: "info", title: `${openTickets} open support request${openTickets > 1 ? "s" : ""}`, href: "/admin/support" });
   return alerts;
 }
