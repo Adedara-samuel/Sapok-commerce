@@ -35,8 +35,6 @@ model PlatformUser {
   email         String          @unique
   name          String
   passwordHash  String
-  /// Linked Google account (OpenID subject)
-  googleSub     String?         @unique
   role          PlatformRoleKey @default(PLATFORM_ADMIN)
   isActive      Boolean         @default(true)
   lastLoginAt   DateTime?
@@ -484,8 +482,6 @@ model VendorUser {
   name          String
   phone         String?
   passwordHash  String?
-  /// Linked Google account (OpenID subject)
-  googleSub     String?          @unique
   roleId        String           @db.Uuid
   role          VendorRole       @relation(fields: [roleId], references: [id])
   isOwner       Boolean          @default(false)
