@@ -116,8 +116,11 @@ export function AppShell({
   storeUrl,
   signOut,
   banner,
+  navAllow,
   children,
 }: {
+  /** restrict navigation to these hrefs (relative to base), e.g. for the demo */
+  navAllow?: string[];
   area: "admin" | "vendor";
   base: string;
   user: ShellUser;
@@ -132,7 +135,7 @@ export function AppShell({
   React.useEffect(() => setOpen(false), [pathname]);
 
   const groups = (area === "admin" ? ADMIN_NAV : VENDOR_NAV)
-    .map((g) => ({ ...g, items: g.items.filter((i) => !i.perm || !permissions || permissions.includes(i.perm)) }))
+    .map((g) => ({ ...g, items: g.items.filter((i) => (!i.perm || !permissions || permissions.includes(i.perm)) && (!navAllow || navAllow.includes(i.href))) }))
     .filter((g) => g.items.length);
 
   const nav = (
