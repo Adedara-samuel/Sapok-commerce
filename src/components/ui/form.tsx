@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Checkbox as CheckboxPrimitive, Switch as SwitchPrimitive } from "radix-ui";
+import { Checkbox as CheckboxPrimitive, Select as SelectPrimitive, Switch as SwitchPrimitive } from "radix-ui";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -25,16 +25,104 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
   return <textarea ref={ref} className={cn(fieldBase, "min-h-[88px] py-2 leading-relaxed", className)} {...props} />;
 });
 
-export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(function Select({ className, children, ...props }, ref) {
+/* ── Select ──────────────────────────────────────────────────────────────
+ * Design-system dropdown (Radix) with the familiar <select> API:
+ * pass <option value>label</option> children and read e.target.value in onChange.
+ * Never renders the browser's native option list.
+ */
+const EMPTY = "__sc_empty__"; // Radix items can't use "" as a value
+type Opt = { value: string; label: React.ReactNode; disabled?: boolean };
+
+function collectOptions(children: React.ReactNode, out: Opt[] = []): Opt[] {
+  React.Children.forEach(children, (child) => {
+    if (!React.isValidElement(child)) return;
+    const el = child as React.ReactElement<{ value?: string | number; children?: React.ReactNode; disabled?: boolean }>;
+    if (el.type === React.Fragment || el.type === "optgroup") collectOptions(el.props.children, out);
+    else if (el.type === "option") {
+      const v = el.props.value ?? (typeof el.props.children === "string" ? el.props.children : "");
+      out.push({ value: String(v), label: el.props.children, disabled: el.props.disabled });
+    }
+  });
+  return out;
+}
+
+type SelectProps = {
+  value?: string;
+  defaultValue?: string;
+  onChange?: (e: { target: { value: string; name?: string } }) => void;
+  children: React.ReactNode;
+  className?: string;
+  id?: string;
+  name?: string;
+  disabled?: boolean;
+  required?: boolean;
+  placeholder?: string;
+  "aria-label"?: string;
+  "aria-invalid"?: boolean;
+};
+
+export function Select({ value, defaultValue, onChange, children, className, id, name, disabled, required, placeholder = "Select…", ...aria }: SelectProps) {
+  const options = collectOptions(children);
+  const enc = (v: string | undefined) => (v === undefined ? undefined : v === "" ? EMPTY : v);
+  const [inner, setInner] = React.useState(enc(defaultValue ?? options[0]?.value));
+  const current = value !== undefined ? enc(value) : inner;
   return (
-    <div className="relative">
-      <select ref={ref} className={cn(fieldBase, "h-9 appearance-none pr-9", className)} {...props}>
-        {children}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-    </div>
+    <SelectPrimitive.Root
+      value={current}
+      disabled={disabled}
+      required={required}
+      name={name}
+      onValueChange={(v) => {
+        const real = v === EMPTY ? "" : v;
+        if (value === undefined) setInner(v);
+        onChange?.({ target: { value: real, name } });
+      }}
+    >
+      <SelectPrimitive.Trigger
+        id={id}
+        aria-label={aria["aria-label"]}
+        aria-invalid={aria["aria-invalid"]}
+        className={cn(fieldBase, "flex h-9 items-center justify-between gap-2 pr-2.5 text-left data-[placeholder]:text-faint", className)}
+      >
+        <span className="min-w-0 flex-1 truncate">
+          <SelectPrimitive.Value placeholder={placeholder} />
+        </span>
+        <SelectPrimitive.Icon asChild>
+          <ChevronDown className="size-4 shrink-0 text-muted" aria-hidden />
+        </SelectPrimitive.Icon>
+      </SelectPrimitive.Trigger>
+      <SelectPrimitive.Portal>
+        <SelectPrimitive.Content
+          position="popper"
+          sideOffset={6}
+          className="z-[60] max-h-[min(320px,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-lg border border-line bg-surface shadow-lg data-[state=open]:animate-fade-in"
+        >
+          <SelectPrimitive.ScrollUpButton className="flex h-6 items-center justify-center text-muted">
+            <ChevronDown className="size-4 rotate-180" />
+          </SelectPrimitive.ScrollUpButton>
+          <SelectPrimitive.Viewport className="p-1">
+            {options.map((o) => (
+              <SelectPrimitive.Item
+                key={o.value}
+                value={enc(o.value)!}
+                disabled={o.disabled}
+                className="relative flex cursor-pointer select-none items-center rounded-md py-1.5 pl-8 pr-3 text-sm text-ink outline-none data-[disabled]:pointer-events-none data-[highlighted]:bg-surface-2 data-[state=checked]:font-medium data-[state=checked]:text-brand data-[disabled]:opacity-50"
+              >
+                <SelectPrimitive.ItemIndicator className="absolute left-2.5 inline-flex">
+                  <Check className="size-4 text-brand" />
+                </SelectPrimitive.ItemIndicator>
+                <SelectPrimitive.ItemText>{o.label}</SelectPrimitive.ItemText>
+              </SelectPrimitive.Item>
+            ))}
+          </SelectPrimitive.Viewport>
+          <SelectPrimitive.ScrollDownButton className="flex h-6 items-center justify-center text-muted">
+            <ChevronDown className="size-4" />
+          </SelectPrimitive.ScrollDownButton>
+        </SelectPrimitive.Content>
+      </SelectPrimitive.Portal>
+    </SelectPrimitive.Root>
   );
-});
+}
 
 export function Label({ className, ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) {
   return <label className={cn("text-[13px] font-medium text-ink", className)} {...props} />;
