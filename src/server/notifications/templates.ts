@@ -24,6 +24,14 @@ export const TEMPLATES = {
     subject: "New vendor created: {{storeName}}",
     body: "{{storeName}} ({{storeUrl}}) was created by {{actor}} and is in {{status}} status.",
   },
+  demo_request: {
+    subject: "New demo request: {{businessName}}",
+    body: "{{name}} ({{email}}, {{phone}}) from {{businessName}} ({{category}}) asked for a demo.\n\nPreferred time: {{preferred}}\nExpected monthly orders: {{monthlyOrders}}\n\n{{message}}",
+  },
+  demo_request_received: {
+    subject: "We received your SAPOK COMMERCE demo request",
+    body: "Hello {{name}},\n\nThanks for your interest in SAPOK COMMERCE. A member of the SAPOK TECH team will contact you within one business day to confirm your demo{{preferredLine}}.\n\nIn the meantime you can explore the live demo store at any time.",
+  },
   subscription_payment: {
     subject: "Payment received — {{planName}}",
     body: "Hello {{ownerName}},\n\nWe received your payment of {{amount}} for the {{planName}} plan ({{interval}}). Your license is active until {{periodEnd}}.\n\nReceipt: {{receiptNumber}}",
