@@ -7,6 +7,8 @@ import { themeConfigSchema, type ThemeConfig } from "./schema";
 
 export const img = (id: string, w = 1600) => `https://images.unsplash.com/photo-${id}?w=${w}&q=80&auto=format&fit=crop`;
 
+export type TemplateStyle = "modern" | "classic";
+
 export type TemplateDef = {
   key: string;
   name: string;
@@ -14,11 +16,22 @@ export type TemplateDef = {
   description: string;
   highlights: string[];
   premium: boolean;
+  /** Design direction: modern (clean sans, rounded, bold) or classic (serif, refined, timeless) */
+  style: TemplateStyle;
   previewImage: string;
   config: ThemeConfig;
 };
 
-type Raw = Omit<TemplateDef, "config"> & { config: unknown };
+type Raw = Omit<TemplateDef, "config" | "style"> & { style?: TemplateStyle; config: unknown };
+
+/** Style of the original 15 templates (new ones declare it inline). */
+const LEGACY_STYLE: Record<string, TemplateStyle> = {
+  atelier: "classic",
+  table: "classic",
+  habitat: "classic",
+  lustre: "classic",
+  folio: "classic",
+};
 
 const RAW: Raw[] = [
   {
@@ -431,7 +444,402 @@ const RAW: Raw[] = [
   },
 ];
 
-export const TEMPLATES: TemplateDef[] = RAW.map((t) => ({ ...t, config: themeConfigSchema.parse(t.config) }));
+/* ── Extended collection: modern and classic directions ─────────────────── */
+
+const RAW_MORE: Raw[] = [
+  // ── Modern ──
+  {
+    key: "noir",
+    name: "Noir",
+    style: "modern",
+    industry: "Fashion & Clothing",
+    description: "High-contrast streetwear store: black canvas, oversized type and drop-ready product grids.",
+    highlights: ["Dark mode look", "Drop-style hero", "Overlay product cards"],
+    premium: false,
+    previewImage: img("1617137968427-85924c800a22", 900),
+    config: {
+      colors: { primary: "#f5f5f5", primaryText: "#0a0a0a", accent: "#c6ff3d", background: "#0b0b0b", surface: "#151515", text: "#f5f5f5", muted: "#9a9a9a", border: "#2a2a2a" },
+      fonts: { heading: "space-grotesk", body: "inter" },
+      headingStyle: { uppercase: true, tracking: "tight", weight: "700" },
+      radius: "sm",
+      header: { variant: "minimal", sticky: true, showSearch: true, navCategoryCount: 4 },
+      announcement: { enabled: true, text: "New drop every Friday · Free delivery over ₦80,000", href: "/shop?sort=newest" },
+      productCard: { variant: "overlay", aspect: "portrait", showQuickAdd: true, showBrand: false },
+      productPage: { layout: "stacked", specsLabel: "Fit & fabric", showSpecs: true, trustNote: "Free exchanges within 7 days" },
+      footer: { variant: "bold", tagline: "Built for the culture." },
+      sections: [
+        { id: "hero", type: "hero", variant: "editorial", eyebrow: "Drop 07", heading: "Wear it loud", subheading: "Heavyweight essentials and statement pieces, made in small runs.", ctaLabel: "Shop the drop", ctaHref: "/shop?sort=newest", secondaryLabel: "Best sellers", secondaryHref: "/shop", imageUrl: img("1490114538077-0a7f8cb49891"), align: "left" },
+        { id: "new", type: "product-grid", heading: "Just dropped", source: "newest", limit: 8, columns: 4 },
+        { id: "promo", type: "promo-banner", heading: "Limited runs. No restocks.", text: "When it's gone, it's gone.", ctaLabel: "Shop now", ctaHref: "/shop", imageUrl: img("1521572163474-6864f9cf17ab"), tone: "accent" },
+        { id: "cats", type: "category-grid", heading: "Shop by category", style: "tiles", limit: 4 },
+        { id: "best", type: "product-grid", heading: "Most wanted", source: "bestsellers", limit: 4, columns: 4 },
+        { id: "news", type: "newsletter", heading: "Get drop alerts", text: "Be first in line for every release." },
+      ],
+    },
+  },
+  {
+    key: "pixel",
+    name: "Pixel",
+    style: "modern",
+    industry: "Electronics & Gadgets",
+    description: "Bright, airy gadget store with rounded cards, quick specs and clear pricing.",
+    highlights: ["Spec previews on cards", "Rounded modern UI", "Brand filtering"],
+    premium: false,
+    previewImage: img("1511707171634-5f897ff02aa9", 900),
+    config: {
+      colors: { primary: "#2563eb", primaryText: "#ffffff", accent: "#f97316", background: "#f6f8fc", surface: "#ffffff", text: "#0f172a", muted: "#64748b", border: "#e2e8f0" },
+      fonts: { heading: "outfit", body: "inter" },
+      headingStyle: { uppercase: false, tracking: "tight", weight: "700" },
+      radius: "lg",
+      header: { variant: "classic", sticky: true, showSearch: true, navCategoryCount: 5 },
+      announcement: { enabled: true, text: "Official warranty on every device", href: "" },
+      productCard: { variant: "bordered", aspect: "square", showQuickAdd: true, showBrand: true },
+      productPage: { layout: "split", specsLabel: "Specifications", showSpecs: true, trustNote: "12-month warranty · 7-day returns" },
+      footer: { variant: "columns", tagline: "Smart tech, honest prices." },
+      sections: [
+        { id: "hero", type: "hero", variant: "split", eyebrow: "New arrivals", heading: "The latest tech, delivered fast", subheading: "Phones, laptops and accessories with official warranty.", ctaLabel: "Shop devices", ctaHref: "/shop", secondaryLabel: "Deals", secondaryHref: "/shop?sale=1", imageUrl: img("1498049794561-7780e7231661"), align: "left" },
+        { id: "vp", type: "value-props", items: [{ icon: "shield", title: "Genuine products", text: "Sourced from authorised dealers" }, { icon: "truck", title: "Fast delivery", text: "Same day in Lagos" }, { icon: "refresh", title: "Easy returns", text: "7-day return window" }, { icon: "wallet", title: "Pay securely", text: "Cards, transfer, USSD" }] },
+        { id: "cats", type: "category-grid", heading: "Shop by category", style: "pills", limit: 8 },
+        { id: "feat", type: "product-grid", heading: "Trending now", source: "featured", limit: 8, columns: 4 },
+        { id: "sale", type: "product-grid", heading: "Deals of the week", source: "on-sale", limit: 4, columns: 4 },
+        { id: "brands", type: "brand-strip", heading: "Top brands" },
+      ],
+    },
+  },
+  {
+    key: "orbit",
+    name: "Orbit",
+    style: "modern",
+    industry: "Jewelry & Accessories",
+    description: "Minimal, gallery-like store for watches and fine accessories with generous white space.",
+    highlights: ["Gallery-style grid", "Minimal header", "Macro product imagery"],
+    premium: true,
+    previewImage: img("1523275335684-37898b6baf30", 900),
+    config: {
+      colors: { primary: "#111827", primaryText: "#ffffff", accent: "#b45309", background: "#ffffff", surface: "#f7f7f5", text: "#111827", muted: "#6b7280", border: "#ececec" },
+      fonts: { heading: "manrope", body: "dm-sans" },
+      headingStyle: { uppercase: false, tracking: "tight", weight: "600" },
+      radius: "md",
+      header: { variant: "minimal", sticky: true, showSearch: true, navCategoryCount: 4 },
+      announcement: { enabled: false, text: "", href: "" },
+      productCard: { variant: "minimal", aspect: "square", showQuickAdd: true, showBrand: false },
+      productPage: { layout: "gallery-left", specsLabel: "Details", showSpecs: true, trustNote: "Authenticity guaranteed · Gift wrapping included" },
+      footer: { variant: "simple", tagline: "Pieces you'll keep." },
+      sections: [
+        { id: "hero", type: "hero", variant: "minimal", eyebrow: "The collection", heading: "Quiet details, made to last", subheading: "Watches, rings and everyday accessories.", ctaLabel: "Explore", ctaHref: "/shop", imageUrl: "", align: "center" },
+        { id: "feat", type: "product-grid", heading: "", source: "featured", limit: 6, columns: 3 },
+        { id: "feature", type: "collection-feature", eyebrow: "Gifting", heading: "Something to remember", text: "Every order arrives gift-wrapped with a handwritten note.", imageUrl: img("1535632066927-ab7c9ab60908"), ctaLabel: "Shop gifts", ctaHref: "/shop", imageSide: "right" },
+        { id: "new", type: "product-grid", heading: "New in", source: "newest", limit: 4, columns: 4 },
+      ],
+    },
+  },
+  {
+    key: "brew",
+    name: "Brew",
+    style: "modern",
+    industry: "Café & Bakery",
+    description: "Warm, friendly café and bakery store with a menu-style layout and quick ordering.",
+    highlights: ["Menu-style cards", "Pickup-first checkout", "Daily specials banner"],
+    premium: false,
+    previewImage: img("1565299624946-b28f40a0ae38", 900),
+    config: {
+      colors: { primary: "#7c2d12", primaryText: "#fff7ed", accent: "#ea580c", background: "#fffaf3", surface: "#ffffff", text: "#2b1a12", muted: "#7c6a5e", border: "#f1e4d6" },
+      fonts: { heading: "fraunces", body: "nunito" },
+      headingStyle: { uppercase: false, tracking: "normal", weight: "700" },
+      radius: "full",
+      header: { variant: "classic", sticky: true, showSearch: false, navCategoryCount: 5 },
+      announcement: { enabled: true, text: "Order before 10am for same-day pickup", href: "" },
+      productCard: { variant: "menu", aspect: "square", showQuickAdd: true, showBrand: false },
+      productPage: { layout: "split", specsLabel: "Ingredients & allergens", showSpecs: true, trustNote: "Baked fresh every morning" },
+      footer: { variant: "columns", tagline: "Freshly baked, lovingly brewed." },
+      sections: [
+        { id: "hero", type: "hero", variant: "split", eyebrow: "Fresh today", heading: "Good coffee. Better mornings.", subheading: "Artisan breads, pastries and coffee, ready for pickup or delivery.", ctaLabel: "Order now", ctaHref: "/shop", imageUrl: img("1504674900247-0877df9cc836"), align: "left" },
+        { id: "cats", type: "category-grid", heading: "On the menu", style: "pills", limit: 8 },
+        { id: "menu", type: "product-grid", heading: "Today's favourites", source: "featured", limit: 8, columns: 2 },
+        { id: "promo", type: "promo-banner", heading: "Catering for events", text: "Pastry boxes and coffee for your team or party.", ctaLabel: "Get in touch", ctaHref: "/pages/about", imageUrl: img("1414235077428-338989a2e8c0"), tone: "primary" },
+      ],
+    },
+  },
+  {
+    key: "motion",
+    name: "Motion",
+    style: "modern",
+    industry: "Sports & Fitness",
+    description: "Energetic athletic store with bold colour blocking, big type and performance-led copy.",
+    highlights: ["Bold header", "Colour-block banners", "Performance specs"],
+    premium: false,
+    previewImage: img("1571019613454-1cb2f99b2d8b", 900),
+    config: {
+      colors: { primary: "#16a34a", primaryText: "#ffffff", accent: "#facc15", background: "#ffffff", surface: "#f4f6f5", text: "#0b1410", muted: "#5b6763", border: "#e3e8e5" },
+      fonts: { heading: "barlow-condensed", body: "inter" },
+      headingStyle: { uppercase: true, tracking: "normal", weight: "800" },
+      radius: "md",
+      header: { variant: "bold", sticky: true, showSearch: true, navCategoryCount: 5 },
+      announcement: { enabled: true, text: "Train harder · Free delivery on orders over ₦60,000", href: "/shop" },
+      productCard: { variant: "bordered", aspect: "square", showQuickAdd: true, showBrand: true },
+      productPage: { layout: "split", specsLabel: "Performance details", showSpecs: true, trustNote: "Free size exchanges" },
+      footer: { variant: "bold", tagline: "Move more. Every day." },
+      sections: [
+        { id: "hero", type: "hero", variant: "banner", eyebrow: "New season", heading: "Built to move", subheading: "Training gear that keeps up with you.", ctaLabel: "Shop training", ctaHref: "/shop", secondaryLabel: "Running", secondaryHref: "/shop", imageUrl: img("1517836357463-d25dfeac3438"), align: "left" },
+        { id: "cats", type: "category-grid", heading: "Shop by sport", style: "tiles", limit: 4 },
+        { id: "feat", type: "product-grid", heading: "Top picks", source: "featured", limit: 8, columns: 4 },
+        { id: "promo", type: "promo-banner", heading: "Team kits made easy", text: "Bulk orders for clubs and schools.", ctaLabel: "Learn more", ctaHref: "/pages/about", imageUrl: img("1534438327276-14e5300c3a48"), tone: "dark" },
+        { id: "best", type: "product-grid", heading: "Best sellers", source: "bestsellers", limit: 4, columns: 4 },
+      ],
+    },
+  },
+  {
+    key: "canvas",
+    name: "Canvas",
+    style: "modern",
+    industry: "Bags & Leather Goods",
+    description: "Clean, editorial store for bags and leather goods with soft neutrals and large imagery.",
+    highlights: ["Soft neutral palette", "Large product imagery", "Craft storytelling"],
+    premium: false,
+    previewImage: img("1584917865442-de89df76afd3", 900),
+    config: {
+      colors: { primary: "#3f3a33", primaryText: "#ffffff", accent: "#a16207", background: "#f8f5f0", surface: "#ffffff", text: "#2a2621", muted: "#7a7166", border: "#e8e1d6" },
+      fonts: { heading: "dm-sans", body: "dm-sans" },
+      headingStyle: { uppercase: false, tracking: "tight", weight: "600" },
+      radius: "lg",
+      header: { variant: "classic", sticky: true, showSearch: true, navCategoryCount: 4 },
+      announcement: { enabled: true, text: "Handmade in small batches", href: "" },
+      productCard: { variant: "minimal", aspect: "portrait", showQuickAdd: true, showBrand: false },
+      productPage: { layout: "gallery-left", specsLabel: "Materials & care", showSpecs: true, trustNote: "1-year craftsmanship guarantee" },
+      footer: { variant: "columns", tagline: "Carry something well made." },
+      sections: [
+        { id: "hero", type: "hero", variant: "split", eyebrow: "Handcrafted", heading: "Bags that age beautifully", subheading: "Full-grain leather and waxed canvas, made to be carried for years.", ctaLabel: "Shop bags", ctaHref: "/shop", imageUrl: img("1548036328-c9fa89d128fa"), align: "left" },
+        { id: "feat", type: "product-grid", heading: "Signature pieces", source: "featured", limit: 6, columns: 3 },
+        { id: "feature", type: "collection-feature", eyebrow: "Our craft", heading: "Made by hand, finished by eye", text: "Every bag is cut, stitched and finished by artisans in Lagos.", imageUrl: img("1590874103328-eac38a683ce7"), ctaLabel: "Our story", ctaHref: "/pages/about", imageSide: "left" },
+        { id: "vp", type: "value-props", items: [{ icon: "award", title: "Full-grain leather" }, { icon: "truck", title: "Nationwide delivery" }, { icon: "refresh", title: "14-day returns" }] },
+      ],
+    },
+  },
+  {
+    key: "haven",
+    name: "Haven",
+    style: "modern",
+    industry: "Health & Wellness",
+    description: "Calm, soft wellness store with rounded shapes, gentle greens and routine-based shopping.",
+    highlights: ["Soft rounded UI", "Routine collections", "Calming palette"],
+    premium: false,
+    previewImage: img("1544367567-0f2fcb009e0b", 900),
+    config: {
+      colors: { primary: "#3f6f5a", primaryText: "#ffffff", accent: "#d97757", background: "#f5f8f4", surface: "#ffffff", text: "#1f2d27", muted: "#6b7b73", border: "#e1e9e3" },
+      fonts: { heading: "manrope", body: "nunito" },
+      headingStyle: { uppercase: false, tracking: "tight", weight: "700" },
+      radius: "full",
+      header: { variant: "centered", sticky: true, showSearch: true, navCategoryCount: 4 },
+      announcement: { enabled: true, text: "Free wellness consultation with every first order", href: "" },
+      productCard: { variant: "bordered", aspect: "square", showQuickAdd: true, showBrand: true },
+      productPage: { layout: "split", specsLabel: "What's inside", showSpecs: true, trustNote: "Certified products · Discreet packaging" },
+      footer: { variant: "columns", tagline: "Feel good, every day." },
+      sections: [
+        { id: "hero", type: "hero", variant: "split", eyebrow: "Self-care", heading: "Small rituals, big difference", subheading: "Supplements, teas and self-care essentials for everyday balance.", ctaLabel: "Shop wellness", ctaHref: "/shop", imageUrl: img("1505576399279-565b52d4ac71"), align: "left" },
+        { id: "cats", type: "category-grid", heading: "Shop by need", style: "circles", limit: 6 },
+        { id: "feat", type: "product-grid", heading: "Customer favourites", source: "featured", limit: 8, columns: 4 },
+        { id: "news", type: "newsletter", heading: "Wellness, weekly", text: "Tips and offers, no spam." },
+      ],
+    },
+  },
+  {
+    key: "gallery",
+    name: "Gallery",
+    style: "modern",
+    industry: "Art, Prints & Décor",
+    description: "Museum-shop inspired store with wide margins, monochrome UI and art-first layouts.",
+    highlights: ["Art-first layout", "Lookbook gallery", "Monochrome interface"],
+    premium: true,
+    previewImage: img("1472851294608-062f824d29cc", 900),
+    config: {
+      colors: { primary: "#000000", primaryText: "#ffffff", accent: "#e11d48", background: "#ffffff", surface: "#f5f5f5", text: "#000000", muted: "#6b6b6b", border: "#e5e5e5" },
+      fonts: { heading: "space-grotesk", body: "dm-sans" },
+      headingStyle: { uppercase: false, tracking: "tight", weight: "600" },
+      radius: "none",
+      header: { variant: "minimal", sticky: true, showSearch: true, navCategoryCount: 4 },
+      announcement: { enabled: false, text: "", href: "" },
+      productCard: { variant: "minimal", aspect: "portrait", showQuickAdd: false, showBrand: true },
+      productPage: { layout: "stacked", specsLabel: "About this piece", showSpecs: true, trustNote: "Packed flat and insured in transit" },
+      footer: { variant: "simple", tagline: "Art for everyday spaces." },
+      sections: [
+        { id: "hero", type: "hero", variant: "editorial", eyebrow: "Now showing", heading: "Art that lives with you", subheading: "Original works, limited prints and objects from Nigerian artists.", ctaLabel: "View the collection", ctaHref: "/shop", imageUrl: img("1441986300917-64674bd600d8"), align: "left" },
+        { id: "new", type: "product-grid", heading: "New works", source: "newest", limit: 6, columns: 3 },
+        { id: "look", type: "lookbook", heading: "In the home", images: [{ url: img("1586023492125-27b2c045efd7", 900), caption: "Living room" }, { url: img("1524758631624-e2822e304c36", 900), caption: "Studio" }, { url: img("1555041469-a586c61ea9bc", 900), caption: "Lounge" }] },
+        { id: "text", type: "rich-text", heading: "Supporting artists", body: "Every purchase supports the artist directly. Each piece ships with a certificate of authenticity.", align: "center" },
+      ],
+    },
+  },
+
+  // ── Classic ──
+  {
+    key: "heritage",
+    name: "Heritage",
+    style: "classic",
+    industry: "Fashion & Clothing",
+    description: "Timeless tailoring house with serif typography, cream tones and a gentleman's-outfitter feel.",
+    highlights: ["Serif typography", "Centred classic header", "Bespoke storytelling"],
+    premium: false,
+    previewImage: img("1507679799987-c73779587ccf", 900),
+    config: {
+      colors: { primary: "#1f2a44", primaryText: "#f6f1e7", accent: "#8b6b3d", background: "#f8f4ec", surface: "#fffdf8", text: "#1c1c1c", muted: "#6d665c", border: "#e6dccb" },
+      fonts: { heading: "playfair", body: "libre-baskerville" },
+      headingStyle: { uppercase: false, tracking: "normal", weight: "600" },
+      radius: "none",
+      header: { variant: "centered", sticky: true, showSearch: true, navCategoryCount: 5 },
+      announcement: { enabled: true, text: "Complimentary alterations on all suits", href: "" },
+      productCard: { variant: "minimal", aspect: "portrait", showQuickAdd: true, showBrand: false },
+      productPage: { layout: "gallery-left", specsLabel: "Cloth & construction", showSpecs: true, trustNote: "Free alterations within 30 days" },
+      footer: { variant: "columns", tagline: "Tailoring in the classic tradition." },
+      sections: [
+        { id: "hero", type: "hero", variant: "editorial", eyebrow: "Est. tailoring house", heading: "Dressed with intention", subheading: "Suits, shirts and traditional wear, cut to last a lifetime.", ctaLabel: "The collection", ctaHref: "/shop", secondaryLabel: "Bespoke", secondaryHref: "/pages/about", imageUrl: img("1617038260897-41a1f14a8ca0"), align: "left" },
+        { id: "cats", type: "category-grid", heading: "The wardrobe", style: "tiles", limit: 4 },
+        { id: "feature", type: "collection-feature", eyebrow: "Bespoke", heading: "Made for you alone", text: "Book a fitting and we'll craft a garment to your measurements, from cloth to final press.", imageUrl: img("1520975954732-35dd22299614"), ctaLabel: "Book a fitting", ctaHref: "/pages/about", imageSide: "right" },
+        { id: "feat", type: "product-grid", heading: "Signature pieces", source: "featured", limit: 4, columns: 4 },
+        { id: "quote", type: "rich-text", heading: "A word on quality", body: "We choose cloth by hand and finish every seam with care, because good clothing should outlast the season.", align: "center" },
+      ],
+    },
+  },
+  {
+    key: "maison",
+    name: "Maison",
+    style: "classic",
+    industry: "Home Décor & Furnishings",
+    description: "Elegant home store with warm neutrals, serif headings and room-by-room inspiration.",
+    highlights: ["Room inspiration", "Warm neutrals", "Elegant serif type"],
+    premium: true,
+    previewImage: img("1586023492125-27b2c045efd7", 900),
+    config: {
+      colors: { primary: "#5b4636", primaryText: "#fbf7f1", accent: "#9a7b4f", background: "#faf6f0", surface: "#ffffff", text: "#2b2420", muted: "#7a6e64", border: "#e9dfd2" },
+      fonts: { heading: "cormorant", body: "inter" },
+      headingStyle: { uppercase: false, tracking: "normal", weight: "600" },
+      radius: "sm",
+      header: { variant: "centered", sticky: true, showSearch: true, navCategoryCount: 5 },
+      announcement: { enabled: true, text: "White-glove delivery across Lagos and Abuja", href: "" },
+      productCard: { variant: "minimal", aspect: "landscape", showQuickAdd: true, showBrand: false },
+      productPage: { layout: "gallery-left", specsLabel: "Dimensions & materials", showSpecs: true, trustNote: "Assembly included on furniture" },
+      footer: { variant: "columns", tagline: "For homes with character." },
+      sections: [
+        { id: "hero", type: "hero", variant: "editorial", eyebrow: "Autumn interiors", heading: "Rooms that feel like you", subheading: "Furniture, lighting and objects chosen for warmth and craft.", ctaLabel: "Shop the rooms", ctaHref: "/shop", imageUrl: img("1524758631624-e2822e304c36"), align: "left" },
+        { id: "rooms", type: "category-grid", heading: "Shop by room", style: "rooms", limit: 4 },
+        { id: "feat", type: "product-grid", heading: "Statement pieces", source: "featured", limit: 6, columns: 3 },
+        { id: "feature", type: "collection-feature", eyebrow: "Design service", heading: "Let us style your space", text: "Our designers will help you choose pieces that work together, free with any furniture order.", imageUrl: img("1555041469-a586c61ea9bc"), ctaLabel: "Find out more", ctaHref: "/pages/about", imageSide: "left" },
+      ],
+    },
+  },
+  {
+    key: "savanna",
+    name: "Savanna",
+    style: "classic",
+    industry: "African Foods & Spices",
+    description: "Rich, heritage-inspired store for local foods, spices and pantry staples.",
+    highlights: ["Earthy heritage palette", "Pantry categories", "Story-led sections"],
+    premium: false,
+    previewImage: img("1542838132-92c53300491e", 900),
+    config: {
+      colors: { primary: "#7a3e12", primaryText: "#fff8ef", accent: "#c2410c", background: "#fbf5ea", surface: "#ffffff", text: "#2a1d12", muted: "#7c6a58", border: "#eadbc4" },
+      fonts: { heading: "fraunces", body: "libre-baskerville" },
+      headingStyle: { uppercase: false, tracking: "normal", weight: "700" },
+      radius: "sm",
+      header: { variant: "classic", sticky: true, showSearch: true, navCategoryCount: 6 },
+      announcement: { enabled: true, text: "Sourced from farmers across Nigeria", href: "" },
+      productCard: { variant: "bordered", aspect: "square", showQuickAdd: true, showBrand: false },
+      productPage: { layout: "split", specsLabel: "Origin & storage", showSpecs: true, trustNote: "Freshness guaranteed or replaced" },
+      footer: { variant: "columns", tagline: "Tastes of home, delivered." },
+      sections: [
+        { id: "hero", type: "hero", variant: "split", eyebrow: "From the farm", heading: "The flavours of home", subheading: "Spices, grains, oils and pantry staples sourced across Nigeria.", ctaLabel: "Shop the pantry", ctaHref: "/shop", imageUrl: img("1488459716781-31db52582fe9"), align: "left" },
+        { id: "cats", type: "category-grid", heading: "Pantry aisles", style: "tiles", limit: 6 },
+        { id: "best", type: "product-grid", heading: "Kitchen favourites", source: "bestsellers", limit: 8, columns: 4 },
+        { id: "story", type: "rich-text", heading: "Fair to farmers", body: "We buy directly from growers and pay fairly, so every jar and bag supports the families who grew it.", align: "center" },
+      ],
+    },
+  },
+  {
+    key: "velvet",
+    name: "Velvet",
+    style: "classic",
+    industry: "Perfume & Fragrance",
+    description: "Luxurious fragrance boutique with deep tones, gold accents and refined serif headings.",
+    highlights: ["Luxury dark palette", "Gold accents", "Scent-note storytelling"],
+    premium: true,
+    previewImage: img("1596462502278-27bfdc403348", 900),
+    config: {
+      colors: { primary: "#c9a227", primaryText: "#1a1414", accent: "#c9a227", background: "#1a1414", surface: "#241c1c", text: "#f3ece2", muted: "#b3a89b", border: "#3a2f2f" },
+      fonts: { heading: "cormorant", body: "dm-sans" },
+      headingStyle: { uppercase: true, tracking: "wide", weight: "500" },
+      radius: "none",
+      header: { variant: "centered", sticky: true, showSearch: true, navCategoryCount: 4 },
+      announcement: { enabled: true, text: "Complimentary samples with every order", href: "" },
+      productCard: { variant: "minimal", aspect: "portrait", showQuickAdd: true, showBrand: true },
+      productPage: { layout: "gallery-left", specsLabel: "Scent notes", showSpecs: true, trustNote: "100% authentic · Gift box included" },
+      footer: { variant: "columns", tagline: "Scent is the memory you wear." },
+      sections: [
+        { id: "hero", type: "hero", variant: "editorial", eyebrow: "Maison de parfum", heading: "An invisible signature", subheading: "Fine fragrances and oils from the world's great perfume houses.", ctaLabel: "Discover", ctaHref: "/shop", imageUrl: img("1522335789203-aabd1fc54bc9"), align: "center" },
+        { id: "feat", type: "product-grid", heading: "The signatures", source: "featured", limit: 4, columns: 4 },
+        { id: "feature", type: "collection-feature", eyebrow: "Gifting", heading: "Wrapped in gold", text: "Every fragrance arrives in our signature box, ready to give.", imageUrl: img("1571781926291-c477ebfd024b"), ctaLabel: "Shop gifts", ctaHref: "/shop", imageSide: "right" },
+        { id: "brands", type: "brand-strip", heading: "Our houses" },
+      ],
+    },
+  },
+  {
+    key: "regal",
+    name: "Regal",
+    style: "classic",
+    industry: "Shoes & Footwear",
+    description: "Distinguished shoemaker store with rich leather tones and craftsmanship-led presentation.",
+    highlights: ["Craftsmanship story", "Rich leather palette", "Size guidance"],
+    premium: false,
+    previewImage: img("1595950653106-6c9ebd614d3a", 900),
+    config: {
+      colors: { primary: "#4a2511", primaryText: "#fbf4ea", accent: "#9c6b30", background: "#f9f4ec", surface: "#ffffff", text: "#24170f", muted: "#76685a", border: "#e8dccb" },
+      fonts: { heading: "libre-baskerville", body: "inter" },
+      headingStyle: { uppercase: false, tracking: "normal", weight: "700" },
+      radius: "sm",
+      header: { variant: "classic", sticky: true, showSearch: true, navCategoryCount: 4 },
+      announcement: { enabled: true, text: "Free resoling within the first year", href: "" },
+      productCard: { variant: "bordered", aspect: "square", showQuickAdd: true, showBrand: true },
+      productPage: { layout: "gallery-left", specsLabel: "Leather & construction", showSpecs: true, trustNote: "Free size exchange within 14 days" },
+      footer: { variant: "columns", tagline: "Shoes made the long way." },
+      sections: [
+        { id: "hero", type: "hero", variant: "split", eyebrow: "Handmade footwear", heading: "Every step, well made", subheading: "Oxfords, loafers and boots crafted from full-grain leather.", ctaLabel: "Shop shoes", ctaHref: "/shop", imageUrl: img("1549298916-b41d501d3772"), align: "left" },
+        { id: "feat", type: "product-grid", heading: "Bestselling styles", source: "bestsellers", limit: 8, columns: 4 },
+        { id: "feature", type: "collection-feature", eyebrow: "The workshop", heading: "Forty steps to every pair", text: "Lasted, welted and finished by hand by our shoemakers.", imageUrl: img("1460353581641-37baddab0fa2"), ctaLabel: "Our craft", ctaHref: "/pages/about", imageSide: "left" },
+        { id: "vp", type: "value-props", items: [{ icon: "award", title: "Full-grain leather" }, { icon: "refresh", title: "Free resoling" }, { icon: "truck", title: "Nationwide delivery" }] },
+      ],
+    },
+  },
+  {
+    key: "emporium",
+    name: "Emporium",
+    style: "classic",
+    industry: "General Retail & Lifestyle",
+    description: "Traditional department-store feel with classic navigation, rich categories and trusted service.",
+    highlights: ["Department-store navigation", "Classic layout", "Wide catalogue"],
+    premium: false,
+    previewImage: img("1441986300917-64674bd600d8", 900),
+    config: {
+      colors: { primary: "#14532d", primaryText: "#f8f5ec", accent: "#b45309", background: "#faf8f3", surface: "#ffffff", text: "#1c1917", muted: "#6b665d", border: "#e7e2d6" },
+      fonts: { heading: "playfair", body: "inter" },
+      headingStyle: { uppercase: false, tracking: "normal", weight: "700" },
+      radius: "sm",
+      header: { variant: "classic", sticky: true, showSearch: true, navCategoryCount: 7 },
+      announcement: { enabled: true, text: "Trusted service since day one · Easy returns", href: "" },
+      productCard: { variant: "bordered", aspect: "square", showQuickAdd: true, showBrand: true },
+      productPage: { layout: "split", specsLabel: "Product details", showSpecs: true, trustNote: "Hassle-free returns within 14 days" },
+      footer: { variant: "columns", tagline: "Everything you need, under one roof." },
+      sections: [
+        { id: "hero", type: "hero", variant: "banner", eyebrow: "Welcome", heading: "Everything you need, under one roof", subheading: "Home, fashion, gifts and everyday essentials.", ctaLabel: "Start shopping", ctaHref: "/shop", imageUrl: img("1472851294608-062f824d29cc"), align: "left" },
+        { id: "cats", type: "category-grid", heading: "Departments", style: "tiles", limit: 8 },
+        { id: "feat", type: "product-grid", heading: "Featured this week", source: "featured", limit: 8, columns: 4 },
+        { id: "sale", type: "product-grid", heading: "On offer", source: "on-sale", limit: 4, columns: 4 },
+        { id: "vp", type: "value-props", items: [{ icon: "truck", title: "Delivery nationwide" }, { icon: "headset", title: "Friendly support" }, { icon: "refresh", title: "Easy returns" }, { icon: "shield", title: "Secure payment" }] },
+      ],
+    },
+  },
+];
+
+export const TEMPLATES: TemplateDef[] = [...RAW, ...RAW_MORE].map((t) => ({ ...t, style: t.style ?? LEGACY_STYLE[t.key] ?? "modern", config: themeConfigSchema.parse(t.config) }));
+
+export const TEMPLATE_STYLE_LABEL: Record<TemplateStyle, string> = { modern: "Modern", classic: "Classic" };
 
 export const TEMPLATE_BY_KEY = new Map(TEMPLATES.map((t) => [t.key, t]));
 
