@@ -38,12 +38,43 @@ function safeNext(next: string | null) {
   return next && /^\/[a-zA-Z0-9\-_/]*$/.test(next) && !next.startsWith("//") ? next : "/account";
 }
 
-export function AuthForms({ next, initialTab = "login" }: { next: string | null; initialTab?: "login" | "register" }) {
-  const { actions, site, href, refreshCart, storeName } = useStore();
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 48 48" className="size-5 shrink-0" aria-hidden>
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+      <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+    </svg>
+  );
+}
+
+/** "Continue with Google": shoppers only. Hidden when Google isn't configured or in the demo. */
+export function GoogleButton({ next }: { next: string | null }) {
+  const { googleStartUrl } = useStore();
+  const [going, setGoing] = React.useState(false);
+  if (!googleStartUrl) return null;
+  const url = `${googleStartUrl}&next=${encodeURIComponent(safeNext(next))}`;
+  return (
+    <a
+      href={url}
+      onClick={() => setGoing(true)}
+      aria-busy={going}
+      className="flex h-12 w-full items-center justify-center gap-3 rounded-[var(--s-radius-btn)] border bg-white px-4 text-[15px] font-medium text-[#1f1f1f] shadow-sm transition hover:bg-[#f8f9fa] hover:shadow"
+      style={{ borderColor: "#dadce0" }}
+    >
+      <GoogleMark />
+      {going ? "Redirecting to Google…" : "Continue with Google"}
+    </a>
+  );
+}
+
+export function AuthForms({ next, initialTab = "login", initialError = null }: { next: string | null; initialTab?: "login" | "register"; initialError?: string | null }) {
+  const { actions, site, href, refreshCart, storeName, googleStartUrl } = useStore();
   const router = useRouter();
   const [tab, setTab] = React.useState(initialTab);
   const [pending, start] = React.useTransition();
-  const [error, setError] = React.useState<string | null>(null);
+  const [error, setError] = React.useState<string | null>(initialError);
   const [fields, setFields] = React.useState<Record<string, string>>({});
   const [f, setF] = React.useState({ name: "", email: "", phone: "", password: "", marketingOptIn: false });
   const done = async () => {
@@ -52,15 +83,40 @@ export function AuthForms({ next, initialTab = "login" }: { next: string | null;
     router.refresh();
   };
   return (
-    <div className="mx-auto w-full max-w-md">
-      <div className="mb-6 grid grid-cols-2 border-b sf-border" role="tablist">
+    <div className="w-full">
+      <div className="mb-6 grid grid-cols-2 gap-1 rounded-[var(--s-radius-btn)] p-1" style={{ background: "color-mix(in oklab, var(--s-text) 6%, var(--s-surface))" }} role="tablist" aria-label="Account">
         {(["login", "register"] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => { setTab(t); setError(null); setFields({}); }} className={cn("-mb-px border-b-2 py-3 text-sm font-semibold", tab === t ? "" : "sf-muted border-transparent")} style={tab === t ? { borderColor: "var(--s-text)" } : undefined}>
+          <button
+            key={t}
+            role="tab"
+            aria-selected={tab === t}
+            onClick={() => {
+              setTab(t);
+              setError(null);
+              setFields({});
+            }}
+            className={cn("h-10 rounded-[calc(var(--s-radius-btn)-2px)] text-sm font-semibold transition", tab === t ? "shadow-sm" : "sf-muted hover:opacity-80")}
+            style={tab === t ? { background: "var(--s-bg)", color: "var(--s-text)" } : undefined}
+          >
             {t === "login" ? "Sign in" : "Create account"}
           </button>
         ))}
       </div>
-      {error && <div className="mb-4 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+      {error && (
+        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700" role="alert">
+          {error}
+        </div>
+      )}
+      {googleStartUrl && (
+        <>
+          <GoogleButton next={next} />
+          <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wider sf-muted">
+            <span className="h-px flex-1" style={{ background: "var(--s-border)" }} />
+            or {tab === "login" ? "sign in" : "sign up"} with email
+            <span className="h-px flex-1" style={{ background: "var(--s-border)" }} />
+          </div>
+        </>
+      )}
       <form
         className="flex flex-col gap-4"
         onSubmit={(e) => {
@@ -101,7 +157,7 @@ export function AuthForms({ next, initialTab = "login" }: { next: string | null;
             Send me news and offers from {storeName}
           </label>
         )}
-        <button className="sf-btn mt-1 w-full" disabled={pending}>
+        <button className="sf-btn mt-1 h-12 w-full" disabled={pending}>
           {pending ? "Please wait…" : tab === "login" ? "Sign in" : "Create account"}
         </button>
         {tab === "login" && (
