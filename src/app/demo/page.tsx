@@ -1,0 +1,99 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { CheckCircle2, Clock, FlaskConical } from "lucide-react";
+import { env, integrations } from "@/server/env";
+import { currentDemoPass } from "@/server/marketing/demo-pass";
+import { DEMO_IDENTITIES, DEMO_PASSWORD } from "@/server/demo/fixtures";
+import { formatMoney } from "@/lib/money";
+import { formatDate } from "@/lib/utils";
+import { SapokLogo } from "@/components/app/brand";
+import { ThemeToggle } from "@/components/app/shell";
+import { Card, CardBody, Notice } from "@/components/ui/primitives";
+import { Button } from "@/components/ui/button";
+import { RolePicker, UnlockForm } from "./entry";
+
+export const metadata = { title: "Live demo · SAPOK COMMERCE", description: "Explore SAPOK COMMERCE as a store owner, a shopper and a platform administrator." };
+
+export default async function DemoEntryPage() {
+  if (env().DEMO_ENABLED !== "true") redirect("/");
+  const { offer, active, pending, pass } = await currentDemoPass();
+  const price = formatMoney(offer.feeMinor, offer.currency);
+
+  return (
+    <div className="min-h-dvh bg-canvas">
+      <header className="flex h-16 items-center justify-between border-b border-line bg-surface px-4 sm:px-8">
+        <Link href="/">
+          <SapokLogo suffix="Live demo" />
+        </Link>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Button asChild variant="secondary" size="sm">
+            <Link href="/book-demo">Book a guided demo</Link>
+          </Button>
+        </div>
+      </header>
+      <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+        <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto mb-4 inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-3 py-1 text-xs font-semibold text-warning">
+            <FlaskConical className="size-3.5" /> DEMO MODE · sample data, simulated payments
+          </div>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Try SAPOK COMMERCE with a real store</h1>
+          <p className="mt-3 text-ink-2">
+            Step into SAPOK FASHION, a sample Lagos fashion brand. Manage it as the owner, shop it as a customer and oversee it as SAPOK&apos;s administrator. Everything you do stays in your own private sandbox.
+          </p>
+        </div>
+
+        {active ? (
+          <section className="mt-10">
+            {pass?.expiresAt && (
+              <p className="mb-6 flex items-center justify-center gap-1.5 text-sm text-muted">
+                <CheckCircle2 className="size-4 text-success" /> Your access is active until {formatDate(pass.expiresAt)}.
+              </p>
+            )}
+            <RolePicker identities={DEMO_IDENTITIES} password={DEMO_PASSWORD} />
+            <p className="mt-6 text-center text-xs text-muted">Demo accounts only work inside the demo. They can&apos;t access real stores or real SAPOK systems.</p>
+          </section>
+        ) : (
+          <section className="mx-auto mt-10 grid max-w-4xl gap-6 md:grid-cols-[1fr_380px]">
+            <Card>
+              <CardBody className="flex flex-col gap-4 p-6">
+                <h2 className="font-display text-lg font-semibold text-ink">What you get</h2>
+                <ul className="flex flex-col gap-3 text-sm text-ink-2">
+                  {[
+                    `${offer.days} days of unlimited access to the full live demo`,
+                    "The vendor dashboard: products, inventory, orders, customers and store design",
+                    "A working storefront with cart, checkout and order tracking",
+                    "The SAPOK admin console: vendors, approvals, licenses and plans",
+                    "Your own private sandbox you can reset any time",
+                  ].map((t) => (
+                    <li key={t} className="flex gap-2">
+                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-brand" /> {t}
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-xs text-muted">Prefer a walkthrough with our team? <Link href="/book-demo" className="font-medium text-brand hover:underline">Book a free guided demo</Link>.</p>
+              </CardBody>
+            </Card>
+            <Card>
+              <CardBody className="p-6">
+                <div className="mb-5 text-center">
+                  <div className="text-sm text-muted">One-time access</div>
+                  <div className="font-display text-3xl font-bold text-ink">{price}</div>
+                  <div className="text-xs text-muted">{offer.days} days</div>
+                </div>
+                {pending && (
+                  <Notice tone="info" className="mb-4">
+                    <span className="flex items-start gap-2">
+                      <Clock className="mt-0.5 size-4 shrink-0" /> We&apos;re still confirming a previous payment. If you completed it, refresh this page in a moment.
+                    </span>
+                  </Notice>
+                )}
+                <UnlockForm priceLabel={price} days={offer.days} paymentsReady={integrations().paystackPlatform} />
+              </CardBody>
+            </Card>
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}
