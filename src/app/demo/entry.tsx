@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, Lock, ShieldCheck, ShoppingBag, Store, UserCog } from "lucide-react";
+import { Loader2, Lock, ShieldCheck, ShoppingBag, Store } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
@@ -47,13 +47,12 @@ export function UnlockForm({ priceLabel, days, paymentsReady }: { priceLabel: st
 const ROLES = [
   { role: "vendor" as const, icon: Store, title: "Store owner", text: "Run SAPOK FASHION: products, orders, stock, customers and store design." },
   { role: "customer" as const, icon: ShoppingBag, title: "Shopper", text: "Browse the storefront, add to cart and check out with a simulated payment." },
-  { role: "admin" as const, icon: UserCog, title: "SAPOK Super Admin", text: "See the platform view: vendors, licenses, plans and approvals." },
 ];
 
-export function RolePicker({ identities, password }: { identities: Record<"admin" | "vendor" | "customer", { email: string; name: string }>; password: string }) {
+export function RolePicker({ identities, password }: { identities: Record<"vendor" | "customer", { email: string; name: string }>; password: string }) {
   const [pending, setPending] = React.useState<string | null>(null);
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="mx-auto grid max-w-3xl gap-4 md:grid-cols-2">
       {ROLES.map((r) => (
         <div key={r.role} className="flex flex-col rounded-xl border border-line bg-surface p-5 shadow-sm">
           <div className="grid size-10 place-items-center rounded-lg bg-brand-soft text-brand">

@@ -50,7 +50,7 @@ export default async function DemoEntryPage() {
                 <CheckCircle2 className="size-4 text-success" /> Your access is active until {formatDate(pass.expiresAt)}.
               </p>
             )}
-            <RolePicker identities={DEMO_IDENTITIES} password={DEMO_PASSWORD} />
+            <RolePicker identities={{ vendor: DEMO_IDENTITIES.vendor, customer: DEMO_IDENTITIES.customer }} password={DEMO_PASSWORD} />
             <p className="mt-6 text-center text-xs text-muted">Demo accounts only work inside the demo. They can&apos;t access real stores or real SAPOK systems.</p>
           </section>
         ) : (
