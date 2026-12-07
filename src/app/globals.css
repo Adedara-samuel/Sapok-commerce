@@ -248,6 +248,130 @@
   .prose-store p + p {
     margin-top: 0.9em;
   }
+
+  /* ── Storefront: every value comes from the store theme (CSS variables set per store) ── */
+  .sf {
+    background: var(--s-bg);
+    color: var(--s-text);
+    font-family: var(--s-body);
+    color-scheme: light;
+    --line: var(--s-border);
+  }
+  .sf ::selection {
+    background: color-mix(in oklab, var(--s-primary) 25%, transparent);
+  }
+  .sf :focus-visible {
+    outline: 2px solid var(--s-primary);
+    outline-offset: 2px;
+  }
+  .sf-h {
+    font-family: var(--s-heading);
+    font-weight: var(--s-h-weight);
+    letter-spacing: var(--s-h-tracking);
+    text-transform: var(--s-h-transform);
+    color: var(--s-text);
+    line-height: 1.12;
+  }
+  .sf-muted {
+    color: var(--s-muted);
+  }
+  .sf-surface {
+    background: var(--s-surface);
+  }
+  .sf-border {
+    border-color: var(--s-border);
+  }
+  .sf-radius {
+    border-radius: var(--s-radius);
+  }
+  .sf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    padding: 0 1.25rem;
+    border-radius: var(--s-radius-btn);
+    background: var(--s-primary);
+    color: var(--s-primary-text);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    transition: filter 0.15s, opacity 0.15s;
+    white-space: nowrap;
+  }
+  .sf-btn:hover {
+    filter: brightness(1.08);
+  }
+  .sf-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    filter: none;
+  }
+  .sf-btn-outline {
+    background: transparent;
+    color: var(--s-text);
+    box-shadow: inset 0 0 0 1px var(--s-border);
+  }
+  .sf-btn-outline:hover {
+    filter: none;
+    box-shadow: inset 0 0 0 1px var(--s-text);
+  }
+  .sf-btn-sm {
+    height: 2.25rem;
+    padding: 0 0.875rem;
+    font-size: 0.875rem;
+  }
+  .sf-input {
+    width: 100%;
+    height: 2.75rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--s-border);
+    border-radius: var(--s-radius-input);
+    background: var(--s-surface);
+    color: var(--s-text);
+    font-size: 0.9375rem;
+  }
+  .sf-input::placeholder {
+    color: var(--s-muted);
+  }
+  .sf-input:focus {
+    outline: none;
+    border-color: var(--s-primary);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--s-primary) 18%, transparent);
+  }
+  textarea.sf-input {
+    height: auto;
+    min-height: 5.5rem;
+    padding: 0.625rem 0.875rem;
+  }
+  .sf-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--s-text);
+  }
+  .sf-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 2.25rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--s-border);
+    border-radius: var(--s-radius-btn);
+    font-size: 0.875rem;
+    background: var(--s-surface);
+    color: var(--s-text);
+  }
+  .sf-chip[aria-pressed="true"],
+  .sf-chip[aria-checked="true"],
+  .sf-chip[aria-current="page"] {
+    border-color: var(--s-text);
+    box-shadow: inset 0 0 0 1px var(--s-text);
+    font-weight: 600;
+  }
+  .sf-chip:disabled {
+    opacity: 0.45;
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
