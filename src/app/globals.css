@@ -183,8 +183,18 @@
     outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
-  input[type="number"]::-webkit-inner-spin-button {
-    opacity: 0.4;
+  /* Number fields use the design system's plain field look (no browser spinners). */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
   }
 }
 
