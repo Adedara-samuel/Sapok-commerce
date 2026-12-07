@@ -353,7 +353,7 @@ export async function importProducts(tenantId: string, rows: Record<string, stri
       results.push({ row: rowNo, ok: true, message: r.name });
     } catch (e) {
       results.push({ row: rowNo, ok: false, message: e instanceof Error ? e.message : "Failed" });
-      if ((e as { code?: string }).code === "ENTITLEMENT_REQUIRED") break; // plan limit reached: stop early
+      if ((e as { code?: string }).code === "PLAN_LIMIT") break; // plan limit reached: stop early
     }
   }
   await audit({ actor, tenantId, action: "product.imported", entityType: "Product", summary: `${results.filter((r) => r.ok).length}/${rows.length} rows imported` });
