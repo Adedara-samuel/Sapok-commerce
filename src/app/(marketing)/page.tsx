@@ -3,15 +3,19 @@ import {
   ArrowRight,
   BadgePercent,
   BarChart3,
+  Bell,
   Boxes,
   Check,
   CreditCard,
-  Globe,
   LayoutTemplate,
+  MapPin,
+  MessageCircle,
+  Package,
   Palette,
   ShieldCheck,
   ShoppingBag,
   Smartphone,
+  Sparkles,
   Truck,
   Users,
 } from "lucide-react";
@@ -23,86 +27,78 @@ import { ENTITLEMENTS, formatLimit, resolveEntitlements } from "@/lib/entitlemen
 import { INTERVAL_SHORT } from "@/lib/licensing";
 import { formatMoney } from "@/lib/money";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/primitives";
 import { Faq } from "./faq";
 
 export const metadata = {
-  title: { absolute: "SAPOK COMMERCE · Online stores for growing businesses" },
-  description: "Your own branded online store with products, orders, payments into your own Paystack account, delivery and 15 industry templates. Set up for you by SAPOK TECH.",
+  title: { absolute: "SAPOK COMMERCE · Beautiful online stores for growing businesses" },
+  description: "Your own branded online store with products, orders, delivery and payments straight into your own Paystack account. 15 industry templates. Set up for you by SAPOK TECH.",
 };
 
-const FEATURES = [
-  { icon: LayoutTemplate, title: "15 industry templates", text: "Fashion, electronics, beauty, groceries, restaurants, furniture and more, each designed for how that industry sells." },
-  { icon: Palette, title: "Make it yours", text: "Change colours, fonts, images and sections in a visual editor. Preview drafts and publish when you're ready." },
-  { icon: CreditCard, title: "Get paid directly", text: "Customers pay through your own Paystack account. Money goes straight to you, never through SAPOK." },
-  { icon: Boxes, title: "Inventory that can't oversell", text: "Stock is held the moment a customer checks out and released automatically if payment doesn't complete." },
-  { icon: ShoppingBag, title: "Orders end to end", text: "Confirm, pack, dispatch and deliver with a clear timeline, customer notifications, invoices and refunds." },
-  { icon: Truck, title: "Delivery your way", text: "Fees by state and city, free-delivery thresholds, store pickup and your own riders with tracking links." },
-  { icon: BadgePercent, title: "Discounts & coupons", text: "Percentage, fixed and free-delivery codes with limits, dates and product or category targeting." },
-  { icon: Users, title: "Your team, your rules", text: "Invite staff with roles like Order Manager or Inventory Manager. Everyone sees only what they need." },
-  { icon: BarChart3, title: "Know your numbers", text: "Sales, best sellers, low stock and customer insights from your own store's data. Nothing estimated." },
-];
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand">{children}</div>;
+}
 
-const STEPS = [
-  { n: "01", title: "Book a demo", text: "Tell us about your business. We'll show you SAPOK COMMERCE and recommend a plan." },
-  { n: "02", title: "We set up your store", text: "SAPOK TECH creates your store at yourname.sapoktech.xyz with a template for your industry." },
-  { n: "03", title: "Add products, start selling", text: "Upload your catalogue, connect Paystack and share your store link. You're live." },
-];
-
-function HeroPreview() {
-  // A faithful, static illustration of the vendor dashboard (no live data).
+/** Illustration of the real vendor dashboard (static, decorative). */
+function HeroVisual() {
   return (
-    <div className="relative mx-auto w-full max-w-[560px]" aria-hidden>
-      <div className="absolute -inset-6 -z-10 rounded-[28px] opacity-60 blur-2xl [background:radial-gradient(60%_60%_at_60%_40%,var(--brand-glow),transparent)]" />
+    <div className="relative mx-auto w-full max-w-[600px] lg:mr-0" aria-hidden>
+      <div className="mk-drift absolute -right-10 -top-10 -z-10 size-72 rounded-full opacity-50 blur-3xl" style={{ background: "var(--brand-glow)" }} />
+      <div className="mk-drift absolute -bottom-12 -left-8 -z-10 size-64 rounded-full opacity-30 blur-3xl" style={{ background: "#7aa2ff", animationDelay: "-6s" }} />
+
       <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-lg">
         <div className="flex items-center gap-1.5 border-b border-line bg-surface-2 px-4 py-2.5">
-          <span className="size-2.5 rounded-full bg-line-strong" />
-          <span className="size-2.5 rounded-full bg-line-strong" />
-          <span className="size-2.5 rounded-full bg-line-strong" />
-          <span className="ml-3 rounded-md bg-surface px-2.5 py-0.5 font-mono text-[11px] text-muted">yourstore.sapoktech.xyz</span>
+          <span className="size-2.5 rounded-full bg-[#ff5f57]" />
+          <span className="size-2.5 rounded-full bg-[#febc2e]" />
+          <span className="size-2.5 rounded-full bg-[#28c840]" />
+          <span className="ml-3 flex-1 truncate rounded-md bg-surface px-2.5 py-0.5 font-mono text-[11px] text-muted">yourstore.sapoktech.xyz</span>
         </div>
-        <div className="grid grid-cols-[120px_1fr]">
-          <div className="border-r border-line p-3">
-            {["Dashboard", "Orders", "Products", "Customers", "Delivery", "Store editor"].map((l, i) => (
+        <div className="grid grid-cols-[112px_1fr]">
+          <div className="hidden border-r border-line p-3 sm:block">
+            {["Dashboard", "Orders", "Products", "Inventory", "Customers", "Delivery", "Store editor"].map((l, i) => (
               <div key={l} className={`mb-1 rounded-md px-2 py-1.5 text-[11px] font-medium ${i === 0 ? "bg-brand-soft text-brand" : "text-muted"}`}>
                 {l}
               </div>
             ))}
           </div>
-          <div className="flex flex-col gap-3 p-4">
+          <div className="col-span-2 flex flex-col gap-3 p-4 sm:col-span-1">
             <div className="grid grid-cols-3 gap-2">
               {[
-                ["Sales", "₦1.24M"],
-                ["Orders", "86"],
-                ["Customers", "412"],
-              ].map(([k, v]) => (
+                ["Sales", "₦1.24M", "+18%"],
+                ["Orders", "86", "+9%"],
+                ["Customers", "412", "+24"],
+              ].map(([k, v, d]) => (
                 <div key={k} className="rounded-lg border border-line p-2.5">
                   <div className="text-[10px] text-muted">{k}</div>
                   <div className="font-display text-base font-semibold text-ink">{v}</div>
+                  <div className="text-[10px] font-medium text-success">{d}</div>
                 </div>
               ))}
             </div>
             <div className="rounded-lg border border-line p-3">
-              <div className="mb-2 text-[11px] font-medium text-ink">Sales this month</div>
-              <svg viewBox="0 0 300 80" className="h-20 w-full">
+              <div className="mb-1 flex items-center justify-between text-[11px]">
+                <span className="font-medium text-ink">Sales this month</span>
+                <span className="text-muted">Last 30 days</span>
+              </div>
+              <svg viewBox="0 0 300 84" className="h-20 w-full">
                 <defs>
-                  <linearGradient id="hp" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0" stopColor="var(--viz-series)" stopOpacity="0.25" />
+                  <linearGradient id="hv" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0" stopColor="var(--viz-series)" stopOpacity="0.3" />
                     <stop offset="1" stopColor="var(--viz-series)" stopOpacity="0" />
                   </linearGradient>
                 </defs>
-                <path d="M0 62 L30 55 L60 58 L90 44 L120 47 L150 33 L180 38 L210 24 L240 28 L270 14 L300 18 L300 80 L0 80 Z" fill="url(#hp)" />
-                <path d="M0 62 L30 55 L60 58 L90 44 L120 47 L150 33 L180 38 L210 24 L240 28 L270 14 L300 18" fill="none" stroke="var(--viz-series)" strokeWidth="2" />
+                <path d="M0 66 C20 62 30 56 50 58 S80 46 100 48 S130 36 150 38 S180 26 200 30 S240 16 260 18 S290 10 300 8 L300 84 L0 84 Z" fill="url(#hv)" />
+                <path d="M0 66 C20 62 30 56 50 58 S80 46 100 48 S130 36 150 38 S180 26 200 30 S240 16 260 18 S290 10 300 8" fill="none" stroke="var(--viz-series)" strokeWidth="2.5" strokeLinecap="round" />
               </svg>
             </div>
             <div className="rounded-lg border border-line">
               {[
-                ["SC-1042", "Paid", "₦48,500"],
-                ["SC-1041", "Dispatched", "₦22,000"],
+                ["SAP-1042", "Paid", "₦48,500"],
+                ["SAP-1041", "Dispatched", "₦22,000"],
+                ["SAP-1040", "Delivered", "₦95,000"],
               ].map(([n, s, a]) => (
                 <div key={n} className="flex items-center justify-between border-b border-line px-3 py-2 text-[11px] last:border-0">
                   <span className="font-medium text-ink">{n}</span>
-                  <span className={`rounded-full px-1.5 py-0.5 ${s === "Paid" ? "bg-success-soft text-success" : "bg-progress-soft text-progress"}`}>{s}</span>
+                  <span className={`rounded-full px-1.5 py-0.5 ${s === "Paid" ? "bg-success-soft text-success" : s === "Dispatched" ? "bg-progress-soft text-progress" : "bg-surface-2 text-ink-2"}`}>{s}</span>
                   <span className="text-ink">{a}</span>
                 </div>
               ))}
@@ -110,173 +106,239 @@ function HeroPreview() {
           </div>
         </div>
       </div>
+
+      {/* Floating cards */}
+      <div className="mk-float absolute -left-6 top-24 hidden w-56 rounded-xl border border-line bg-surface p-3 shadow-lg sm:block">
+        <div className="flex items-center gap-2.5">
+          <span className="grid size-8 place-items-center rounded-lg bg-success-soft text-success">
+            <Bell className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <div className="text-[12px] font-semibold text-ink">New paid order</div>
+            <div className="truncate text-[11px] text-muted">SAP-1043 · ₦32,000 · Lekki</div>
+          </div>
+        </div>
+      </div>
+      <div className="mk-float-slow absolute -bottom-8 right-6 hidden w-52 rounded-xl border border-line bg-surface p-3 shadow-lg sm:block">
+        <div className="flex items-center gap-2.5">
+          <span className="grid size-8 place-items-center rounded-lg bg-brand-soft text-brand">
+            <Truck className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <div className="text-[12px] font-semibold text-ink">Out for delivery</div>
+            <div className="truncate text-[11px] text-muted">Rider assigned · customer notified</div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
+
+const BENTO = [
+  { icon: Palette, title: "Design it your way", text: "A visual store editor with drag-and-drop sections, your colours and fonts. Preview drafts, publish when ready, roll back any time.", big: true },
+  { icon: CreditCard, title: "Paid straight to you", text: "Customers pay through your own Paystack account. Money settles to you, never through SAPOK, and we take no commission.", big: true },
+  { icon: Boxes, title: "Stock you can trust", text: "Items are held the moment a shopper checks out, so you never sell what you don't have." },
+  { icon: ShoppingBag, title: "Orders, end to end", text: "Confirm, pack, dispatch and deliver, with invoices, packing slips and refunds." },
+  { icon: Truck, title: "Delivery that fits", text: "Fees by state and city, free-delivery thresholds, pickup and your own riders." },
+  { icon: BadgePercent, title: "Promotions", text: "Coupon codes with dates, limits and product or category targeting." },
+  { icon: Users, title: "Your team", text: "Invite staff with roles. Everyone sees only what they need." },
+  { icon: BarChart3, title: "Real numbers", text: "Sales, best sellers and profit from your own store's data." },
+];
+
+const STEPS = [
+  { icon: Sparkles, title: "Book a demo", text: "Tell us about your business. We'll show you around and recommend a plan." },
+  { icon: LayoutTemplate, title: "We set up your store", text: "Your store goes live at yourname.sapoktech.xyz with a template made for your industry." },
+  { icon: Package, title: "Add products, start selling", text: "Upload your catalogue, connect Paystack and share your link." },
+];
 
 export default async function HomePage() {
   const demoEnabled = env().DEMO_ENABLED === "true";
   const plans = await listPlans({ activeOnly: true }).catch(() => []);
   const highlightKeys = ["products.max", "staff.max", "templates.premium", "storefront.advancedCustomization", "discounts", "analytics.advanced", "domains.custom", "support.priority"] as const;
-  const featured = TEMPLATES.slice(0, 8);
+  const marquee = [...TEMPLATES, ...TEMPLATES];
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[520px] opacity-60 [background:radial-gradient(50%_80%_at_20%_0%,var(--brand-soft),transparent)]" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-12 sm:px-6 md:pt-20 lg:grid-cols-[1.05fr_1fr]">
-          <div>
-            <Badge tone="brand" className="mb-5">By SAPOK TECH · Built for Nigerian businesses</Badge>
-            <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-[56px]">
-              Your business,
+      {/* ── Hero ───────────────────────────────────────────────── */}
+      <section className="relative -mt-[68px] overflow-hidden pt-[68px]">
+        <div className="mk-grid pointer-events-none absolute inset-0 -z-10 opacity-60" aria-hidden />
+        <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 pb-24 pt-14 sm:px-6 md:pt-20 lg:grid-cols-[1.05fr_1fr]">
+          <div className="mk-rise">
+            <a href={demoEnabled ? "/demo" : "/book-demo"} className="group inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 py-1 pl-1 pr-3 text-xs font-medium text-ink-2 shadow-sm backdrop-blur hover:border-line-strong">
+              <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-brand-ink">New</span>
+              {demoEnabled ? "Explore a live sample store" : "Built by SAPOK TECH in Lagos"}
+              <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+            </a>
+            <h1 className="mt-6 font-display text-[42px] font-bold leading-[1.04] tracking-tight text-ink sm:text-6xl lg:text-[64px]">
+              Sell online,
               <br />
-              <span className="text-brand">beautifully online.</span>
+              <span className="bg-gradient-to-r from-brand via-[#2bc4a0] to-[#2563eb] bg-clip-text text-transparent">beautifully.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-2">
-              SAPOK COMMERCE gives you a professional online store with your products, orders, delivery and payments into your own Paystack account. We set it up; you start selling.
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-2">
+              A professional online store for your business, with products, orders, delivery and payments straight into your own Paystack account. We set it up; you start selling.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="h-12 px-6 text-[15px] shadow-md">
                 <Link href="/book-demo">
-                  Book a demo <ArrowRight />
+                  Book a free demo <ArrowRight />
                 </Link>
               </Button>
               {demoEnabled && (
-                <Button asChild size="lg" variant="secondary">
-                  <a href="/demo">Explore the live demo</a>
+                <Button asChild size="lg" variant="secondary" className="h-12 px-6 text-[15px]">
+                  <a href="/demo">Try the live demo</a>
                 </Button>
               )}
             </div>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-2">
-              {["Free trial on starter plans", "Your own store address", "No commission on your sales"].map((t) => (
-                <li key={t} className="flex items-center gap-1.5">
-                  <Check className="size-4 text-brand" /> {t}
+            <ul className="mt-9 grid max-w-md grid-cols-1 gap-2.5 text-sm text-ink-2 sm:grid-cols-2">
+              {["No commission on sales", "Your own store address", "15 industry templates", "Free trial on starter plans"].map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <span className="grid size-5 place-items-center rounded-full bg-brand-soft text-brand">
+                    <Check className="size-3" strokeWidth={3} />
+                  </span>
+                  {t}
                 </li>
               ))}
             </ul>
           </div>
-          <HeroPreview />
-        </div>
-      </section>
-
-      {/* Industries */}
-      <section aria-label="Industries" className="border-y border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-3 px-4 py-6 text-sm font-medium text-muted sm:px-6">
-          {["Fashion", "Electronics", "Beauty", "Groceries", "Restaurants", "Furniture", "Jewellery", "Sportswear", "Pharmacy", "Books", "Baby & Kids", "Auto parts"].map((i) => (
-            <span key={i}>{i}</span>
-          ))}
-        </div>
-      </section>
-
-      {/* Features */}
-      <section id="features" className="scroll-mt-20 py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-2xl">
-            <div className="eyebrow text-brand">Everything in one place</div>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Run your whole online business from one dashboard</h2>
-            <p className="mt-3 text-ink-2">From the first product photo to the delivered parcel, SAPOK COMMERCE handles the work behind selling online.</p>
+          <div className="mk-rise" style={{ animationDelay: "120ms" }}>
+            <HeroVisual />
           </div>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f) => (
-              <div key={f.title} className="rounded-xl border border-line bg-surface p-6 shadow-sm">
-                <div className="grid size-10 place-items-center rounded-lg bg-brand-soft text-brand">
-                  <f.icon className="size-5" aria-hidden />
+        </div>
+      </section>
+
+      {/* ── Template marquee ───────────────────────────────────── */}
+      <section id="templates" className="scroll-mt-24 border-y border-line bg-surface py-16">
+        <div className="mx-auto mb-10 flex max-w-6xl flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-end sm:px-6">
+          <div>
+            <Eyebrow>Templates</Eyebrow>
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">A storefront made for your industry</h2>
+            <p className="mt-3 max-w-2xl text-ink-2">{TEMPLATES.length} designs, each with its own layout and selling features. Switch any time; products and orders stay put.</p>
+          </div>
+          {demoEnabled && (
+            <Button asChild variant="secondary">
+              <a href="/demo">See one live <ArrowRight /></a>
+            </Button>
+          )}
+        </div>
+        <div className="relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+          <ul className="mk-marquee flex w-max gap-5 px-2.5">
+            {marquee.map((t, i) => (
+              <li key={`${t.key}-${i}`} aria-hidden={i >= TEMPLATES.length} className="w-[280px] shrink-0 overflow-hidden rounded-2xl border border-line bg-canvas shadow-sm">
+                <div className="relative aspect-[4/3] overflow-hidden">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={t.previewImage} alt={i < TEMPLATES.length ? `${t.name} template` : ""} loading="lazy" className="size-full object-cover" />
+                  <div className="absolute bottom-2 right-2 flex gap-1 rounded-full bg-white/90 p-1 shadow-sm">
+                    {[t.config.colors.primary, t.config.colors.accent, t.config.colors.background].map((c, k) => (
+                      <span key={k} className="size-3.5 rounded-full border border-black/10" style={{ background: c }} />
+                    ))}
+                  </div>
                 </div>
-                <h3 className="mt-4 text-base font-semibold text-ink">{f.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted">{f.text}</p>
+                <div className="flex items-center justify-between gap-2 p-4">
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-semibold text-ink">{t.name}</div>
+                    <div className="truncate text-xs text-muted">{t.industry}</div>
+                  </div>
+                  {t.premium && <span className="rounded-full bg-progress-soft px-2 py-0.5 text-[10px] font-semibold text-progress">Premium</span>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ── Bento features ─────────────────────────────────────── */}
+      <section id="features" className="scroll-mt-24 py-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <Eyebrow>Everything in one place</Eyebrow>
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl">Run your whole online business from one dashboard</h2>
+          </div>
+          <div className="mt-14 grid auto-rows-[minmax(180px,auto)] gap-4 md:grid-cols-4">
+            {BENTO.map((f) => (
+              <div
+                key={f.title}
+                className={`group relative overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${f.big ? "md:col-span-2 md:row-span-1" : ""}`}
+              >
+                {f.big && <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full opacity-40 blur-3xl transition-opacity group-hover:opacity-70" style={{ background: "var(--brand-glow)" }} aria-hidden />}
+                <div className="relative">
+                  <div className="grid size-11 place-items-center rounded-xl bg-brand-soft text-brand">
+                    <f.icon className="size-5" aria-hidden />
+                  </div>
+                  <h3 className={`mt-5 font-semibold text-ink ${f.big ? "font-display text-xl" : "text-base"}`}>{f.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{f.text}</p>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="border-y border-line bg-surface py-20">
+      {/* ── Built for Nigeria ──────────────────────────────────── */}
+      <section className="relative overflow-hidden bg-ink py-24 text-canvas">
+        <div className="mk-drift pointer-events-none absolute -left-24 top-0 size-96 rounded-full opacity-25 blur-3xl" style={{ background: "var(--brand)" }} aria-hidden />
+        <div className="relative mx-auto grid max-w-6xl gap-14 px-4 sm:px-6 lg:grid-cols-[1fr_1.2fr]">
+          <div>
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand-glow">Made for how Nigeria sells</div>
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">Local by design, not as an afterthought</h2>
+            <p className="mt-4 text-canvas/70">Naira pricing, Paystack payments, delivery fees by state and city, WhatsApp, and storefronts that load fast on mobile data.</p>
+            <Button asChild size="lg" className="mt-8">
+              <Link href="/book-demo">Talk to our team</Link>
+            </Button>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[
+              { icon: CreditCard, t: "Paystack built in", d: "Cards, transfers and USSD through your own account. Every payment is verified before an order is confirmed." },
+              { icon: MapPin, t: "All 36 states + FCT", d: "Set delivery zones and fees by state or city, with free-delivery thresholds and pickup." },
+              { icon: MessageCircle, t: "WhatsApp-ready", d: "Add your WhatsApp number and customers can chat with you straight from your store." },
+              { icon: Smartphone, t: "Mobile-first", d: "Fast, light storefronts designed for phones first." },
+            ].map((x) => (
+              <div key={x.t} className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+                <x.icon className="size-5 text-brand-glow" aria-hidden />
+                <h3 className="mt-3 font-semibold">{x.t}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-canvas/65">{x.d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── How it works ───────────────────────────────────────── */}
+      <section className="py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="eyebrow text-brand">How it works</div>
-          <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Live in days, not months</h2>
-          <ol className="mt-12 grid gap-8 md:grid-cols-3">
-            {STEPS.map((s) => (
-              <li key={s.n} className="relative">
-                <div className="font-mono text-sm font-medium text-brand">{s.n}</div>
-                <h3 className="mt-2 text-lg font-semibold text-ink">{s.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted">{s.text}</p>
+          <div className="mx-auto max-w-2xl text-center">
+            <Eyebrow>How it works</Eyebrow>
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Live in days, not months</h2>
+          </div>
+          <ol className="relative mt-14 grid gap-10 md:grid-cols-3">
+            <div className="absolute left-[16%] right-[16%] top-7 hidden h-px bg-gradient-to-r from-transparent via-line-strong to-transparent md:block" aria-hidden />
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="relative flex flex-col items-center text-center">
+                <div className="relative grid size-14 place-items-center rounded-2xl border border-line bg-surface shadow-sm">
+                  <s.icon className="size-6 text-brand" aria-hidden />
+                  <span className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-brand text-[11px] font-bold text-brand-ink">{i + 1}</span>
+                </div>
+                <h3 className="mt-5 text-lg font-semibold text-ink">{s.title}</h3>
+                <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted">{s.text}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* Templates */}
-      <section id="templates" className="scroll-mt-20 py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-2xl">
-              <div className="eyebrow text-brand">Templates</div>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Designed for your industry</h2>
-              <p className="mt-3 text-ink-2">{TEMPLATES.length} storefront templates, each with its own layout, typography and selling features. Switch any time without losing products or orders.</p>
-            </div>
-            {demoEnabled && (
-              <Button asChild variant="secondary">
-                <a href="/demo">See one live</a>
-              </Button>
-            )}
-          </div>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {featured.map((t) => (
-              <figure key={t.key} className="group overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
-                <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={t.previewImage} alt={`${t.name} template preview`} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-                  {t.premium && <Badge tone="progress" className="absolute right-2 top-2">Premium</Badge>}
-                </div>
-                <figcaption className="p-4">
-                  <div className="text-sm font-semibold text-ink">{t.name}</div>
-                  <div className="text-xs text-muted">{t.industry}</div>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-          <p className="mt-6 text-sm text-muted">
-            Plus {TEMPLATES.length - featured.length} more: {TEMPLATES.slice(featured.length).map((t) => t.name).join(", ")}.
-          </p>
-        </div>
-      </section>
-
-      {/* Payments trust */}
-      <section className="border-y border-line bg-surface py-16">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 md:grid-cols-3">
-          {[
-            { icon: CreditCard, title: "Your money, your account", text: "Customer payments go directly into your own Paystack account. SAPOK never holds your sales." },
-            { icon: ShieldCheck, title: "Secure by design", text: "Every payment is verified server-side with Paystack. Card details never touch our servers." },
-            { icon: Smartphone, title: "Fast on every phone", text: "Storefronts are built mobile-first, so customers can browse and pay quickly on any network." },
-          ].map((b) => (
-            <div key={b.title} className="flex gap-4">
-              <b.icon className="mt-0.5 size-6 shrink-0 text-brand" aria-hidden />
-              <div>
-                <h3 className="font-semibold text-ink">{b.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted">{b.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Pricing */}
-      <section id="pricing" className="scroll-mt-20 py-20">
+      {/* ── Pricing ────────────────────────────────────────────── */}
+      <section id="pricing" className="scroll-mt-24 border-t border-line bg-surface py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
-            <div className="eyebrow text-brand">Pricing</div>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Simple plans that grow with you</h2>
-            <p className="mt-3 text-ink-2">A flat subscription. No commission on your sales; Paystack&apos;s standard fees apply to customer payments.</p>
+            <Eyebrow>Pricing</Eyebrow>
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Simple plans that grow with you</h2>
+            <p className="mt-3 text-ink-2">A flat subscription with no commission on your sales. Paystack&apos;s standard fees apply to customer payments.</p>
           </div>
           {plans.length === 0 ? (
             <p className="mt-10 text-center text-sm text-muted">
               Plans are being updated. <Link href="/book-demo" className="font-medium text-brand hover:underline">Book a demo</Link> for current pricing.
             </p>
           ) : (
-            <div className={`mt-12 grid gap-4 ${plans.length >= 3 ? "lg:grid-cols-3" : "md:grid-cols-2"} mx-auto max-w-5xl`}>
+            <div className={`mx-auto mt-14 grid max-w-5xl gap-5 ${plans.length >= 3 ? "lg:grid-cols-3" : "md:grid-cols-2"}`}>
               {plans.map((p, idx) => {
                 const ent = resolveEntitlements(p.entitlements);
                 const monthly = p.prices.find((x) => x.interval === "MONTHLY" && x.isActive);
@@ -284,27 +346,27 @@ export default async function HomePage() {
                 const shown = monthly ?? p.prices.find((x) => x.isActive);
                 const popular = plans.length >= 3 && idx === 1;
                 return (
-                  <div key={p.id} className={`relative flex flex-col rounded-2xl border bg-surface p-6 shadow-sm ${popular ? "border-brand ring-1 ring-brand" : "border-line"}`}>
-                    {popular && <Badge tone="brand" className="absolute -top-2.5 left-6">Most popular</Badge>}
-                    <h3 className="font-display text-lg font-semibold text-ink">{p.name}</h3>
-                    {p.description && <p className="mt-1 text-sm text-muted">{p.description}</p>}
-                    <div className="mt-5">
+                  <div key={p.id} className={`relative flex flex-col rounded-3xl border p-7 ${popular ? "border-transparent bg-ink text-canvas shadow-xl lg:-my-3 lg:py-10" : "border-line bg-canvas"}`}>
+                    {popular && <span className="absolute -top-3 left-7 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-brand-ink shadow">Most popular</span>}
+                    <h3 className={`font-display text-xl font-semibold ${popular ? "" : "text-ink"}`}>{p.name}</h3>
+                    {p.description && <p className={`mt-1 text-sm ${popular ? "text-canvas/70" : "text-muted"}`}>{p.description}</p>}
+                    <div className="mt-6">
                       {p.isCustom || !shown ? (
-                        <div className="font-display text-3xl font-bold text-ink">Custom</div>
+                        <div className="font-display text-4xl font-bold">Custom</div>
                       ) : (
                         <div className="flex items-baseline gap-1">
-                          <span className="font-display text-3xl font-bold text-ink">{formatMoney(effectivePrice(shown), p.currency)}</span>
-                          <span className="text-sm text-muted">{INTERVAL_SHORT[shown.interval]}</span>
+                          <span className="font-display text-4xl font-bold">{formatMoney(effectivePrice(shown), p.currency)}</span>
+                          <span className={`text-sm ${popular ? "text-canvas/60" : "text-muted"}`}>{INTERVAL_SHORT[shown.interval]}</span>
                         </div>
                       )}
-                      <div className="mt-1 h-5 text-xs text-muted">
+                      <div className={`mt-1 h-5 text-xs ${popular ? "text-canvas/60" : "text-muted"}`}>
                         {annual && !p.isCustom ? `or ${formatMoney(effectivePrice(annual), p.currency)} billed yearly` : p.setupFeeMinor > 0 ? `+ ${formatMoney(p.setupFeeMinor, p.currency)} one-time setup` : ""}
                       </div>
                     </div>
-                    <ul className="mt-5 flex flex-1 flex-col gap-2.5 text-sm">
+                    <ul className="mt-7 flex flex-1 flex-col gap-3 text-sm">
                       {p.trialDays > 0 && (
-                        <li className="flex gap-2 text-ink">
-                          <Check className="mt-0.5 size-4 shrink-0 text-brand" /> {p.trialDays}-day free trial
+                        <li className="flex gap-2.5">
+                          <Check className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={3} /> {p.trialDays}-day free trial
                         </li>
                       )}
                       {highlightKeys.map((k) => {
@@ -312,14 +374,14 @@ export default async function HomePage() {
                         const v = ent[k];
                         if (!v.enabled) return null;
                         return (
-                          <li key={k} className="flex gap-2 text-ink">
-                            <Check className="mt-0.5 size-4 shrink-0 text-brand" />
-                            {def.kind === "limit" ? `${formatLimit(v, "unit" in def ? def.unit : "")}` : def.label}
+                          <li key={k} className="flex gap-2.5">
+                            <Check className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={3} />
+                            {def.kind === "limit" ? formatLimit(v, "unit" in def ? def.unit : "") : def.label}
                           </li>
                         );
                       })}
                     </ul>
-                    <Button asChild variant={popular ? "primary" : "secondary"} className="mt-6 w-full">
+                    <Button asChild variant={popular ? "primary" : "secondary"} size="lg" className="mt-8 w-full">
                       <Link href={`/book-demo?plan=${encodeURIComponent(p.code)}`}>{p.isCustom ? "Talk to sales" : "Get started"}</Link>
                     </Button>
                   </div>
@@ -327,16 +389,20 @@ export default async function HomePage() {
               })}
             </div>
           )}
+          <div className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted">
+            <span className="inline-flex items-center gap-1.5"><ShieldCheck className="size-4 text-brand" /> Payments verified server-side</span>
+            <span className="inline-flex items-center gap-1.5"><Check className="size-4 text-brand" /> Your data is never deleted if a plan lapses</span>
+          </div>
         </div>
       </section>
 
-      {/* FAQ */}
-      <section id="faq" className="scroll-mt-20 border-t border-line bg-surface py-20">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.6fr]">
+      {/* ── FAQ ────────────────────────────────────────────────── */}
+      <section id="faq" className="scroll-mt-24 py-24">
+        <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.6fr]">
           <div>
-            <div className="eyebrow text-brand">FAQ</div>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink">Questions, answered</h2>
-            <p className="mt-3 text-ink-2">
+            <Eyebrow>FAQ</Eyebrow>
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Questions, answered</h2>
+            <p className="mt-4 text-ink-2">
               Something else? <Link href="/book-demo" className="font-medium text-brand hover:underline">Book a demo</Link> and ask us directly.
             </p>
           </div>
@@ -344,27 +410,25 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="relative overflow-hidden rounded-2xl bg-ink px-6 py-14 text-center sm:px-12">
-            <div aria-hidden className="absolute inset-0 opacity-40 [background:radial-gradient(60%_80%_at_50%_120%,var(--brand),transparent)]" />
-            <div className="relative">
-              <Globe className="mx-auto size-8 text-brand-glow" aria-hidden />
-              <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-canvas sm:text-4xl">Ready to sell online?</h2>
-              <p className="mx-auto mt-3 max-w-xl text-canvas/70">Book a 30-minute demo. We&apos;ll walk you through SAPOK COMMERCE and have your store ready soon after.</p>
-              <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <Button asChild size="lg">
-                  <Link href="/book-demo">
-                    Book a demo <ArrowRight />
-                  </Link>
+      {/* ── Final CTA ──────────────────────────────────────────── */}
+      <section className="px-4 pb-24 sm:px-6">
+        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-gradient-to-br from-[#06352b] via-[#0a5c4a] to-[#0a8f74] px-6 py-16 text-center text-white sm:px-12 sm:py-20">
+          <div className="mk-grid pointer-events-none absolute inset-0 opacity-20" aria-hidden />
+          <div className="mk-drift pointer-events-none absolute -right-20 -top-20 size-80 rounded-full bg-[#5eead4] opacity-30 blur-3xl" aria-hidden />
+          <div className="relative">
+            <h2 className="mx-auto max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-5xl">Your store could be live this week.</h2>
+            <p className="mx-auto mt-4 max-w-xl text-white/75">Book a free 30-minute demo. We&apos;ll walk you through SAPOK COMMERCE and get your store ready soon after.</p>
+            <div className="mt-9 flex flex-wrap justify-center gap-3">
+              <Button asChild size="lg" className="h-12 bg-white px-6 text-[15px] text-[#06352b] hover:bg-white/90">
+                <Link href="/book-demo">
+                  Book a free demo <ArrowRight />
+                </Link>
+              </Button>
+              {demoEnabled && (
+                <Button asChild size="lg" variant="inverse" className="h-12 px-6 text-[15px]">
+                  <a href="/demo">Try the live demo</a>
                 </Button>
-                {demoEnabled && (
-                  <Button asChild size="lg" variant="inverse">
-                    <a href="/demo">Try the live demo</a>
-                  </Button>
-                )}
-              </div>
+              )}
             </div>
           </div>
         </div>

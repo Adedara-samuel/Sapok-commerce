@@ -2,9 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ChevronDown, Menu, Store, UserCog, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dropdown, DropdownContent, DropdownItem, DropdownTrigger } from "@/components/ui/overlay";
 import { SapokLogo } from "@/components/app/brand";
 import { ThemeToggle } from "@/components/app/shell";
 import { cn } from "@/lib/utils";
@@ -27,74 +26,67 @@ export function SiteHeader({ demoEnabled }: { demoEnabled: boolean }) {
   }, []);
 
   return (
-    <header className={cn("sticky top-0 z-40 transition-colors", scrolled || open ? "border-b border-line bg-surface/90 backdrop-blur" : "border-b border-transparent")}>
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-4">
+      <div
+        className={cn(
+          "mx-auto flex h-14 max-w-6xl items-center gap-6 rounded-2xl border px-3 pl-4 transition-all duration-300",
+          scrolled || open ? "border-line bg-surface/85 shadow-md backdrop-blur-xl" : "border-transparent bg-transparent",
+        )}
+      >
         <Link href="/" aria-label="SAPOK COMMERCE home">
           <SapokLogo />
         </Link>
         <nav className="hidden flex-1 items-center gap-1 md:flex" aria-label="Main">
           {LINKS.map((l) => (
-            <a key={l.href} href={l.href} className="rounded-md px-3 py-2 text-sm font-medium text-ink-2 hover:bg-surface-2 hover:text-ink">
+            <a key={l.href} href={l.href} className="rounded-lg px-3 py-2 text-sm font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink">
               {l.label}
             </a>
           ))}
-          {demoEnabled && (
-            <a href="/demo" className="rounded-md px-3 py-2 text-sm font-medium text-ink-2 hover:bg-surface-2 hover:text-ink">
-              Live demo
-            </a>
-          )}
         </nav>
-        <div className="ml-auto flex items-center gap-2 md:ml-0">
+        <div className="ml-auto flex items-center gap-1.5 md:ml-0">
           <ThemeToggle />
-          <Dropdown>
-            <DropdownTrigger className="hidden items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-ink-2 outline-none hover:bg-surface-2 hover:text-ink focus-visible:ring-3 focus-visible:ring-brand/30 sm:inline-flex">
-              Sign in <ChevronDown className="size-3.5" />
-            </DropdownTrigger>
-            <DropdownContent>
-              <DropdownItem asChild>
-                <Link href="/vendor/login">
-                  <Store /> Store owners & staff
-                </Link>
-              </DropdownItem>
-              <DropdownItem asChild>
-                <Link href="/admin/login">
-                  <UserCog /> SAPOK TECH staff
-                </Link>
-              </DropdownItem>
-            </DropdownContent>
-          </Dropdown>
+          <Link href="/vendor/login" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-ink-2 hover:bg-surface-2 hover:text-ink sm:inline-flex">
+            Sign in
+          </Link>
+          {demoEnabled && (
+            <Button asChild size="sm" variant="secondary" className="hidden lg:inline-flex">
+              <a href="/demo">Live demo</a>
+            </Button>
+          )}
           <Button asChild size="sm" className="hidden sm:inline-flex">
-            <Link href="/book-demo">Book a demo</Link>
+            <Link href="/book-demo">
+              Book a demo <ArrowRight />
+            </Link>
           </Button>
-          <button className="grid size-9 place-items-center rounded-md text-ink-2 hover:bg-surface-2 md:hidden" onClick={() => setOpen((o) => !o)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>
+          <button className="grid size-9 place-items-center rounded-lg text-ink-2 hover:bg-surface-2 md:hidden" onClick={() => setOpen((o) => !o)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
       </div>
       {open && (
-        <nav className="border-t border-line bg-surface px-4 pb-5 pt-2 md:hidden" aria-label="Mobile">
+        <nav className="mx-auto mt-2 max-w-6xl rounded-2xl border border-line bg-surface p-3 shadow-lg md:hidden" aria-label="Mobile">
           <ul className="flex flex-col">
             {LINKS.map((l) => (
               <li key={l.href}>
-                <a href={l.href} onClick={() => setOpen(false)} className="block rounded-md px-2 py-2.5 text-[15px] font-medium text-ink">
+                <a href={l.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2.5 text-[15px] font-medium text-ink hover:bg-surface-2">
                   {l.label}
                 </a>
               </li>
             ))}
             {demoEnabled && (
               <li>
-                <a href="/demo" className="block rounded-md px-2 py-2.5 text-[15px] font-medium text-ink">
+                <a href="/demo" className="block rounded-lg px-3 py-2.5 text-[15px] font-medium text-ink hover:bg-surface-2">
                   Live demo
                 </a>
               </li>
             )}
             <li>
-              <Link href="/vendor/login" className="block rounded-md px-2 py-2.5 text-[15px] font-medium text-ink">
-                Store sign in
+              <Link href="/vendor/login" className="block rounded-lg px-3 py-2.5 text-[15px] font-medium text-ink hover:bg-surface-2">
+                Store owner sign in
               </Link>
             </li>
           </ul>
-          <Button asChild className="mt-3 w-full">
+          <Button asChild className="mt-2 w-full">
             <Link href="/book-demo">Book a demo</Link>
           </Button>
         </nav>
