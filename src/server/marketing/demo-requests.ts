@@ -51,10 +51,11 @@ export async function submitDemoRequest(raw: z.input<typeof demoRequestInput>) {
   });
   const preferred = req.preferredDate ? `${formatDate(req.preferredDate)}${req.preferredTime ? ` at ${req.preferredTime}` : ""}` : "Not specified";
   const settings = await getPlatformSettings();
-  if (settings.supportEmail) {
+  const inbox = env().NOTIFY_EMAIL || settings.supportEmail;
+  if (inbox) {
     await notify({
       template: "demo_request",
-      to: settings.supportEmail,
+      to: inbox,
       vars: { name: req.name, email: req.email, phone: req.phone ?? "no phone", businessName: req.businessName, category: req.category ?? "unspecified", preferred, monthlyOrders: req.monthlyOrders ?? "unspecified", message: req.message ?? "" },
       cta: { label: "Open demo requests", url: `${env().APP_URL}/admin/demo-requests` },
     });
