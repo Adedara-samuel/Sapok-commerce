@@ -10,7 +10,7 @@ import { TEMPLATES, type TemplateKey } from "./templates";
  * message was delivered when it was not.
  */
 
-let transport: nodemailer.Transporter | null = null;
+let transport: ReturnType<typeof nodemailer.createTransport> | null = null;
 function mailer() {
   if (!integrations().email) return null;
   if (!transport) {

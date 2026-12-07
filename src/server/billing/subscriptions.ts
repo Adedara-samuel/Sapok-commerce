@@ -165,7 +165,7 @@ export async function applyVerifiedSubscriptionTxn(txnId: string, verified: Veri
         template: "subscription_payment",
         to: t.tenant.businessEmail,
         tenantId: t.tenantId,
-        vars: { ownerName: t.tenant.ownerName, amount: formatMoney(t.amountMinor, t.currency), planName: t.subscription.plan.name, interval: INTERVAL_LABEL[t.subscription.interval], periodEnd: formatDate(result.periodEnd), receiptNumber: result.receiptNumber },
+        vars: { ownerName: t.tenant.ownerName, amount: formatMoney(t.amountMinor, t.currency), planName: t.subscription.plan.name, interval: INTERVAL_LABEL[t.subscription.interval], periodEnd: formatDate(result.periodEnd), receiptNumber: result.receiptNumber ?? "" },
       });
     } else if (result.status === "FAILED" && t.kind === "renewal") {
       const s = await getPlatformSettings();
