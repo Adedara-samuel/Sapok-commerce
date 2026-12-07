@@ -21,6 +21,9 @@ export const platformSettingsSchema = z.object({
   allowVendorSelfSignup: z.boolean().default(false),
   maintenanceMode: z.boolean().default(false),
   maintenanceMessage: z.string().max(240).default("We're performing scheduled maintenance and will be back shortly."),
+  demoPaywallEnabled: z.boolean().default(true),
+  demoAccessFeeMinor: z.number().int().min(0).max(100_000_000).default(5_000_00),
+  demoAccessDays: z.number().int().min(1).max(90).default(7),
   notifyEmail: z.boolean().default(true),
   notifyWhatsapp: z.boolean().default(false),
 });
