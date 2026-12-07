@@ -7,61 +7,12 @@ import { Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, CardBody, CardHeader, Notice } from "@/components/ui/primitives";
 import { Checkbox, Field, Input, MoneyInput, Select, Switch, Textarea } from "@/components/ui/form";
-import { ImageUploader, type UploadedImage } from "@/components/app/image-uploader";
+import { ImageUploader } from "@/components/app/image-uploader";
 import { useAction } from "@/components/app/use-action";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { saveProductAction, signUploadAction } from "../../actions";
-
-export type VariantDraft = {
-  id?: string;
-  title: string;
-  optionValues: Record<string, string>;
-  sku: string;
-  priceMinor: number | null;
-  compareAtMinor: number | null;
-  costMinor: number | null;
-  trackInventory: boolean;
-  allowBackorder: boolean;
-  lowStockThreshold: number;
-  initialStock: number;
-  /** current on-hand for existing variants (read-only here) */
-  onHand?: number;
-};
-
-export type ProductDraft = {
-  id: string | null;
-  name: string;
-  slug: string;
-  type: "PHYSICAL" | "DIGITAL" | "SERVICE";
-  status: "DRAFT" | "ACTIVE" | "ARCHIVED";
-  shortDescription: string;
-  description: string;
-  specifications: { label: string; value: string }[];
-  categoryId: string | null;
-  brandId: string | null;
-  tags: string[];
-  isFeatured: boolean;
-  options: { name: string; values: string[] }[];
-  variants: VariantDraft[];
-  images: UploadedImage[];
-  seoTitle: string;
-  seoDescription: string;
-  collectionIds: string[];
-};
-
-const blankVariant = (title = "Default", optionValues: Record<string, string> = {}): VariantDraft => ({
-  title,
-  optionValues,
-  sku: "",
-  priceMinor: null,
-  compareAtMinor: null,
-  costMinor: null,
-  trackInventory: true,
-  allowBackorder: false,
-  lowStockThreshold: 5,
-  initialStock: 0,
-});
+import { blankVariant, type ProductDraft, type VariantDraft } from "./product-draft";
 
 function cartesian(options: { name: string; values: string[] }[]) {
   const usable = options.filter((o) => o.name.trim() && o.values.length);
@@ -509,27 +460,4 @@ function VariantFields({ v, i, currency, isPhysical, onChange, expanded }: { v: 
       )}
     </div>
   );
-}
-
-export function emptyProductDraft(): ProductDraft {
-  return {
-    id: null,
-    name: "",
-    slug: "",
-    type: "PHYSICAL",
-    status: "DRAFT",
-    shortDescription: "",
-    description: "",
-    specifications: [],
-    categoryId: null,
-    brandId: null,
-    tags: [],
-    isFeatured: false,
-    options: [],
-    variants: [blankVariant()],
-    images: [],
-    seoTitle: "",
-    seoDescription: "",
-    collectionIds: [],
-  };
 }
