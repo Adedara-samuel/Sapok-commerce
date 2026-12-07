@@ -1,6 +1,7 @@
 import { platformGateway } from "@/server/payments/gateways";
 import { handlePaystackWebhook } from "@/server/payments/webhooks";
 import { confirmSubscriptionPayment } from "@/server/billing/subscriptions";
+import { confirmDemoPass } from "@/server/marketing/demo-pass";
 
 /** Paystack webhook for SAPOK TECH subscription payments (platform account). */
 export async function POST(req: Request) {
@@ -16,7 +17,8 @@ export async function POST(req: Request) {
     signature: req.headers.get("x-paystack-signature"),
     scope: "platform",
     gateway,
-    confirm: (reference) => confirmSubscriptionPayment(reference, gateway),
+    // Demo-access purchases share the platform account; route them by reference prefix.
+    confirm: (reference) => (reference.startsWith("DEMO-") ? confirmDemoPass(reference, gateway) : confirmSubscriptionPayment(reference, gateway)),
   });
   return new Response(out.body, { status: out.status });
 }

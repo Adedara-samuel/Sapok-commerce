@@ -32,6 +32,10 @@ export const TEMPLATES = {
     subject: "We received your SAPOK COMMERCE demo request",
     body: "Hello {{name}},\n\nThanks for your interest in SAPOK COMMERCE. A member of the SAPOK TECH team will contact you within one business day to confirm your demo{{preferredLine}}.\n\nIn the meantime you can explore the live demo store at any time.",
   },
+  demo_pass_paid: {
+    subject: "Your SAPOK COMMERCE live demo is unlocked",
+    body: "Hello {{name}},\n\nThanks for your payment of {{amount}}. Your access to the SAPOK COMMERCE live demo is active until {{until}}.\n\nExplore the demo as a store owner, a SAPOK administrator and a shopper. When you're ready for your own store, reply to this email or book a demo with our team.\n\nPayment reference: {{reference}}",
+  },
   subscription_payment: {
     subject: "Payment received — {{planName}}",
     body: "Hello {{ownerName}},\n\nWe received your payment of {{amount}} for the {{planName}} plan ({{interval}}). Your license is active until {{periodEnd}}.\n\nReceipt: {{receiptNumber}}",
