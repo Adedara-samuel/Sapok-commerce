@@ -45,6 +45,8 @@ export type StoreContext = {
   apiBase: string;
   isDemo: boolean;
   isPreview: boolean;
+  /** showing the vendor's unpublished draft (vendor-only) */
+  isDraft?: boolean;
   canonicalOrigin: string | null;
   store: StoreInfo;
   theme: ThemeConfig;
