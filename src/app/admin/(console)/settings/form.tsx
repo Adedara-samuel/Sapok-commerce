@@ -4,7 +4,7 @@ import * as React from "react";
 import type { PlatformSettings } from "@/server/platform/settings";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/primitives";
-import { Field, Input, Select, Switch, Textarea } from "@/components/ui/form";
+import { Field, Input, MoneyInput, Select, Switch, Textarea } from "@/components/ui/form";
 import { useAction } from "@/components/app/use-action";
 import { SUPPORTED_CURRENCIES, TIMEZONES } from "@/lib/nigeria";
 import { saveSettingsAction } from "../../actions";
@@ -83,6 +83,21 @@ export function SettingsForm({ initial }: { initial: PlatformSettings }) {
           <Field label="Automatic renewal attempts" htmlFor="s-att" error={fields.maxRenewalAttempts}>
             <Input id="s-att" type="number" min={1} max={10} value={s.maxRenewalAttempts} onChange={(e) => set("maxRenewalAttempts", Number(e.target.value) || 1)} />
           </Field>
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader title="Live demo" description="Visitors pay a one-time fee to SAPOK TECH's Paystack account to unlock the demo." />
+        <CardBody className="flex flex-col gap-4">
+          <ToggleRow label="Charge for demo access" hint="When off (or the fee is ₦0), the demo is free to open." checked={s.demoPaywallEnabled} onChange={(v) => set("demoPaywallEnabled", v)} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Access fee" htmlFor="s-demofee" error={fields.demoAccessFeeMinor} hint="For example ₦5,000 (about $3).">
+              <MoneyInput id="s-demofee" value={s.demoAccessFeeMinor} onChange={(v) => set("demoAccessFeeMinor", v ?? 0)} currency={s.defaultCurrency} disabled={!s.demoPaywallEnabled} />
+            </Field>
+            <Field label="Access length (days)" htmlFor="s-demodays" error={fields.demoAccessDays}>
+              <Input id="s-demodays" type="number" min={1} max={90} value={s.demoAccessDays} onChange={(e) => set("demoAccessDays", Math.max(1, Number(e.target.value) || 1))} disabled={!s.demoPaywallEnabled} />
+            </Field>
+          </div>
         </CardBody>
       </Card>
 
