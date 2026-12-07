@@ -13,34 +13,37 @@ type Props<T extends ThemeSection> = { s: T; set: (patch: Partial<T>) => void; s
 
 const LinkHint = "A page in your store, e.g. /shop or /shop?category=dresses";
 
-function Txt<T extends ThemeSection>({ s, set, k, label, max, area, hint }: { s: T; set: (p: Partial<T>) => void; k: keyof T & string; label: string; max: number; area?: boolean; hint?: string }) {
+type Loose = { id: string } & Record<string, unknown>;
+type LooseSet = (p: Record<string, unknown>) => void;
+
+function Txt({ s, set, k, label, max, area, hint }: { s: Loose; set: LooseSet; k: string; label: string; max: number; area?: boolean; hint?: string }) {
   const id = `${s.id}-${k}`;
   const v = String(s[k] ?? "");
   return (
     <Field label={label} htmlFor={id} hint={hint ?? `${v.length}/${max}`}>
       {area ? (
-        <Textarea id={id} value={v} maxLength={max} onChange={(e) => set({ [k]: e.target.value } as Partial<T>)} className="min-h-[72px]" />
+        <Textarea id={id} value={v} maxLength={max} onChange={(e) => set({ [k]: e.target.value })} className="min-h-[72px]" />
       ) : (
-        <Input id={id} value={v} maxLength={max} onChange={(e) => set({ [k]: e.target.value } as Partial<T>)} />
+        <Input id={id} value={v} maxLength={max} onChange={(e) => set({ [k]: e.target.value })} />
       )}
     </Field>
   );
 }
 
-function Img<T extends ThemeSection>({ s, set, k, label, sign }: { s: T; set: (p: Partial<T>) => void; k: keyof T & string; label: string; sign: Sign }) {
+function Img({ s, set, k, label, sign }: { s: Loose; set: LooseSet; k: string; label: string; sign: Sign }) {
   const v = String(s[k] ?? "");
   return (
     <Field label={label}>
-      <ImageUploader single value={v ? [{ url: v }] : []} onChange={(x) => set({ [k]: x[0]?.url ?? "" } as Partial<T>)} sign={sign} />
+      <ImageUploader single value={v ? [{ url: v }] : []} onChange={(x) => set({ [k]: x[0]?.url ?? "" })} sign={sign} />
     </Field>
   );
 }
 
-function Pick<T extends ThemeSection>({ s, set, k, label, options, disabled }: { s: T; set: (p: Partial<T>) => void; k: keyof T & string; label: string; options: [string, string][]; disabled?: boolean }) {
+function Pick({ s, set, k, label, options, disabled }: { s: Loose; set: LooseSet; k: string; label: string; options: [string, string][]; disabled?: boolean }) {
   const id = `${s.id}-${k}`;
   return (
     <Field label={label} htmlFor={id}>
-      <Select id={id} value={String(s[k])} disabled={disabled} onChange={(e) => set({ [k]: /^\d+$/.test(e.target.value) && typeof s[k] === "number" ? Number(e.target.value) : e.target.value } as Partial<T>)}>
+      <Select id={id} value={String(s[k])} disabled={disabled} onChange={(e) => set({ [k]: /^\d+$/.test(e.target.value) && typeof s[k] === "number" ? Number(e.target.value) : e.target.value })}>
         {options.map(([v, l]) => (
           <option key={v} value={v}>
             {l}
@@ -53,7 +56,7 @@ function Pick<T extends ThemeSection>({ s, set, k, label, options, disabled }: {
 
 export function SectionForm(props: Props<ThemeSection>) {
   const { s, set, sign, locked, categories } = props;
-  const p = { s, set } as { s: ThemeSection; set: (x: Partial<ThemeSection>) => void };
+  const p = { s: s as unknown as Loose, set: set as unknown as LooseSet };
   switch (s.type) {
     case "hero":
       return (
