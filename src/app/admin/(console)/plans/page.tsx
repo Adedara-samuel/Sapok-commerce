@@ -7,7 +7,8 @@ import { INTERVAL_SHORT } from "@/lib/licensing";
 import { formatMoney } from "@/lib/money";
 import { formatDate, pluralize } from "@/lib/utils";
 import { Badge, Card, CardBody, EmptyState, PageHeader } from "@/components/ui/primitives";
-import { PlanActiveSwitch, PlanEditor, emptyPlan, type PlanDraft } from "./editor";
+import { PlanActiveSwitch, PlanEditor } from "./editor";
+import { emptyPlan, type PlanDraft } from "./plan-draft";
 
 export const metadata = { title: "Plans" };
 

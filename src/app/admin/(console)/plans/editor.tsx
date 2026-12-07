@@ -10,39 +10,9 @@ import { useAction } from "@/components/app/use-action";
 import { ENTITLEMENTS, UNLIMITED } from "@/lib/entitlements";
 import { INTERVAL_LABEL } from "@/lib/licensing";
 import { savePlanAction, setPlanActiveAction } from "../../actions";
+import type { PlanDraft, PlanInterval } from "./plan-draft";
 
-type Interval = "MONTHLY" | "QUARTERLY" | "ANNUAL";
-export type PlanDraft = {
-  id: string | null;
-  code: string;
-  name: string;
-  description: string;
-  isActive: boolean;
-  isCustom: boolean;
-  sortOrder: number;
-  currency: string;
-  trialDays: number;
-  setupFeeMinor: number;
-  prices: { interval: Interval; amountMinor: number; promoAmountMinor: number | null; promoEndsAt: string | null; isActive: boolean }[];
-  entitlements: { key: string; enabled: boolean; limit: number | null }[];
-};
-
-export function emptyPlan(): PlanDraft {
-  return {
-    id: null,
-    code: "",
-    name: "",
-    description: "",
-    isActive: true,
-    isCustom: false,
-    sortOrder: 0,
-    currency: "NGN",
-    trialDays: 14,
-    setupFeeMinor: 0,
-    prices: [{ interval: "MONTHLY", amountMinor: 0, promoAmountMinor: null, promoEndsAt: null, isActive: true }],
-    entitlements: ENTITLEMENTS.map((e) => ({ key: e.key, enabled: e.default.enabled, limit: "limit" in e.default ? (e.default.limit ?? null) : null })),
-  };
-}
+type Interval = PlanInterval;
 
 export function PlanEditor({ plan, trigger }: { plan: PlanDraft; trigger: "edit" | "create" }) {
   const [open, setOpen] = React.useState(false);

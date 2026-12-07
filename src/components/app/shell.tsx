@@ -99,6 +99,7 @@ const VENDOR_NAV: NavGroup[] = [
       { href: "/staff", label: "Staff & roles", icon: UserCog, perm: "staff.manage" },
       { href: "/billing", label: "Plan & billing", icon: CreditCard, perm: "billing.manage" },
       { href: "/reports", label: "Reports", icon: BarChart3, perm: "dashboard.view" },
+      { href: "/support", label: "Help & support", icon: LifeBuoy },
     ],
   },
 ];
