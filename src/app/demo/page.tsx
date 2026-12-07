@@ -12,7 +12,7 @@ import { Card, CardBody, Notice } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { RolePicker, UnlockForm } from "./entry";
 
-export const metadata = { title: "Live demo · SAPOK COMMERCE", description: "Explore SAPOK COMMERCE as a store owner, a shopper and a platform administrator." };
+export const metadata = { title: "Live demo · SAPOK COMMERCE", description: "Explore SAPOK COMMERCE as a store owner and as a shopper." };
 
 export default async function DemoEntryPage() {
   if (env().DEMO_ENABLED !== "true") redirect("/");
@@ -39,7 +39,7 @@ export default async function DemoEntryPage() {
           </div>
           <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Try SAPOK COMMERCE with a real store</h1>
           <p className="mt-3 text-ink-2">
-            Step into SAPOK FASHION, a sample Lagos fashion brand. Manage it as the owner, shop it as a customer and oversee it as SAPOK&apos;s administrator. Everything you do stays in your own private sandbox.
+            Step into SAPOK FASHION, a sample Lagos fashion brand. Run it as the store owner and shop it as a customer. Everything you do stays in your own private sandbox.
           </p>
         </div>
 
@@ -63,7 +63,7 @@ export default async function DemoEntryPage() {
                     `${offer.days} days of unlimited access to the full live demo`,
                     "The vendor dashboard: products, inventory, orders, customers and store design",
                     "A working storefront with cart, checkout and order tracking",
-                    "The SAPOK admin console: vendors, approvals, licenses and plans",
+                    "Store design: switch templates and see your storefront change",
                     "Your own private sandbox you can reset any time",
                   ].map((t) => (
                     <li key={t} className="flex gap-2">

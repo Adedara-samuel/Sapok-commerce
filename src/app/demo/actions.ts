@@ -23,6 +23,8 @@ export async function unlockDemoAction(input: { name: string; email: string }) {
 export async function demoSignInAction(role: DemoRole, credentials?: { email: string; password: string }) {
   const res = await runAction(async () => {
     await gated();
+    // The SAPOK admin console is never part of the public demo.
+    if (role !== "vendor" && role !== "customer") throw Errors.forbidden("This role isn't available in the demo");
     if (credentials) {
       const id = DEMO_IDENTITIES[role];
       if (credentials.email.trim().toLowerCase() !== id.email || credentials.password !== DEMO_PASSWORD) throw Errors.unauthenticated(`Use ${id.email} with password ${DEMO_PASSWORD}`);
@@ -32,7 +34,7 @@ export async function demoSignInAction(role: DemoRole, credentials?: { email: st
     if (role === "customer") s.shopperSignedIn = true;
     logActivity(s, DEMO_IDENTITIES[role].name, "auth.login", `Signed in as ${DEMO_IDENTITIES[role].title}`);
   });
-  if (res.ok) redirect(role === "admin" ? "/demo/admin" : role === "vendor" ? "/demo/vendor" : "/demo/store");
+  if (res.ok) redirect(role === "vendor" ? "/demo/vendor" : "/demo/store");
   return res;
 }
 
