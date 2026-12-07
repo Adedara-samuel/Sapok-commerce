@@ -1,0 +1,22 @@
+import type { StoreActions } from "@/components/storefront/provider";
+import * as A from "./actions";
+
+/** Demo storefront actions (in-memory sandbox, simulated payments). */
+export const demoStoreActions: StoreActions = {
+  cart: A.cartAction,
+  addToCart: A.addToCartAction,
+  setQuantity: A.setQuantityAction,
+  coupon: A.couponAction,
+  register: A.registerAction,
+  login: A.loginAction,
+  logout: A.logoutAction,
+  requestReset: A.requestResetAction,
+  resetPassword: A.resetPasswordAction,
+  saveAddress: A.saveAddressAction,
+  deleteAddress: A.deleteAddressAction,
+  wishlist: A.wishlistAction,
+  quote: A.quoteAction,
+  placeOrder: A.placeOrderAction,
+  retryPayment: A.retryPaymentAction,
+  newsletter: A.newsletterAction,
+};
