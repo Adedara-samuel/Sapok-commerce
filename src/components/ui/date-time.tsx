@@ -486,6 +486,7 @@ export function TimePicker({
   id,
   invalid,
   className,
+  "aria-label": ariaLabel,
 }: {
   value: string | null;
   onChange: (v: string | null) => void;
@@ -496,6 +497,7 @@ export function TimePicker({
   id?: string;
   invalid?: boolean;
   className?: string;
+  "aria-label"?: string;
 }) {
   const [open, setOpen] = React.useState(false);
   const parsed = value && /^\d{2}:\d{2}$/.test(value) ? { h: Number(value.slice(0, 2)), m: Number(value.slice(3)) } : null;
@@ -518,7 +520,7 @@ export function TimePicker({
     <Popover.Root open={open} onOpenChange={setOpen}>
       {name && <input type="hidden" name={name} value={value ?? ""} />}
       <Popover.Trigger asChild disabled={disabled}>
-        <button type="button" id={id} aria-invalid={invalid || undefined} aria-haspopup="dialog" className={cn(triggerBase, className)}>
+        <button type="button" id={id} aria-label={ariaLabel ? `${ariaLabel}${label ? `: ${label}` : ""}` : undefined} aria-invalid={invalid || undefined} aria-haspopup="dialog" className={cn(triggerBase, className)}>
           <Clock className="size-4 shrink-0 text-muted" aria-hidden />
           <span className={cn("tabular truncate", !label && "text-faint")}>{label || placeholder}</span>
         </button>
