@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
 import { completeGoogleHandoff } from "@/server/auth/google";
 import { storefrontUrl } from "@/server/storefront/site";
 
@@ -9,7 +8,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ site: st
   const sp = new URL(req.url).searchParams;
   const next = sp.get("next") ?? "/account";
   const safeNext = /^\/[a-zA-Z0-9\-_/]*$/.test(next) && !next.startsWith("//") ? next : "/account";
-  void (await headers());
   try {
     await completeGoogleHandoff(site, String(sp.get("token") ?? "").slice(0, 200));
     return NextResponse.redirect(await storefrontUrl(site, safeNext));

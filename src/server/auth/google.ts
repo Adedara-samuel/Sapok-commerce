@@ -41,7 +41,7 @@ const unb64 = (s: string) => Buffer.from(s, "base64url").toString();
 type Flow = { state: string; verifier: string; site: string; next: string; returnBase: string; exp: number };
 
 /** The storefront bases a shopper may legitimately return to for this store. */
-async function allowedReturnBases(site: string) {
+export async function allowedReturnBases(site: string) {
   const resolved = site.includes(".") ? await resolveStoreHost({ hostname: site }) : await resolveStoreHost({ label: site });
   if (!resolved) return [];
   const domains = await db.tenantDomain.findMany({ where: { tenantId: resolved.tenantId, status: "ACTIVE" }, select: { hostname: true } });
