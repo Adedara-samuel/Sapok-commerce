@@ -12,6 +12,7 @@ import { getCustomer, loginCustomer, logoutCustomer, registerCustomer, requireCu
 import { requestCustomerPasswordReset, resetPassword } from "@/server/auth/accounts";
 import { storePaymentsReady } from "@/server/payments/gateways";
 import { db } from "@/server/db";
+import { notifyInApp } from "@/server/notifications/service";
 
 /* ── Cart (guests allowed) ────────────────────────────────────────────── */
 
@@ -162,6 +163,6 @@ export async function newsletterAction(site: string, email: string) {
       await db.customerStoreMembership.updateMany({ where: { tenantId: tenant.id, customerId: customer.id }, data: { marketingOptIn: true } });
     }
     // Guests are recorded as an in-app notification for the vendor; no account is created for them.
-    await db.notification.create({ data: { tenantId: tenant.id, channel: "IN_APP", status: "SENT", audience: `vendor:${tenant.id}`, title: "New newsletter subscriber", body: e, templateKey: "newsletter" } });
+    await notifyInApp({ audience: `vendor:${tenant.id}`, tenantId: tenant.id, title: "New newsletter subscriber", body: e, templateKey: "newsletter" });
   }, "Thanks for subscribing!");
 }

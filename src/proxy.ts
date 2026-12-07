@@ -13,7 +13,7 @@ import { classifyHost } from "@/lib/hosts";
  * checks happen in the store layout. Internal headers are always stripped from
  * the incoming request so clients cannot spoof them.
  */
-const INTERNAL_HEADERS = ["x-store-base", "x-store-site", "x-sapok-surface"];
+const INTERNAL_HEADERS = ["x-store-base", "x-store-site", "x-sapok-surface", "x-store-preview", "x-pathname"];
 
 export function proxy(req: NextRequest) {
   const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "";
@@ -28,8 +28,12 @@ export function proxy(req: NextRequest) {
 
   const { pathname, search } = req.nextUrl;
 
+  headers.set("x-pathname", pathname);
+
   if (kind.kind === "app") {
     headers.set("x-sapok-surface", "app");
+    // Draft preview is only a request flag here; the store layout authorises it against the vendor session.
+    if (pathname.startsWith("/store/") && req.nextUrl.searchParams.get("preview") === "draft") headers.set("x-store-preview", "draft");
     return NextResponse.next({ request: { headers } });
   }
 

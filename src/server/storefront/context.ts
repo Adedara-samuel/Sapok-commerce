@@ -5,6 +5,7 @@ import { db } from "../db";
 import { resolveStoreHost } from "../tenancy/domains";
 import { getEffectiveLicense } from "../licensing/service";
 import { getCustomer } from "../auth/customer";
+import { getVendorContext } from "../auth/vendor";
 import { storePaymentsReady } from "../payments/gateways";
 import { storeUrl } from "../env";
 import { storefrontOpen } from "@/lib/licensing";
@@ -55,13 +56,20 @@ export function toStoreInfo(s: {
  * Load a storefront for the `site` route segment (a subdomain label or a full
  * custom hostname). Cached per request.
  */
-export const loadStore = cache(async (siteRaw: string, opts: { previewDraft?: boolean } = {}): Promise<StoreLoad> => {
+export const loadStore = cache(async (siteRaw: string): Promise<StoreLoad> => {
   const site = decodeURIComponent(siteRaw).toLowerCase();
   const resolved = site.includes(".") ? await resolveStoreHost({ hostname: site }) : await resolveStoreHost({ label: site });
   if (!resolved) return { kind: "not_found" };
 
   const h = await headers();
   const onStoreHost = h.get("x-sapok-surface") === "store";
+  // Draft preview: requested via ?preview=draft on the app host AND the viewer is staff of this store.
+  let previewDraft = false;
+  if (!onStoreHost && h.get("x-store-preview") === "draft") {
+    const vendor = await getVendorContext();
+    previewDraft = vendor?.tenant.id === resolved.tenantId && vendor.permissions.includes("theme.manage");
+  }
+  const opts = { previewDraft };
   if (resolved.redirectTo && onStoreHost) return { kind: "redirect", to: resolved.redirectTo };
   if (!onStoreHost && site !== resolved.slug && !site.includes(".")) return { kind: "redirect", to: `/store/${resolved.slug}` };
 
@@ -90,6 +98,7 @@ export const loadStore = cache(async (siteRaw: string, opts: { previewDraft?: bo
       apiBase: `/api/storefront/${encodeURIComponent(onStoreHost ? site : resolved.slug)}`,
       isDemo: false,
       isPreview: !onStoreHost,
+      isDraft: opts.previewDraft,
       canonicalOrigin: storeUrl(resolved.primaryHost),
       store: toStoreInfo(store),
       theme: themeConfig,
