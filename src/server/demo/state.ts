@@ -9,13 +9,11 @@ import {
   DEMO_CUSTOMERS,
   DEMO_ORDER_SEED,
   DEMO_PRODUCTS,
-  DEMO_VENDORS,
   demoTheme,
   type DemoCustomer,
   type DemoOrder,
   type DemoProduct,
   type DemoRole,
-  type DemoVendor,
 } from "./fixtures";
 
 /**
@@ -44,7 +42,6 @@ export type DemoState = {
   products: DemoProduct[];
   customers: DemoCustomer[];
   orders: DemoOrder[];
-  vendors: DemoVendor[];
   coupons: DemoCoupon[];
   addresses: DemoAddress[];
   wishlist: string[];
@@ -142,7 +139,6 @@ function fresh(id: string): DemoState {
     products,
     customers,
     orders,
-    vendors: structuredClone(DEMO_VENDORS),
     coupons: [
       { code: "WELCOME10", type: "PERCENTAGE", value: 1000, minSubtotalMinor: 0, isActive: true, usedCount: 12, usageLimit: null, description: "10% off for first orders" },
       { code: "FREESHIP", type: "FREE_SHIPPING", value: 0, minSubtotalMinor: 30_000_00, isActive: true, usedCount: 5, usageLimit: 100, description: "Free delivery over ₦30,000" },

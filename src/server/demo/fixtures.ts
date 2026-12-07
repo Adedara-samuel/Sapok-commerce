@@ -8,7 +8,6 @@ import type { ThemeConfig } from "@/lib/themes/schema";
 import type { OrderStatusKey } from "@/lib/order-status";
 
 export const DEMO_IDENTITIES = {
-  admin: { email: "demo-admin@sapokcommerce.demo", name: "Ada Okafor", title: "SAPOK TECH Super Admin" },
   vendor: { email: "demo-vendor@sapokcommerce.demo", name: "Tunde Bello", title: "Owner, SAPOK FASHION" },
   customer: { email: "demo-customer@sapokcommerce.demo", name: "Chioma Nwosu", title: "Shopper" },
 } as const;
@@ -57,7 +56,6 @@ export type DemoOrder = {
   riderName: string | null;
   note: string | null;
 };
-export type DemoVendor = { id: string; businessName: string; slug: string; category: string; owner: string; email: string; status: "ACTIVE" | "PENDING" | "SUSPENDED"; plan: "Starter" | "Business" | "Enterprise"; license: "TRIAL" | "ACTIVE" | "GRACE_PERIOD" | "EXPIRED"; expiresInDays: number; products: number; orders: number; createdDaysAgo: number };
 
 const C = { women: "cat-women", men: "cat-men", shoes: "cat-shoes", bags: "cat-bags", acc: "cat-accessories" };
 
@@ -117,21 +115,6 @@ export const DEMO_CUSTOMERS: DemoCustomer[] = [
   { id: "c-ibrahim", name: "Ibrahim Musa", email: "ibrahim.musa@example.com", phone: "+234 803 000 1106", city: "Kano", state: "Kano", joinedDaysAgo: 12 },
   { id: "c-amaka", name: "Amaka Okeke", email: "amaka.okeke@example.com", phone: "+234 803 000 1107", city: "Port Harcourt", state: "Rivers", joinedDaysAgo: 7 },
   { id: "c-david", name: "David Johnson", email: "david.johnson@example.com", phone: "+234 803 000 1108", city: "Yaba", state: "Lagos", joinedDaysAgo: 3 },
-];
-
-export const DEMO_VENDORS: DemoVendor[] = [
-  { id: "v-fashion", businessName: "SAPOK FASHION", slug: "sapok-fashion", category: "Fashion & Clothing", owner: "Tunde Bello", email: "demo-vendor@sapokcommerce.demo", status: "ACTIVE", plan: "Business", license: "ACTIVE", expiresInDays: 24, products: 19, orders: 14, createdDaysAgo: 60 },
-  { id: "v-gadget", businessName: "Gadget Hub NG", slug: "gadget-hub", category: "Electronics & Gadgets", owner: "Kunle Ajayi", email: "kunle@example.com", status: "ACTIVE", plan: "Enterprise", license: "ACTIVE", expiresInDays: 210, products: 142, orders: 380, createdDaysAgo: 140 },
-  { id: "v-glow", businessName: "Glow by Zainab", slug: "glow-by-zainab", category: "Beauty & Personal Care", owner: "Zainab Yusuf", email: "zainab@example.com", status: "ACTIVE", plan: "Starter", license: "TRIAL", expiresInDays: 9, products: 18, orders: 6, createdDaysAgo: 5 },
-  { id: "v-mama", businessName: "Mama Put Kitchen", slug: "mama-put-kitchen", category: "Food & Restaurant", owner: "Bisi Adebayo", email: "bisi@example.com", status: "ACTIVE", plan: "Starter", license: "GRACE_PERIOD", expiresInDays: -3, products: 24, orders: 211, createdDaysAgo: 90 },
-  { id: "v-home", businessName: "Casa Interiors", slug: "casa-interiors", category: "Furniture & Home", owner: "Ifeanyi Okafor", email: "ifeanyi@example.com", status: "PENDING", plan: "Business", license: "TRIAL", expiresInDays: 14, products: 0, orders: 0, createdDaysAgo: 1 },
-  { id: "v-kicks", businessName: "Kicks Arena", slug: "kicks-arena", category: "Sportswear", owner: "Segun Ola", email: "segun@example.com", status: "SUSPENDED", plan: "Starter", license: "EXPIRED", expiresInDays: -40, products: 33, orders: 57, createdDaysAgo: 200 },
-];
-
-export const DEMO_PLANS = [
-  { name: "Starter", monthlyMinor: 15_000_00, trialDays: 14, products: "100", staff: "2", features: ["Core storefront", "Order management", "Report exports"] },
-  { name: "Business", monthlyMinor: 35_000_00, trialDays: 14, products: "1,000", staff: "10", features: ["Premium templates", "Advanced customization", "Discounts", "Advanced analytics"] },
-  { name: "Enterprise", monthlyMinor: 90_000_00, trialDays: 0, products: "Unlimited", staff: "Unlimited", features: ["Everything in Business", "Custom domains", "Granular permissions", "Priority support"] },
 ];
 
 /** Order seed rows: [customer, [productId, variantIndex, qty][], status, daysAgo, paid] */
