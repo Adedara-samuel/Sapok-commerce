@@ -1,4 +1,4 @@
-﻿-- AlterEnum
+-- AlterEnum
 ALTER TYPE "TokenPurpose" ADD VALUE 'GOOGLE_HANDOFF';
 
 -- AlterTable

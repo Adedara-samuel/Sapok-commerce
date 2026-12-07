@@ -34,6 +34,9 @@ const schema = z.object({
   WHATSAPP_PROVIDER: z.string().optional().default(""),
   WHATSAPP_API_TOKEN: z.string().optional().default(""),
   JOBS_SECRET: z.string().optional().default(""),
+  /** Google OAuth client for shopper sign-in on storefronts */
+  GOOGLE_CLIENT_ID: z.string().optional().default(""),
+  GOOGLE_CLIENT_SECRET: z.string().optional().default(""),
   DEMO_ENABLED: z.string().default("true"),
 });
 
@@ -62,6 +65,7 @@ export function integrations() {
     whatsapp: Boolean(e.WHATSAPP_PROVIDER && e.WHATSAPP_API_TOKEN),
     redis: Boolean(e.REDIS_URL),
     encryption: Boolean(e.ENCRYPTION_KEY),
+    google: Boolean(e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET && e.ENCRYPTION_KEY),
   };
 }
 
