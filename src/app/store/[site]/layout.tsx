@@ -7,7 +7,7 @@ import { StoreProvider } from "@/components/storefront/provider";
 import { StoreHeader } from "@/components/storefront/header";
 import { StoreFooter } from "@/components/storefront/footer";
 import { StoreUnavailable } from "@/components/storefront/unavailable";
-import { themeVars } from "@/components/storefront/theme-vars";
+import { themeRootCss, themeVars } from "@/components/storefront/theme-vars";
 import { storeFonts } from "../fonts";
 import { storeActions } from "../action-bundle";
 
@@ -47,6 +47,7 @@ export default async function StoreLayout({ params, children }: Params & { child
 
   return (
     <div className={`sf min-h-dvh ${fonts.className}`} style={themeVars(ctx.theme, fonts)}>
+      <style dangerouslySetInnerHTML={{ __html: themeRootCss(ctx.theme) }} />
       {ctx.isDraft && (
         <div className="sticky top-0 z-40 bg-amber-400 px-4 py-1.5 text-center text-xs font-semibold text-black">Draft preview: only you can see these unpublished changes</div>
       )}
