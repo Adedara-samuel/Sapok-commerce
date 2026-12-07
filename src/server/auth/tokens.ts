@@ -9,6 +9,7 @@ const TTL_HOURS: Record<TokenPurpose, number> = {
   STAFF_INVITATION: 72,
   PASSWORD_RESET: 1,
   EMAIL_VERIFICATION: 48,
+  GOOGLE_HANDOFF: 2 / 60, // two minutes
 };
 
 /** Issue a single-use token. Previous unused tokens for the same subject+purpose are invalidated. */

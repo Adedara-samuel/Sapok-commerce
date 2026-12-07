@@ -35,6 +35,8 @@ model PlatformUser {
   email         String          @unique
   name          String
   passwordHash  String
+  /// Linked Google account (OpenID subject)
+  googleSub     String?         @unique
   role          PlatformRoleKey @default(PLATFORM_ADMIN)
   isActive      Boolean         @default(true)
   lastLoginAt   DateTime?
@@ -80,6 +82,8 @@ enum TokenPurpose {
   STAFF_INVITATION
   PASSWORD_RESET
   EMAIL_VERIFICATION
+  /// one-time hand-off from the central Google callback to a store's own host
+  GOOGLE_HANDOFF
 }
 
 /// Single-use tokens (invitations, password resets, email verification). Only the hash is stored.
@@ -480,6 +484,8 @@ model VendorUser {
   name          String
   phone         String?
   passwordHash  String?
+  /// Linked Google account (OpenID subject)
+  googleSub     String?          @unique
   roleId        String           @db.Uuid
   role          VendorRole       @relation(fields: [roleId], references: [id])
   isOwner       Boolean          @default(false)
@@ -790,6 +796,8 @@ model Customer {
   name            String
   phone           String?
   passwordHash    String
+  /// Linked Google account (OpenID subject)
+  googleSub       String?   @unique
   emailVerifiedAt DateTime?
   failedLogins    Int       @default(0)
   lockedUntil     DateTime?
