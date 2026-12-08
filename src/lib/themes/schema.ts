@@ -17,7 +17,8 @@ const internalHref = z
   .string()
   .trim()
   .max(200)
-  .refine((h) => h === "" || /^\/[a-zA-Z0-9\-_/?=&.%]*$/.test(h), "Links must be store paths like /shop");
+  // A single leading slash only: "//host" is a protocol-relative external URL.
+  .refine((h) => h === "" || /^\/(?!\/)[a-zA-Z0-9\-_/?=&.%]*$/.test(h), "Links must be store paths like /shop");
 
 export const FONT_KEYS = [
   "inter", "dm-sans", "manrope", "outfit", "space-grotesk", "archivo", "nunito",

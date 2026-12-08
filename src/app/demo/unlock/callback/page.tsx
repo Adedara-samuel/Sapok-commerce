@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { CheckCircle2, Clock, XCircle } from "lucide-react";
-import { confirmDemoPass } from "@/server/marketing/demo-pass";
-import { db } from "@/server/db";
+import { demoPassReturn } from "@/server/marketing/demo-pass";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/primitives";
 
@@ -10,17 +9,7 @@ export const metadata = { title: "Demo access", robots: { index: false } };
 /** Paystack returns here. Access is granted only after server-side verification with Paystack. */
 export default async function DemoUnlockCallback({ searchParams }: { searchParams: Promise<{ reference?: string; trxref?: string }> }) {
   const sp = await searchParams;
-  const reference = (sp.reference ?? sp.trxref ?? "").slice(0, 100);
-  let state: "ok" | "pending" | "failed" | "missing" = "missing";
-  if (reference.startsWith("DEMO-") && (await db.demoPass.findUnique({ where: { reference }, select: { id: true } }))) {
-    try {
-      await confirmDemoPass(reference);
-      const p = await db.demoPass.findUnique({ where: { reference } });
-      state = p?.status === "SUCCESS" ? "ok" : p?.status === "PENDING" ? "pending" : "failed";
-    } catch {
-      state = "pending";
-    }
-  }
+  const state = await demoPassReturn(sp.reference ?? sp.trxref ?? "");
   const Icon = state === "ok" ? CheckCircle2 : state === "pending" ? Clock : XCircle;
   return (
     <div className="grid min-h-dvh place-items-center bg-canvas px-4">

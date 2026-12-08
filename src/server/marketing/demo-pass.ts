@@ -92,7 +92,7 @@ export async function confirmDemoPass(reference: string, gateway?: PaymentGatewa
   });
   if (claimed.count === 0) return { status: "PROCESSED", alreadyProcessed: true };
   if (ok) {
-    await audit({ actor: { type: "system", name: "payments" }, action: "demo.pass_paid", entityType: "DemoPass", entityId: pass.id, summary: `${formatMoney(pass.amountMinor, pass.currency)} · ${pass.email}`, metadata: { reference } as Prisma.InputJsonValue });
+    await audit({ actor: { type: "system", name: "Payments" }, action: "demo.pass_paid", entityType: "DemoPass", entityId: pass.id, summary: `${formatMoney(pass.amountMinor, pass.currency)} · ${pass.email}`, metadata: { reference } as Prisma.InputJsonValue });
     await notify({
       template: "demo_pass_paid",
       to: pass.email,
@@ -101,6 +101,21 @@ export async function confirmDemoPass(reference: string, gateway?: PaymentGatewa
     });
   }
   return { status: ok ? ("SUCCESS" as const) : ("FAILED" as const), alreadyProcessed: false };
+}
+
+/** Paystack return page: confirm (idempotently) and report the pass status, without trusting the redirect. */
+export async function demoPassReturn(referenceRaw: string): Promise<"ok" | "pending" | "failed" | "missing"> {
+  const reference = referenceRaw.slice(0, 100);
+  if (!reference.startsWith("DEMO-")) return "missing";
+  const exists = await db.demoPass.findUnique({ where: { reference }, select: { id: true } });
+  if (!exists) return "missing";
+  try {
+    await confirmDemoPass(reference);
+  } catch {
+    return "pending";
+  }
+  const p = await db.demoPass.findUnique({ where: { reference }, select: { status: true } });
+  return p?.status === "SUCCESS" ? "ok" : p?.status === "PENDING" ? "pending" : "failed";
 }
 
 export async function demoPassRevenue(range: { from: Date; to: Date }) {
