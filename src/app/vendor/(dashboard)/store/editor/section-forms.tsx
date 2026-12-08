@@ -101,6 +101,7 @@ export function SectionForm(props: Props<ThemeSection>) {
               </Select>
             </Field>
           )}
+          <Pick {...p} k="layout" label="Display as" options={[["grid", "Grid"], ["carousel", "Swipeable carousel"]]} />
           <div className="grid grid-cols-2 gap-3">
             <Pick {...p} k="limit" label="Number of products" options={[2, 3, 4, 6, 8, 10, 12, 16, 20, 24].map((n) => [String(n), String(n)])} />
             <Pick {...p} k="columns" label="Columns" disabled={locked} options={[2, 3, 4, 5].map((n) => [String(n), String(n)])} />

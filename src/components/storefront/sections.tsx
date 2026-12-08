@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { ProductCard } from "./product-card";
 import { NewsletterForm } from "./newsletter";
 import { sfHref } from "./theme-vars";
+import { ProductRail, Reveal } from "./motion";
 
 const ICONS: Record<string, LucideIcon> = { truck: Truck, shield: ShieldCheck, refresh: RefreshCw, sparkles: Sparkles, leaf: Leaf, clock: Clock, award: Award, headset: Headset, wallet: Wallet, box: Box };
 const COLS: Record<number, string> = { 2: "grid-cols-2", 3: "grid-cols-2 md:grid-cols-3", 4: "grid-cols-2 md:grid-cols-3 lg:grid-cols-4", 5: "grid-cols-2 md:grid-cols-3 lg:grid-cols-5" };
@@ -39,7 +40,17 @@ export async function Sections({ ctx, repo, sections }: { ctx: StoreContext; rep
   const href = (p: string) => sfHref(ctx.basePath, p, ctx.isDraft);
   const visible = sections.filter((s) => s.visible);
   const rendered = await Promise.all(visible.map((s) => renderSection(s, ctx, repo, href)));
-  return <>{rendered.map((node, i) => (node ? <div key={visible[i].id}>{node}</div> : null))}</>;
+  return (
+    <>
+      {rendered.map((node, i) =>
+        !node ? null : visible[i].type === "hero" && i === 0 ? (
+          <div key={visible[i].id}>{node}</div>
+        ) : (
+          <Reveal key={visible[i].id}>{node}</Reveal>
+        ),
+      )}
+    </>
+  );
 }
 
 async function renderSection(s: ThemeSection, ctx: StoreContext, repo: StorefrontRepo, href: (p: string) => string): Promise<React.ReactNode> {
@@ -56,9 +67,9 @@ async function renderSection(s: ThemeSection, ctx: StoreContext, repo: Storefron
         return (
           <section className={cn("relative isolate overflow-hidden", s.variant === "editorial" ? "min-h-[78vh]" : "min-h-[52vh]")}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.imageUrl} alt="" className="absolute inset-0 -z-10 size-full object-cover" />
+            <img src={s.imageUrl} alt="" className="sf-kenburns absolute inset-0 -z-10 size-full object-cover" />
             <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/65 via-black/35 to-black/10" />
-            <div className={cn(wrap, "flex min-h-[inherit] flex-col justify-center py-20 text-white", s.align === "center" && "items-center text-center")}>
+            <div className={cn(wrap, "mk-rise flex min-h-[inherit] flex-col justify-center py-20 text-white", s.align === "center" && "items-center text-center")}>
               {s.eyebrow && <div className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] opacity-90">{s.eyebrow}</div>}
               <h1 className="sf-h max-w-3xl text-4xl sm:text-5xl lg:text-6xl" style={{ color: "#fff" }}>{s.heading}</h1>
               {s.subheading && <p className="mt-4 max-w-xl text-base opacity-90 sm:text-lg">{s.subheading}</p>}
@@ -70,16 +81,16 @@ async function renderSection(s: ThemeSection, ctx: StoreContext, repo: Storefron
       if (s.variant === "split" || s.variant === "technical" || s.variant === "menu") {
         return (
           <section className={cn(wrap, "grid items-center gap-10 py-12 md:grid-cols-2 md:py-20")}>
-            <div className={cn(s.align === "center" && "text-center")}>
+            <div className={cn("mk-rise", s.align === "center" && "text-center")}>
               {s.eyebrow && <div className="mb-3 text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: "var(--s-accent)" }}>{s.eyebrow}</div>}
               <h1 className="sf-h text-4xl sm:text-5xl">{s.heading}</h1>
               {s.subheading && <p className="sf-muted mt-4 max-w-lg text-base sm:text-lg">{s.subheading}</p>}
               {ctas}
             </div>
             {s.imageUrl && (
-              <div className={cn("overflow-hidden sf-radius", s.variant === "technical" ? "aspect-[4/3]" : "aspect-[4/5] md:aspect-square")}>
+              <div className={cn("mk-rise overflow-hidden shadow-xl sf-radius", s.variant === "technical" ? "aspect-[4/3]" : "aspect-[4/5] md:aspect-square")} style={{ animationDelay: "120ms" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.imageUrl} alt="" className="size-full object-cover" />
+                <img src={s.imageUrl} alt="" className="sf-kenburns size-full object-cover" />
               </div>
             )}
           </section>
@@ -102,16 +113,16 @@ async function renderSection(s: ThemeSection, ctx: StoreContext, repo: Storefron
         <section className={cn(wrap, "py-10")}>
           <SectionHeading title={s.heading} />
           {s.style === "pills" ? (
-            <div className="flex flex-wrap gap-2">
+            <div className="sf-rail sf-stagger flex gap-2 overflow-x-auto pb-1">
               {cats.map((c) => (
-                <Link key={c.id} href={href(`/shop?category=${c.slug}`)} className="sf-chip hover:opacity-80">{c.name}</Link>
+                <Link key={c.id} href={href(`/shop?category=${c.slug}`)} className="sf-chip shrink-0 transition hover:-translate-y-0.5 hover:shadow-sm">{c.name}</Link>
               ))}
             </div>
           ) : s.style === "circles" ? (
-            <div className="flex gap-6 overflow-x-auto pb-2">
+            <div className="sf-rail sf-stagger flex gap-6 overflow-x-auto pb-2">
               {cats.map((c) => (
-                <Link key={c.id} href={href(`/shop?category=${c.slug}`)} className="flex w-24 shrink-0 flex-col items-center gap-2 text-center">
-                  <span className="size-24 overflow-hidden rounded-full sf-surface border sf-border">
+                <Link key={c.id} href={href(`/shop?category=${c.slug}`)} className="group flex w-24 shrink-0 flex-col items-center gap-2 text-center">
+                  <span className="size-24 overflow-hidden rounded-full border shadow-sm transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-md sf-surface sf-border">
                     {c.imageUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={c.imageUrl} alt="" className="size-full object-cover" />
@@ -122,7 +133,7 @@ async function renderSection(s: ThemeSection, ctx: StoreContext, repo: Storefron
               ))}
             </div>
           ) : (
-            <div className={cn("grid gap-3", s.style === "rooms" ? "md:grid-cols-2" : "grid-cols-2 md:grid-cols-4")}>
+            <div className={cn("sf-stagger grid gap-3", s.style === "rooms" ? "md:grid-cols-2" : "grid-cols-2 md:grid-cols-4")}>
               {cats.map((c) => (
                 <Link key={c.id} href={href(`/shop?category=${c.slug}`)} className={cn("group relative isolate overflow-hidden sf-radius sf-surface", s.style === "rooms" ? "aspect-[16/9]" : "aspect-square")}>
                   {c.imageUrl && (
@@ -148,12 +159,22 @@ async function renderSection(s: ThemeSection, ctx: StoreContext, repo: Storefron
       const more = s.source === "category" && s.categorySlug ? `/shop?category=${s.categorySlug}` : s.source === "on-sale" ? "/shop?sale=1" : s.source === "newest" ? "/shop?sort=newest" : "/shop";
       return (
         <section className={cn(wrap, "py-10")}>
-          <SectionHeading title={s.heading} sub={s.subheading} action={<Link href={href(more)} className="shrink-0 text-sm font-semibold underline-offset-4 hover:underline">View all</Link>} />
-          <div className={cn("grid gap-x-4 gap-y-8", ctx.theme.productCard.variant === "menu" ? "md:grid-cols-2 gap-y-0" : COLS[s.columns])}>
-            {items.map((p) => (
-              <ProductCard key={p.id} p={p} card={ctx.theme.productCard} currency={ctx.store.currency} href={href} />
-            ))}
-          </div>
+          <SectionHeading title={s.heading} sub={s.subheading} action={<Link href={href(more)} className="group/va inline-flex shrink-0 items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline">View all <span className="transition-transform group-hover/va:translate-x-0.5" aria-hidden>→</span></Link>} />
+          {s.layout === "carousel" && ctx.theme.productCard.variant !== "menu" ? (
+            <ProductRail label={s.heading || "Products"}>
+              {items.map((p) => (
+                <div key={p.id} className="w-[46%] shrink-0 sm:w-[31%] lg:w-[23%]">
+                  <ProductCard p={p} card={ctx.theme.productCard} currency={ctx.store.currency} href={href} />
+                </div>
+              ))}
+            </ProductRail>
+          ) : (
+            <div className={cn("sf-stagger grid gap-x-4 gap-y-8", ctx.theme.productCard.variant === "menu" ? "md:grid-cols-2 gap-y-0" : COLS[s.columns])}>
+              {items.map((p) => (
+                <ProductCard key={p.id} p={p} card={ctx.theme.productCard} currency={ctx.store.currency} href={href} />
+              ))}
+            </div>
+          )}
         </section>
       );
     }

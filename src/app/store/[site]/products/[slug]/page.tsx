@@ -38,7 +38,7 @@ export default async function ProductPage({ params }: P) {
   const inStock = p.variants.some((v) => v.available == null || v.available > 0 || v.allowBackorder);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pb-28 pt-8 sm:px-6 lg:pb-8">
       <JsonLd
         data={{
           "@context": "https://schema.org",

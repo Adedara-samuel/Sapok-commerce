@@ -38,7 +38,7 @@ export function ProductCard({ p, card, currency, href }: { p: ProductCardData; c
       {p.image ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.image} alt={p.name} loading="lazy" className={cn("size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]", p.hoverImage && "group-hover:opacity-0")} />
+          <img src={p.image} alt={p.name} loading="lazy" className={cn("size-full object-cover transition-all duration-700 ease-out group-hover:scale-[1.06]", p.hoverImage && "group-hover:opacity-0")} />
           {p.hoverImage && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={p.hoverImage} alt="" aria-hidden loading="lazy" className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
@@ -86,7 +86,14 @@ export function ProductCard({ p, card, currency, href }: { p: ProductCardData; c
   }
 
   return (
-    <article className={cn("group relative flex flex-col", v === "bordered" && "overflow-hidden border sf-border sf-radius sf-surface", v === "spec" && "border p-3 sf-border sf-radius sf-surface")}>
+    <article
+      className={cn(
+        "group relative flex flex-col transition-all duration-300 ease-out hover:-translate-y-1",
+        v === "bordered" && "overflow-hidden border sf-border sf-radius sf-surface hover:shadow-xl",
+        v === "spec" && "border p-3 sf-border sf-radius sf-surface hover:shadow-xl",
+        v === "overlay" && "overflow-hidden sf-radius hover:shadow-xl",
+      )}
+    >
       <Link href={url} className="block" tabIndex={-1} aria-hidden>
         {image}
       </Link>

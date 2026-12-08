@@ -69,7 +69,7 @@ export function StoreHeader({ theme, storeName, logoUrl, categories }: { theme: 
       <button onClick={() => setCartOpen(true)} className="relative grid size-10 place-items-center rounded-full hover:opacity-70" aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}>
         <ShoppingBag className="size-5" />
         {count > 0 && (
-          <span className="absolute right-0.5 top-0.5 grid min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-bold leading-[18px]" style={{ background: bold ? "var(--s-primary-text)" : "var(--s-primary)", color: bold ? "var(--s-primary)" : "var(--s-primary-text)" }}>
+          <span key={count} className="sf-bump absolute right-0.5 top-0.5 grid min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-bold leading-[18px]" style={{ background: bold ? "var(--s-primary-text)" : "var(--s-primary)", color: bold ? "var(--s-primary)" : "var(--s-primary-text)" }}>
             {count > 99 ? "99+" : count}
           </span>
         )}

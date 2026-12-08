@@ -172,6 +172,60 @@
   .mk-float, .mk-float-slow, .mk-marquee, .mk-drift, .mk-rise { animation: none; }
 }
 
+/* Storefront motion */
+@keyframes sf-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.35); }
+  70% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+@keyframes sf-kenburns {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+@keyframes sf-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.sf-bump { animation: sf-bump 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sf-kenburns { animation: sf-kenburns 9s ease-out both; }
+.sf-pop { animation: sf-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.sf-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sf-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+.sf-stagger > * {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sf-reveal[data-visible="true"] .sf-stagger > * {
+  opacity: 1;
+  transform: none;
+}
+.sf-reveal[data-visible="true"] .sf-stagger > *:nth-child(2) { transition-delay: 60ms; }
+.sf-reveal[data-visible="true"] .sf-stagger > *:nth-child(3) { transition-delay: 120ms; }
+.sf-reveal[data-visible="true"] .sf-stagger > *:nth-child(4) { transition-delay: 180ms; }
+.sf-reveal[data-visible="true"] .sf-stagger > *:nth-child(5) { transition-delay: 240ms; }
+.sf-reveal[data-visible="true"] .sf-stagger > *:nth-child(6) { transition-delay: 300ms; }
+.sf-reveal[data-visible="true"] .sf-stagger > *:nth-child(n + 7) { transition-delay: 340ms; }
+.sf-rail {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.sf-rail::-webkit-scrollbar { display: none; }
+.sf-rail > * { scroll-snap-align: start; }
+@media (prefers-reduced-motion: reduce) {
+  .sf-bump, .sf-kenburns, .sf-pop { animation: none; }
+  .sf-reveal, .sf-stagger > * { opacity: 1; transform: none; transition: none; }
+}
+
 @keyframes fade-in {
   from { opacity: 0; }
   to { opacity: 1; }

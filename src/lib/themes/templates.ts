@@ -837,7 +837,20 @@ const RAW_MORE: Raw[] = [
   },
 ];
 
-export const TEMPLATES: TemplateDef[] = [...RAW, ...RAW_MORE].map((t) => ({ ...t, style: t.style ?? LEGACY_STYLE[t.key] ?? "modern", config: themeConfigSchema.parse(t.config) }));
+/** Modern templates show secondary product rows as swipeable carousels (marketplace style). */
+function withStyleDefaults(t: Raw, style: TemplateStyle): unknown {
+  if (style !== "modern") return t.config;
+  const c = t.config as { sections: { type: string; source?: string; layout?: string }[] };
+  return {
+    ...c,
+    sections: c.sections.map((s) => (s.type === "product-grid" && !s.layout && ["newest", "bestsellers", "on-sale"].includes(s.source ?? "") ? { ...s, layout: "carousel" } : s)),
+  };
+}
+
+export const TEMPLATES: TemplateDef[] = [...RAW, ...RAW_MORE].map((t) => {
+  const style = t.style ?? LEGACY_STYLE[t.key] ?? "modern";
+  return { ...t, style, config: themeConfigSchema.parse(withStyleDefaults(t, style)) };
+});
 
 export const TEMPLATE_STYLE_LABEL: Record<TemplateStyle, string> = { modern: "Modern", classic: "Classic" };
 

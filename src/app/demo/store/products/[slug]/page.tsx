@@ -12,7 +12,7 @@ export default async function DemoProductPage({ params }: { params: Promise<{ sl
   if (!p) notFound();
   const related = await repo.related(p.id, 4);
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pb-28 pt-8 sm:px-6 lg:pb-8">
       <nav aria-label="Breadcrumb" className="sf-muted mb-6 text-xs">
         <Link href={href("/")} className="hover:underline">Home</Link> / <Link href={href(p.categorySlug ? `/shop?category=${p.categorySlug}` : "/shop")} className="hover:underline">{p.category}</Link> / <span>{p.name}</span>
       </nav>

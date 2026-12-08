@@ -161,6 +161,28 @@ export function ProductView({ p, theme, initiallySaved }: { p: ProductDetailData
           </p>
         )}
         {variant?.sku && <p className="sf-muted mt-2 text-xs">SKU: {variant.sku}</p>}
+
+        {/* Mobile sticky buy bar */}
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t px-4 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] sf-border lg:hidden" style={{ background: "color-mix(in oklab, var(--s-bg) 94%, transparent)", backdropFilter: "blur(10px)" }}>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-xs sf-muted">{p.name}</div>
+            <div className="tabular font-semibold">{formatMoney(variant?.priceMinor ?? p.priceMinor, currency)}</div>
+          </div>
+          <button
+            type="button"
+            className="sf-btn shrink-0"
+            disabled={!purchasable || busy}
+            onClick={async () => {
+              if (!variant) return;
+              setBusy(true);
+              await addToCart(variant.id, qty);
+              setBusy(false);
+            }}
+          >
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <ShoppingBag className="size-4" />}
+            {purchasable ? "Add to cart" : "Sold out"}
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -74,6 +74,8 @@ export const productGridSection = z.object({
   categorySlug: text(80).default(""),
   limit: z.number().int().min(2).max(24).default(8),
   columns: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5)]).default(4),
+  /** grid, or a swipeable carousel row (marketplace style) */
+  layout: z.enum(["grid", "carousel"]).default("grid"),
 });
 
 export const collectionFeatureSection = z.object({
