@@ -2,6 +2,8 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import { db } from "../db";
 import type { BrandData, CategoryData, ProductCardData, ProductDetailData, ProductPage, ProductQuery, StorefrontRepo } from "@/lib/storefront/types";
+import { getTenantEntitlements } from "../entitlements/service";
+import { listReviews, ratingsFor } from "./reviews";
 
 const cardInclude = {
   brand: { select: { name: true } },
@@ -44,11 +46,29 @@ function toCard(p: CardRow): ProductCardData {
     hasVariants: v.length > 1,
     shortDescription: p.shortDescription,
     specsPreview: specs.slice(0, 3),
+    rating: null,
+    sold: 0,
+    // Only when every variant is tracked without backorders is the number of units left meaningful.
+    stockLeft: v.length && v.every((x) => x.trackInventory && !x.allowBackorder) ? Math.max(0, v.reduce((s, x) => s + avail(x), 0)) : null,
   };
 }
 
 export function createDbStorefrontRepo(tenantId: string): StorefrontRepo {
   const live: Prisma.ProductWhereInput = { tenantId, status: "ACTIVE", deletedAt: null };
+  let reviewsOn: Promise<boolean> | null = null;
+  const reviewsEnabled = () => (reviewsOn ??= getTenantEntitlements(tenantId).then((e) => e.reviews.enabled));
+
+  /** Adds real ratings (when the plan includes reviews) and units sold in paid orders. */
+  async function enrich<T extends ProductCardData>(cards: T[]): Promise<T[]> {
+    if (!cards.length) return cards;
+    const ids = cards.map((c) => c.id);
+    const [ratings, sold] = await Promise.all([
+      reviewsEnabled().then((on) => (on ? ratingsFor(tenantId, ids) : new Map<string, { average: number; count: number }>())),
+      db.orderItem.groupBy({ by: ["productId"], where: { tenantId, productId: { in: ids }, order: { paymentStatus: { in: ["PAID", "PARTIALLY_REFUNDED"] } } }, _sum: { quantity: true } }),
+    ]);
+    const soldBy = new Map(sold.map((s) => [s.productId, s._sum.quantity ?? 0]));
+    return cards.map((c) => ({ ...c, rating: ratings.get(c.id) ?? null, sold: soldBy.get(c.id) ?? 0 }));
+  }
 
   return {
     async categories(): Promise<CategoryData[]> {
@@ -81,7 +101,7 @@ export function createDbStorefrontRepo(tenantId: string): StorefrontRepo {
           const fill = await db.product.findMany({ where: { ...live, id: { notIn: ordered.map((o) => o.id) } }, orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }], take: limit - ordered.length, include: cardInclude });
           ordered.push(...fill);
         }
-        return ordered.map(toCard);
+        return enrich(ordered.map(toCard));
       }
       const where: Prisma.ProductWhereInput =
         source === "featured"
@@ -93,7 +113,7 @@ export function createDbStorefrontRepo(tenantId: string): StorefrontRepo {
               : live;
       let rows = await db.product.findMany({ where, orderBy: { createdAt: "desc" }, take: limit, include: cardInclude });
       if (source === "featured" && rows.length === 0) rows = await db.product.findMany({ where: live, orderBy: { createdAt: "desc" }, take: limit, include: cardInclude });
-      return rows.map(toCard).filter((c) => source !== "on-sale" || c.compareAtMinor != null);
+      return enrich(rows.map(toCard).filter((c) => source !== "on-sale" || c.compareAtMinor != null));
     },
 
     async searchProducts(q: ProductQuery): Promise<ProductPage> {
@@ -126,7 +146,7 @@ export function createDbStorefrontRepo(tenantId: string): StorefrontRepo {
           db.product.findMany({ where, orderBy, skip: (page - 1) * pageSize, take: pageSize, include: cardInclude }),
           db.product.count({ where }),
         ]);
-        return { items: rows.map(toCard), total, page, pageSize };
+        return { items: await enrich(rows.map(toCard)), total, page, pageSize };
       }
       // Price sorts / stock filters over a bounded candidate set (single-store catalogues).
       const rows = await db.product.findMany({ where, take: 2000, include: cardInclude, orderBy: { createdAt: "desc" } });
@@ -135,7 +155,7 @@ export function createDbStorefrontRepo(tenantId: string): StorefrontRepo {
       if (q.onSale) cards = cards.filter((c) => c.compareAtMinor != null);
       if (q.sort === "price-asc") cards.sort((a, b) => a.priceMinor - b.priceMinor);
       if (q.sort === "price-desc") cards.sort((a, b) => b.priceMinor - a.priceMinor);
-      return { items: cards.slice((page - 1) * pageSize, page * pageSize), total: cards.length, page, pageSize };
+      return { items: await enrich(cards.slice((page - 1) * pageSize, page * pageSize)), total: cards.length, page, pageSize };
     },
 
     async product(slug: string): Promise<ProductDetailData | null> {
@@ -151,7 +171,7 @@ export function createDbStorefrontRepo(tenantId: string): StorefrontRepo {
         },
       });
       if (!p) return null;
-      const card = toCard(p as unknown as CardRow);
+      const [card] = await enrich([toCard(p as unknown as CardRow)]);
       return {
         ...card,
         description: p.description,
@@ -192,7 +212,12 @@ export function createDbStorefrontRepo(tenantId: string): StorefrontRepo {
               orderBy: { createdAt: "desc" },
             })
           : [];
-      return [...explicit, ...fill].map(toCard);
+      return enrich([...explicit, ...fill].map(toCard));
+    },
+
+    async reviews(productId: string, page = 1) {
+      if (!(await reviewsEnabled())) return { summary: { average: 0, count: 0, distribution: [0, 0, 0, 0, 0] }, items: [], total: 0, page: 1, pageSize: 10 };
+      return listReviews(tenantId, productId, page);
     },
 
     async priceBounds() {
