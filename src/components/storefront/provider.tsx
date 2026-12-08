@@ -28,6 +28,9 @@ export type StoreActions = {
   placeOrder: typeof Actions.placeOrderAction;
   retryPayment: typeof Actions.retryPaymentAction;
   newsletter: typeof Actions.newsletterAction;
+  reviewStatus: typeof Actions.reviewStatusAction;
+  submitReview: typeof Actions.submitReviewAction;
+  reviews: typeof Actions.reviewsAction;
 };
 
 type Ctx = {

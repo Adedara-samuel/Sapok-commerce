@@ -7,6 +7,8 @@ import { currentDemoPass } from "@/server/marketing/demo-pass";
 import { getDemoState, token } from "@/server/demo/state";
 import { DEMO_IDENTITIES, DEMO_PASSWORD } from "@/server/demo/fixtures";
 import { demoAddToCart, demoCartView, demoPlaceOrder, demoQuote, demoSetCoupon, demoSetQuantity } from "@/server/demo/commerce";
+import { demoReviewData, demoReviewPage } from "@/server/demo/repo";
+import type { ReviewEligibility } from "@/lib/storefront/types";
 
 /**
  * Demo storefront actions: same signatures as the production storefront
@@ -158,4 +160,45 @@ export async function newsletterAction(_site: string, email: string) {
     await sandbox();
     z.string().trim().email("Enter a valid email").parse(email);
   }, "Thanks for subscribing! (demo)");
+}
+
+/* ── Reviews: the demo shopper may review products from their delivered demo orders ── */
+
+const DEMO_SHOPPER_ID = "c-chioma";
+
+export async function reviewStatusAction(_site: string, productId: string) {
+  return runAction(async (): Promise<ReviewEligibility> => {
+    const s = await sandbox();
+    if (!s.shopperSignedIn) return { status: "signed_out" };
+    const mine = s.reviews.find((r) => r.productId === productId && r.customerId === DEMO_SHOPPER_ID);
+    if (mine) return { status: "reviewed", review: demoReviewData(mine) };
+    const delivered = s.orders.some((o) => o.customerId === DEMO_SHOPPER_ID && o.status === "DELIVERED" && o.items.some((i) => i.productId === productId));
+    return delivered ? { status: "eligible" } : { status: "not_purchased" };
+  });
+}
+
+const demoReviewInput = z.object({
+  rating: z.number().int().min(1, "Choose a star rating").max(5),
+  title: z.string().trim().max(100).optional().or(z.literal("")),
+  body: z.string().trim().min(10, "Tell other shoppers a little more (at least 10 characters)").max(2000),
+});
+
+export async function submitReviewAction(_site: string, productId: string, input: { rating: number; title?: string; body: string }) {
+  return runAction(async () => {
+    const s = await shopper();
+    const v = demoReviewInput.parse(input);
+    const delivered = s.orders.some((o) => o.customerId === DEMO_SHOPPER_ID && o.status === "DELIVERED" && o.items.some((i) => i.productId === productId));
+    if (!delivered) throw Errors.forbidden("You can review this product once an order containing it has been delivered to you.");
+    let r = s.reviews.find((x) => x.productId === productId && x.customerId === DEMO_SHOPPER_ID);
+    if (r) Object.assign(r, { rating: v.rating, title: v.title || null, body: v.body, daysAgo: 0 });
+    else {
+      r = { id: `r-${token(6)}`, productId, customerId: DEMO_SHOPPER_ID, rating: v.rating, title: v.title || null, body: v.body, authorName: "Chioma N.", daysAgo: 0, hidden: false, vendorReply: null };
+      s.reviews.unshift(r);
+    }
+    return demoReviewData(r);
+  }, "Thanks! Your review is live.");
+}
+
+export async function reviewsAction(_site: string, productId: string, page: number) {
+  return runAction(async () => demoReviewPage(await sandbox(), String(productId), Math.max(1, Math.floor(page))));
 }

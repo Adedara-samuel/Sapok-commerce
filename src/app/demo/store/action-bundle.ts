@@ -19,4 +19,7 @@ export const demoStoreActions: StoreActions = {
   placeOrder: A.placeOrderAction,
   retryPayment: A.retryPaymentAction,
   newsletter: A.newsletterAction,
+  reviewStatus: A.reviewStatusAction,
+  submitReview: A.submitReviewAction,
+  reviews: A.reviewsAction,
 };
