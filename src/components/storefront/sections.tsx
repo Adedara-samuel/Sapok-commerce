@@ -7,6 +7,7 @@ import { ProductCard } from "./product-card";
 import { NewsletterForm } from "./newsletter";
 import { sfHref } from "./theme-vars";
 import { ProductRail, Reveal } from "./motion";
+import { StoreImage } from "./store-image";
 
 const ICONS: Record<string, LucideIcon> = { truck: Truck, shield: ShieldCheck, refresh: RefreshCw, sparkles: Sparkles, leaf: Leaf, clock: Clock, award: Award, headset: Headset, wallet: Wallet, box: Box };
 const COLS: Record<number, string> = { 2: "grid-cols-2", 3: "grid-cols-2 md:grid-cols-3", 4: "grid-cols-2 md:grid-cols-3 lg:grid-cols-4", 5: "grid-cols-2 md:grid-cols-3 lg:grid-cols-5" };
@@ -66,8 +67,7 @@ async function renderSection(s: ThemeSection, ctx: StoreContext, repo: Storefron
       if ((s.variant === "editorial" || s.variant === "banner") && s.imageUrl) {
         return (
           <section className={cn("relative isolate overflow-hidden", s.variant === "editorial" ? "min-h-[78vh]" : "min-h-[52vh]")}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.imageUrl} alt="" className="sf-kenburns absolute inset-0 -z-10 size-full object-cover" />
+            <StoreImage src={s.imageUrl} alt="" sizes="100vw" priority className="sf-kenburns -z-10" />
             <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/65 via-black/35 to-black/10" />
             <div className={cn(wrap, "mk-rise flex min-h-[inherit] flex-col justify-center py-20 text-white", s.align === "center" && "items-center text-center")}>
               {s.eyebrow && <div className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] opacity-90">{s.eyebrow}</div>}
@@ -88,9 +88,8 @@ async function renderSection(s: ThemeSection, ctx: StoreContext, repo: Storefron
               {ctas}
             </div>
             {s.imageUrl && (
-              <div className={cn("mk-rise overflow-hidden shadow-xl sf-radius", s.variant === "technical" ? "aspect-[4/3]" : "aspect-[4/5] md:aspect-square")} style={{ animationDelay: "120ms" }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.imageUrl} alt="" className="sf-kenburns size-full object-cover" />
+              <div className={cn("mk-rise sf-img-ph relative overflow-hidden shadow-xl sf-radius", s.variant === "technical" ? "aspect-[4/3]" : "aspect-[4/5] md:aspect-square")} style={{ animationDelay: "120ms" }}>
+                <StoreImage src={s.imageUrl} alt="" sizes="(min-width: 768px) 50vw, 100vw" priority className="sf-kenburns" />
               </div>
             )}
           </section>
@@ -122,10 +121,9 @@ async function renderSection(s: ThemeSection, ctx: StoreContext, repo: Storefron
             <div className="sf-rail sf-stagger flex gap-6 overflow-x-auto pb-2">
               {cats.map((c) => (
                 <Link key={c.id} href={href(`/shop?category=${c.slug}`)} className="group flex w-24 shrink-0 flex-col items-center gap-2 text-center">
-                  <span className="size-24 overflow-hidden rounded-full border shadow-sm transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-md sf-surface sf-border">
+                  <span className="sf-img-ph relative size-24 overflow-hidden rounded-full border shadow-sm transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-md sf-border">
                     {c.imageUrl && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={c.imageUrl} alt="" className="size-full object-cover" />
+                      <StoreImage src={c.imageUrl} alt="" sizes="96px" />
                     )}
                   </span>
                   <span className="text-sm font-medium">{c.name}</span>
@@ -135,10 +133,9 @@ async function renderSection(s: ThemeSection, ctx: StoreContext, repo: Storefron
           ) : (
             <div className={cn("sf-stagger grid gap-3", s.style === "rooms" ? "md:grid-cols-2" : "grid-cols-2 md:grid-cols-4")}>
               {cats.map((c) => (
-                <Link key={c.id} href={href(`/shop?category=${c.slug}`)} className={cn("group relative isolate overflow-hidden sf-radius sf-surface", s.style === "rooms" ? "aspect-[16/9]" : "aspect-square")}>
+                <Link key={c.id} href={href(`/shop?category=${c.slug}`)} className={cn("group sf-img-ph relative isolate overflow-hidden sf-radius", s.style === "rooms" ? "aspect-[16/9]" : "aspect-square")}>
                   {c.imageUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={c.imageUrl} alt="" className="absolute inset-0 -z-10 size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    <StoreImage src={c.imageUrl} alt="" sizes="(min-width: 768px) 25vw, 50vw" className="-z-10 transition-transform duration-500 group-hover:scale-105" />
                   )}
                   <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/60 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-4 text-white">
@@ -184,9 +181,8 @@ async function renderSection(s: ThemeSection, ctx: StoreContext, repo: Storefron
         <section className={cn(wrap, "py-10")}>
           <div className="grid items-center gap-8 overflow-hidden sf-radius sf-surface md:grid-cols-2">
             {s.imageUrl && (
-              <div className={cn("aspect-[4/3] h-full md:aspect-auto md:min-h-[420px]", s.imageSide === "right" && "md:order-2")}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.imageUrl} alt="" className="size-full object-cover" />
+              <div className={cn("sf-img-ph relative aspect-[4/3] h-full md:aspect-auto md:min-h-[420px]", s.imageSide === "right" && "md:order-2")}>
+                <StoreImage src={s.imageUrl} alt="" sizes="(min-width: 768px) 50vw, 100vw" />
               </div>
             )}
             <div className="p-8 md:p-12">
@@ -206,8 +202,7 @@ async function renderSection(s: ThemeSection, ctx: StoreContext, repo: Storefron
           <div className="relative isolate overflow-hidden px-6 py-12 text-center sf-radius sm:px-12" style={{ background: tone[0], color: tone[1] }}>
             {s.imageUrl && (
               <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.imageUrl} alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-30" />
+                <StoreImage src={s.imageUrl} alt="" sizes="100vw" className="-z-10 opacity-30" />
               </>
             )}
             <h2 className="sf-h text-3xl" style={{ color: tone[1] }}>{s.heading}</h2>
@@ -229,9 +224,8 @@ async function renderSection(s: ThemeSection, ctx: StoreContext, repo: Storefron
           <SectionHeading title={s.heading} />
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
             {s.images.map((im, i) => (
-              <figure key={i} className={cn("relative overflow-hidden sf-radius", i === 0 && s.images.length > 2 ? "row-span-2 aspect-[3/4] md:aspect-auto" : "aspect-[3/4]")}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={im.url} alt={im.caption || ""} loading="eager" decoding="async" className="size-full object-cover" />
+              <figure key={i} className={cn("sf-img-ph relative overflow-hidden sf-radius", i === 0 && s.images.length > 2 ? "row-span-2 aspect-[3/4] md:aspect-auto" : "aspect-[3/4]")}>
+                <StoreImage src={im.url} alt={im.caption || ""} sizes="(min-width: 768px) 33vw, 50vw" />
                 {im.caption && <figcaption className="absolute bottom-3 left-3 rounded bg-black/55 px-2 py-1 text-xs font-medium text-white">{im.caption}</figcaption>}
               </figure>
             ))}

@@ -5,6 +5,9 @@ import type { ThemeConfig } from "@/lib/themes/schema";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { QuickAdd } from "./quick-add";
+import { StoreImage } from "./store-image";
+
+const CARD_SIZES = "(min-width: 1024px) 300px, (min-width: 768px) 33vw, 50vw";
 
 const ASPECT: Record<ThemeConfig["productCard"]["aspect"], string> = { portrait: "aspect-[3/4]", square: "aspect-square", landscape: "aspect-[4/3]" };
 
@@ -34,15 +37,11 @@ export function ProductCard({ p, card, currency, href }: { p: ProductCardData; c
     </div>
   );
   const image = (
-    <div className={cn("group/img relative overflow-hidden sf-surface", ASPECT[card.aspect], v !== "bordered" && "sf-radius")}>
+    <div className={cn("group/img sf-img-ph relative overflow-hidden", ASPECT[card.aspect], v !== "bordered" && "sf-radius")}>
       {p.image ? (
         <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.image} alt={p.name} loading="eager" decoding="async" className={cn("size-full object-cover transition-all duration-700 ease-out group-hover:scale-[1.06]", p.hoverImage && "group-hover:opacity-0")} />
-          {p.hoverImage && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={p.hoverImage} alt="" aria-hidden loading="eager" decoding="async" className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-          )}
+          <StoreImage src={p.image} alt={p.name} sizes={CARD_SIZES} className={cn("transition-all duration-700 ease-out group-hover:scale-[1.06]", p.hoverImage && "group-hover:opacity-0")} />
+          {p.hoverImage && <StoreImage src={p.hoverImage} alt="" sizes={CARD_SIZES} className="opacity-0 transition-opacity duration-300 group-hover:opacity-100" />}
         </>
       ) : (
         <div className="sf-muted grid size-full place-items-center">
