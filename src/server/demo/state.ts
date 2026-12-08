@@ -9,10 +9,12 @@ import {
   DEMO_CUSTOMERS,
   DEMO_ORDER_SEED,
   DEMO_PRODUCTS,
+  DEMO_REVIEWS,
   demoTheme,
   type DemoCustomer,
   type DemoOrder,
   type DemoProduct,
+  type DemoReview,
   type DemoRole,
 } from "./fixtures";
 
@@ -45,6 +47,7 @@ export type DemoState = {
   coupons: DemoCoupon[];
   addresses: DemoAddress[];
   wishlist: string[];
+  reviews: DemoReview[];
   cart: { items: { variantId: string; quantity: number }[]; couponCode: string | null };
   activity: DemoActivity[];
   seq: number;
@@ -145,6 +148,7 @@ function fresh(id: string): DemoState {
     ],
     addresses: [{ id: "addr-1", label: "Home", recipient: "Chioma Nwosu", phone: "+234 803 000 1101", line1: "14 Admiralty Way", line2: null, area: "Lekki Phase 1", city: "Lekki", state: "Lagos", landmark: "Near Circle Mall", instructions: null, isDefault: true }],
     wishlist: [],
+    reviews: structuredClone(DEMO_REVIEWS),
     cart: { items: [], couponCode: null },
     activity: [{ at: new Date().toISOString(), actor: "System", action: "demo.started", summary: "Demo environment created" }],
     seq: DEMO_ORDER_SEED.length,

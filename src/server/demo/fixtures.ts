@@ -145,3 +145,15 @@ export function demoTheme(): ThemeConfig {
     ),
   };
 }
+
+export type DemoReview = { id: string; productId: string; customerId: string; rating: number; title: string | null; body: string; authorName: string; daysAgo: number; hidden: boolean; vendorReply: string | null };
+
+/** Sample reviews for the demo only, each from a customer whose seeded order for that product was delivered. */
+export const DEMO_REVIEWS: DemoReview[] = [
+  { id: "r-1", productId: "p-linen-shirt", customerId: "c-emeka", rating: 5, title: "Breathes well in Lagos heat", body: "Bought two in different colours. The linen is soft and it still looks sharp after a long day.", authorName: "Emeka O.", daysAgo: 20, hidden: false, vendorReply: "Thank you, Emeka! Enjoy them." },
+  { id: "r-2", productId: "p-kaftan", customerId: "c-fatima", rating: 5, title: "Beautiful finish", body: "The fabric drapes nicely and the stitching is neat. Delivery to Abuja took three days.", authorName: "Fatima B.", daysAgo: 16, hidden: false, vendorReply: null },
+  { id: "r-3", productId: "p-sneakers", customerId: "c-tolu", rating: 4, title: "Comfortable, runs slightly big", body: "Very comfortable for walking. I would order half a size down next time.", authorName: "Tolu A.", daysAgo: 13, hidden: false, vendorReply: "Thanks for the sizing tip, Tolu. We've added it to the size guide." },
+  { id: "r-4", productId: "p-tee", customerId: "c-tolu", rating: 5, title: null, body: "Thick cotton, no shrinking after washing. Ordered more for my brother.", authorName: "Tolu A.", daysAgo: 13, hidden: false, vendorReply: null },
+  { id: "r-5", productId: "p-tote", customerId: "c-ngozi", rating: 4, title: "Roomy and well made", body: "Fits my laptop and lunch. The leather smell faded after a few days.", authorName: "Ngozi E.", daysAgo: 10, hidden: false, vendorReply: null },
+  { id: "r-6", productId: "p-backpack", customerId: "c-amaka", rating: 5, title: "Perfect for work", body: "Lots of pockets and the straps are padded. Arrived well packaged.", authorName: "Amaka O.", daysAgo: 8, hidden: false, vendorReply: null },
+];
