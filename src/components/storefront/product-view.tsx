@@ -10,6 +10,7 @@ import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { useStore } from "./provider";
 import { StoreImage } from "./store-image";
+import { Stars } from "./stars";
 
 function Gallery({ images, name, layout }: { images: { url: string; alt: string | null }[]; name: string; layout: ThemeConfig["productPage"]["layout"] }) {
   const [i, setI] = React.useState(0);
@@ -70,6 +71,18 @@ export function ProductView({ p, theme, initiallySaved }: { p: ProductDetailData
       <div className="lg:sticky lg:top-24 lg:self-start">
         {p.brand && <div className="sf-muted mb-1 text-xs font-semibold uppercase tracking-wider">{p.brand}</div>}
         <h1 className="sf-h text-3xl sm:text-4xl">{p.name}</h1>
+        {(p.rating || p.sold > 0) && (
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            {p.rating && (
+              <a href="#reviews" className="inline-flex items-center gap-1.5 hover:underline">
+                <Stars value={p.rating.average} />
+                <span className="tabular font-medium">{p.rating.average.toFixed(1)}</span>
+                <span className="sf-muted">({p.rating.count.toLocaleString()} {p.rating.count === 1 ? "review" : "reviews"})</span>
+              </a>
+            )}
+            {p.sold > 0 && <span className="sf-muted tabular">{p.sold.toLocaleString()} sold</span>}
+          </div>
+        )}
         <div className="mt-3 flex items-baseline gap-3 text-xl">
           <span className="tabular font-semibold">{formatMoney(variant?.priceMinor ?? p.priceMinor, currency)}</span>
           {onSale && <s className="sf-muted tabular text-base">{formatMoney(variant!.compareAtMinor!, currency)}</s>}
