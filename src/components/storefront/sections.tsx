@@ -382,15 +382,15 @@ async function renderSection(s: ThemeSection, ctx: StoreContext, repo: Storefron
       if (!s.items.length) return null;
       return (
         <section className="border-y py-10 sf-border sf-surface">
-          <div className={cn(wrap, "grid gap-6 sm:grid-cols-2", s.items.length >= 4 ? "lg:grid-cols-4" : s.items.length === 3 ? "lg:grid-cols-3" : "")}>
+          <div className={cn(wrap, "grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-6", s.items.length >= 4 ? "lg:grid-cols-4" : s.items.length === 3 ? "lg:grid-cols-3" : "")}>
             {s.items.map((it, i) => {
               const Icon = ICONS[it.icon] ?? Sparkles;
               return (
-                <div key={i} className="flex items-start gap-3">
-                  <Icon className="mt-0.5 size-6 shrink-0" style={{ color: "var(--s-accent)" }} aria-hidden />
-                  <div>
-                    <div className="font-semibold">{it.title}</div>
-                    {it.text && <div className="sf-muted text-sm">{it.text}</div>}
+                <div key={i} className="flex items-start gap-2.5 sm:gap-3">
+                  <Icon className="mt-0.5 size-5 shrink-0 sm:size-6" style={{ color: "var(--s-accent)" }} aria-hidden />
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold sm:text-base">{it.title}</div>
+                    {it.text && <div className="sf-muted text-xs sm:text-sm">{it.text}</div>}
                   </div>
                 </div>
               );
