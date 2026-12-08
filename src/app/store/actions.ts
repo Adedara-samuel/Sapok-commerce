@@ -13,6 +13,8 @@ import { requestCustomerPasswordReset, resetPassword } from "@/server/auth/accou
 import { storePaymentsReady } from "@/server/payments/gateways";
 import { db } from "@/server/db";
 import { notifyInApp } from "@/server/notifications/service";
+import { listReviews, reviewEligibility, submitReview } from "@/server/storefront/reviews";
+import { requireFeature } from "@/server/entitlements/service";
 
 /* ── Cart (guests allowed) ────────────────────────────────────────────── */
 
@@ -165,4 +167,30 @@ export async function newsletterAction(site: string, email: string) {
     // Guests are recorded as an in-app notification for the vendor; no account is created for them.
     await notifyInApp({ audience: `vendor:${tenant.id}`, tenantId: tenant.id, title: "New newsletter subscriber", body: e, templateKey: "newsletter" });
   }, "Thanks for subscribing!");
+}
+
+/* ── Reviews (verified buyers only) ───────────────────────────────────── */
+
+export async function reviewStatusAction(site: string, productId: string) {
+  return runAction(async () => {
+    const { tenant } = await storeForAction(site);
+    const c = await getCustomer(tenant.id);
+    return reviewEligibility(tenant.id, c?.id ?? null, z.string().uuid().parse(productId));
+  });
+}
+
+export async function submitReviewAction(site: string, productId: string, input: { rating: number; title?: string; body: string }) {
+  return runAction(async () => {
+    const { tenant } = await storeForAction(site);
+    const c = await requireCustomer(tenant.id);
+    return submitReview(tenant.id, { id: c.id, name: c.name }, z.string().uuid().parse(productId), input);
+  }, "Thanks! Your review is live.");
+}
+
+export async function reviewsAction(site: string, productId: string, page: number) {
+  return runAction(async () => {
+    const { tenant } = await storeForAction(site);
+    await requireFeature(tenant.id, "reviews");
+    return listReviews(tenant.id, z.string().uuid().parse(productId), Math.max(1, Math.floor(page)));
+  });
 }
