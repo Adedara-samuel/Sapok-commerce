@@ -1,0 +1,265 @@
+openapi: 3.1.0
+info:
+  title: SAPOK COMMERCE HTTP endpoints
+  version: 0.1.0
+  description: |
+    The HTTP surface of SAPOK COMMERCE that is called by other systems or by browser redirects.
+    Dashboard and storefront mutations are Next.js Server Actions (same-origin, session-cookie
+    authenticated, CSRF-protected by the framework) and are not part of this public contract.
+
+    Hosts:
+    - **App host** (`APP_URL`, e.g. `https://commerce.sapoktech.xyz`): marketing site, `/admin`, `/vendor`, `/demo`, `/api/*`.
+    - **Store hosts** (`https://<store>.sapoktech.xyz` or a verified custom domain): the storefront. The proxy
+      rewrites store hosts internally to `/store/<site>`; the paths below marked *store host* are as the shopper sees them.
+
+    JSON errors use `{ "ok": false, "error": { "code": string, "message": string } }`.
+servers:
+  - url: https://commerce.sapoktech.xyz
+    description: App host (production example)
+  - url: http://localhost:3000
+    description: Local development
+
+tags:
+  - name: Webhooks
+  - name: Jobs
+  - name: Auth
+  - name: Exports
+  - name: Demo
+  - name: Storefront
+
+paths:
+  /api/webhooks/paystack/platform:
+    post:
+      tags: [Webhooks]
+      summary: Paystack events for SAPOK TECH's own account
+      description: |
+        Subscription payments and paid demo passes (references starting `DEMO-`).
+        Configure this URL in SAPOK TECH's Paystack dashboard. The signature is checked with
+        `PAYSTACK_SECRET_KEY`; each event is stored once; the payment is then **re-verified with
+        Paystack's API** before anything is activated. The webhook body is never trusted for amount or status.
+      parameters:
+        - $ref: "#/components/parameters/PaystackSignature"
+      requestBody:
+        $ref: "#/components/requestBodies/PaystackEvent"
+      responses:
+        "200": { $ref: "#/components/responses/WebhookAck" }
+        "401": { description: Signature missing or invalid, content: { text/plain: { schema: { type: string, example: invalid signature } } } }
+        "400": { description: Body is not JSON }
+        "500": { description: Transient failure; Paystack will retry, content: { text/plain: { schema: { type: string, example: retry } } } }
+        "503": { description: Platform Paystack key not configured }
+
+  /api/webhooks/paystack/store/{tenantId}:
+    post:
+      tags: [Webhooks]
+      summary: Paystack events for one vendor's own account
+      description: |
+        Customer order payments go to the vendor's own Paystack account, never SAPOK's. Each vendor
+        sets this URL (shown on their Payments page) in their Paystack dashboard. The signature is
+        verified with **that vendor's** secret key, so one store cannot confirm another store's payments.
+      parameters:
+        - name: tenantId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: "#/components/parameters/PaystackSignature"
+      requestBody:
+        $ref: "#/components/requestBodies/PaystackEvent"
+      responses:
+        "200": { $ref: "#/components/responses/WebhookAck" }
+        "401": { description: Signature missing or invalid }
+        "404": { description: Unknown store, or the store has not connected Paystack }
+        "500": { description: Transient failure; Paystack will retry }
+
+  /api/jobs/run:
+    post:
+      tags: [Jobs]
+      summary: Run background jobs
+      description: |
+        Call from a scheduler every 5 minutes. All jobs are idempotent and safe to overlap.
+        Jobs: `orders.expire-unpaid` (cancel unpaid orders after the reservation window and release stock,
+        re-verifying pending payments first), `licenses.expire`, `billing.reminders`,
+        `billing.reconcile` and `billing.renewals` (the last two only when platform Paystack is configured).
+      security:
+        - jobsSecret: []
+      parameters:
+        - name: only
+          in: query
+          description: Comma-separated subset of job names. Unknown names are ignored.
+          schema: { type: string, example: "orders.expire-unpaid,licenses.expire" }
+      responses:
+        "200":
+          description: Per-job results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, const: true }
+                  data: { type: object, additionalProperties: true }
+        "401": { $ref: "#/components/responses/Error" }
+        "503": { description: JOBS_SECRET is not set, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /api/auth/google/start:
+    get:
+      tags: [Auth]
+      summary: Begin "Sign in with Google" for a shopper
+      description: |
+        Shopper sign-in only (vendors and admins use email and password). Sets a short-lived,
+        HMAC-signed state cookie holding the PKCE verifier, then redirects to Google. The return
+        address must be one of the store's own bases; anything else falls back to the store's primary URL.
+      parameters:
+        - { name: site, in: query, required: true, schema: { type: string }, description: Store slug or custom domain }
+        - { name: from, in: query, schema: { type: string, format: uri }, description: Storefront base URL the shopper came from }
+        - { name: next, in: query, schema: { type: string, example: /account }, description: Store path to return to (single leading slash only) }
+      responses:
+        "307": { description: Redirect to Google, or back to the store's sign-in page with `?error=` when Google sign-in is unavailable }
+
+  /api/auth/google/callback:
+    get:
+      tags: [Auth]
+      summary: Google OAuth redirect URI
+      description: |
+        The single redirect URI registered in Google Cloud (`<APP_URL>/api/auth/google/callback`).
+        Exchanges the code with PKCE, verifies the ID token, links or creates the shopper, then
+        redirects to the store host with a one-time handoff token.
+      parameters:
+        - { name: code, in: query, schema: { type: string } }
+        - { name: state, in: query, schema: { type: string } }
+        - { name: error, in: query, schema: { type: string } }
+      responses:
+        "307": { description: Redirect to `<store>/account/google?token=…`, or to the store's sign-in page with an error }
+
+  /account/google:
+    get:
+      tags: [Auth, Storefront]
+      summary: (store host) Complete Google sign-in
+      description: Exchanges the single-use handoff token (expires in minutes) for a session cookie on the store host.
+      parameters:
+        - { name: token, in: query, required: true, schema: { type: string } }
+        - { name: next, in: query, schema: { type: string, example: /account } }
+      responses:
+        "307": { description: Redirect to `next` on success, or to the sign-in page with an error }
+
+  /vendor/orders/export:
+    get:
+      tags: [Exports]
+      summary: Download orders as CSV
+      description: Requires a vendor session with `orders.view` and the `reports.export` plan feature. Scoped to the signed-in vendor's store.
+      security:
+        - vendorSession: []
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, example: open } }
+        - { name: payment, in: query, schema: { type: string, example: PAID } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        "200": { description: CSV file, content: { text/csv: { schema: { type: string } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /vendor/products/export:
+    get:
+      tags: [Exports]
+      summary: Download products as CSV (re-importable)
+      security:
+        - vendorSession: []
+      responses:
+        "200": { description: CSV file, content: { text/csv: { schema: { type: string } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /demo/start:
+    get:
+      tags: [Demo]
+      summary: Start an isolated demo session
+      description: |
+        Requires an active demo pass (`sc_demo_pass` cookie) when the paywall is on. Creates an
+        in-memory sandbox (6-hour lifetime) that never touches the production database, then
+        redirects within `/demo`.
+      parameters:
+        - { name: next, in: query, schema: { type: string, example: /demo/store } }
+      responses:
+        "307": { description: Redirect into the demo, or to `/demo` to buy access }
+
+  /demo/unlock/callback:
+    get:
+      tags: [Demo]
+      summary: Paystack return page for demo access
+      description: Access is granted only after the payment is verified server-side; the redirect itself proves nothing.
+      parameters:
+        - { name: reference, in: query, schema: { type: string } }
+        - { name: trxref, in: query, schema: { type: string } }
+      responses:
+        "200": { description: HTML status page }
+
+  /sitemap.xml:
+    get:
+      tags: [Storefront]
+      summary: (store host) Sitemap of the store's public pages and active products
+      responses:
+        "200": { description: XML sitemap, content: { application/xml: { schema: { type: string } } } }
+
+  /robots.txt:
+    get:
+      tags: [Storefront]
+      summary: (store host) Robots rules (account, cart and checkout pages are disallowed)
+      responses:
+        "200": { description: Plain text, content: { text/plain: { schema: { type: string } } } }
+
+components:
+  securitySchemes:
+    jobsSecret:
+      type: http
+      scheme: bearer
+      description: The `JOBS_SECRET` environment value.
+    vendorSession:
+      type: apiKey
+      in: cookie
+      name: sc_vendor
+      description: HttpOnly session cookie set by vendor sign-in.
+  parameters:
+    PaystackSignature:
+      name: x-paystack-signature
+      in: header
+      required: true
+      description: HMAC-SHA512 of the raw body, keyed with the matching Paystack secret key.
+      schema: { type: string }
+  requestBodies:
+    PaystackEvent:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [event, data]
+            properties:
+              event: { type: string, example: charge.success }
+              data:
+                type: object
+                properties:
+                  reference: { type: string, example: ORD-LZ3K9-AB12CD }
+                additionalProperties: true
+  responses:
+    WebhookAck:
+      description: |
+        Acknowledged. Body is one of `ok`, `duplicate` (already processed), `ignored` (not a charge event)
+        or `unknown reference` (not ours; acknowledged so Paystack stops retrying).
+      content:
+        text/plain:
+          schema: { type: string, enum: [ok, duplicate, ignored, unknown reference] }
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Error:
+      type: object
+      properties:
+        ok: { type: boolean, const: false }
+        error:
+          type: object
+          properties:
+            code: { type: string, example: UNAUTHENTICATED }
+            message: { type: string }
