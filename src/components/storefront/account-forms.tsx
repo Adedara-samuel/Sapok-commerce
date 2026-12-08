@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Dialog as D } from "radix-ui";
 import { Eye, EyeOff, LogOut, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { AddressData } from "@/lib/storefront/types";
@@ -49,10 +50,65 @@ function GoogleMark() {
   );
 }
 
-/** "Continue with Google": shoppers only. Hidden when Google isn't configured or in the demo. */
+const GOOGLE_BTN = "flex h-12 w-full items-center justify-center gap-3 rounded-[var(--s-radius-btn)] border bg-white px-4 text-[15px] font-medium text-[#1f1f1f] shadow-sm transition hover:bg-[#f8f9fa] hover:shadow";
+
+/**
+ * Demo only: a simulated Google account chooser. Nothing is sent to Google. The
+ * demo's register action simply signs you in as the sample shopper.
+ */
+function DemoGoogleButton({ next }: { next: string | null }) {
+  const { actions, site, href, refreshCart } = useStore();
+  const router = useRouter();
+  const [open, setOpen] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const pick = async () => {
+    setBusy(true);
+    const r = await actions.register(site, { name: "Chioma Nwosu", email: "demo-google@example.com", password: "demo-google" });
+    setBusy(false);
+    if (!r.ok) return void toast.error(r.error);
+    setOpen(false);
+    toast.success("Signed in with Google (demo)");
+    await refreshCart();
+    router.replace(href(safeNext(next)));
+    router.refresh();
+  };
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className={GOOGLE_BTN} style={{ borderColor: "#dadce0" }}>
+        <GoogleMark />
+        Continue with Google
+      </button>
+      <D.Root open={open} onOpenChange={setOpen}>
+        <D.Portal>
+          <D.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-fade-in" />
+          <D.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-6 text-[#1f1f1f] shadow-2xl data-[state=open]:animate-slide-up">
+            <div className="flex items-center gap-2">
+              <GoogleMark />
+              <span className="text-sm">Sign in with Google</span>
+            </div>
+            <D.Title className="mt-4 text-xl font-normal">Choose an account</D.Title>
+            <D.Description className="mt-1 text-sm text-[#5f6368]">Demo preview: nothing is sent to Google. On a live store on the Business plan, shoppers see Google&apos;s real sign-in here.</D.Description>
+            <button type="button" disabled={busy} onClick={pick} className="mt-5 flex w-full items-center gap-3 rounded-lg border border-[#dadce0] px-3 py-3 text-left transition hover:bg-[#f8f9fa] disabled:opacity-60">
+              <span className="grid size-9 place-items-center rounded-full bg-[#7b1fa2] text-sm font-semibold text-white">C</span>
+              <span className="min-w-0">
+                <span className="block text-sm font-medium">Chioma Nwosu</span>
+                <span className="block truncate text-xs text-[#5f6368]">Demo shopper account</span>
+              </span>
+              {busy && <span className="ml-auto text-xs text-[#5f6368]">Signing in…</span>}
+            </button>
+            <D.Close className="mt-4 w-full rounded-full py-2 text-sm font-medium text-[#1a73e8] hover:bg-[#f1f6fe]">Cancel</D.Close>
+          </D.Content>
+        </D.Portal>
+      </D.Root>
+    </>
+  );
+}
+
+/** "Continue with Google": shoppers only, on Business plans and up. Simulated in the demo. */
 export function GoogleButton({ next }: { next: string | null }) {
-  const { googleStartUrl } = useStore();
+  const { googleStartUrl, googleDemo } = useStore();
   const [going, setGoing] = React.useState(false);
+  if (googleDemo) return <DemoGoogleButton next={next} />;
   if (!googleStartUrl) return null;
   const url = `${googleStartUrl}&next=${encodeURIComponent(safeNext(next))}`;
   return (
@@ -60,7 +116,7 @@ export function GoogleButton({ next }: { next: string | null }) {
       href={url}
       onClick={() => setGoing(true)}
       aria-busy={going}
-      className="flex h-12 w-full items-center justify-center gap-3 rounded-[var(--s-radius-btn)] border bg-white px-4 text-[15px] font-medium text-[#1f1f1f] shadow-sm transition hover:bg-[#f8f9fa] hover:shadow"
+      className={GOOGLE_BTN}
       style={{ borderColor: "#dadce0" }}
     >
       <GoogleMark />
@@ -70,7 +126,7 @@ export function GoogleButton({ next }: { next: string | null }) {
 }
 
 export function AuthForms({ next, initialTab = "login", initialError = null }: { next: string | null; initialTab?: "login" | "register"; initialError?: string | null }) {
-  const { actions, site, href, refreshCart, storeName, googleStartUrl } = useStore();
+  const { actions, site, href, refreshCart, storeName, googleStartUrl, googleDemo } = useStore();
   const router = useRouter();
   const [tab, setTab] = React.useState(initialTab);
   const [pending, start] = React.useTransition();
@@ -107,7 +163,7 @@ export function AuthForms({ next, initialTab = "login", initialError = null }: {
           {error}
         </div>
       )}
-      {googleStartUrl && (
+      {(googleStartUrl || googleDemo) && (
         <>
           <GoogleButton next={next} />
           <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wider sf-muted">
