@@ -9,7 +9,7 @@ export const metadata = { title: "Sign in" };
 export default async function DemoLoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const sp = await searchParams;
   const { s, ctx } = await demoStore("/account/login");
-  const next = sp.next && /^\/[a-zA-Z0-9\-_/]*$/.test(sp.next) ? sp.next : "/account";
+  const next = sp.next && /^\/(?!\/)[a-zA-Z0-9\-_/]*$/.test(sp.next) ? sp.next : "/account";
   if (s.shopperSignedIn) redirect(`/demo/store${next}`);
   return (
     <StoreAuthLayout theme={ctx.theme} storeName={ctx.store.name} title="Welcome back" subtitle="Sign in to your SAPOK FASHION account.">

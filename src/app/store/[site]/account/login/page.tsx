@@ -9,7 +9,7 @@ export default async function StoreLoginPage({ params, searchParams }: { params:
   const { site } = await params;
   const sp = await searchParams;
   const { ctx, href } = await openStore(site);
-  const next = sp.next && /^\/[a-zA-Z0-9\-_/]*$/.test(sp.next) ? sp.next : null;
+  const next = sp.next && /^\/(?!\/)[a-zA-Z0-9\-_/]*$/.test(sp.next) ? sp.next : null;
   if (ctx.customer) redirect(href(next ?? "/account"));
   const checkout = next === "/checkout";
   return (

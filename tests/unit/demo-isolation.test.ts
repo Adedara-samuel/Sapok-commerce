@@ -44,7 +44,9 @@ function findPath(entry: string, opts: { stopAt?: string[] } = {}): string[] | n
     const code = readFileSync(file, "utf8");
     for (const m of code.matchAll(IMPORT_RE)) {
       const spec = m[1] ?? m[2] ?? m[3];
-      if (spec === "@prisma/client" && !/import\s+type\s/.test(m[0])) return [...path, "@prisma/client"];
+      // `import type` / `export type` are erased at compile time and load nothing.
+      if (/^(?:import|export)\s+type\s/.test(m[0])) continue;
+      if (spec === "@prisma/client") return [...path, "@prisma/client"];
       const target = resolveImport(file, spec);
       if (!target) continue;
       if (target === DB) return [...path, target];
