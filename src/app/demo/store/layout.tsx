@@ -18,7 +18,7 @@ export default async function DemoStoreLayout({ children }: { children: React.Re
     <div className={`sf min-h-dvh ${fonts.className}`} style={themeVars(ctx.theme, fonts)}>
       <style dangerouslySetInnerHTML={{ __html: themeRootCss(ctx.theme) }} />
       <DemoBanner who={ctx.customer ? DEMO_IDENTITIES.customer.name : "a guest shopper"} />
-      <StoreProvider site="demo" basePath="/demo/store" isDemo currency="NGN" storeName={ctx.store.name} customer={ctx.customer} paymentsReady actions={demoStoreActions}>
+      <StoreProvider site="demo" basePath="/demo/store" isDemo googleDemo={ctx.features.googleSignIn} currency="NGN" storeName={ctx.store.name} customer={ctx.customer} paymentsReady actions={demoStoreActions}>
         <StoreHeader theme={ctx.theme} storeName={ctx.store.name} logoUrl={null} categories={categories} />
         <main>{children}</main>
         <StoreFooter ctx={ctx} categories={categories} />

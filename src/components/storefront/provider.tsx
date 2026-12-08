@@ -44,6 +44,8 @@ type Ctx = {
   paymentsReady: boolean;
   /** "Continue with Google" start URL (without ?next); null when Google sign-in isn't available */
   googleStartUrl: string | null;
+  /** Demo only: show a simulated Google sign-in that never contacts Google */
+  googleDemo: boolean;
   actions: StoreActions;
   href: (path: string) => string;
   cart: CartView | null;
@@ -72,9 +74,10 @@ export function StoreProvider({
   customer,
   paymentsReady,
   googleStartUrl = null,
+  googleDemo = false,
   actions,
   children,
-}: Omit<Ctx, "href" | "cart" | "setCart" | "cartOpen" | "setCartOpen" | "addToCart" | "refreshCart" | "isDraft" | "isDemo" | "googleStartUrl"> & { isDraft?: boolean; isDemo?: boolean; googleStartUrl?: string | null; children: React.ReactNode }) {
+}: Omit<Ctx, "href" | "cart" | "setCart" | "cartOpen" | "setCartOpen" | "addToCart" | "refreshCart" | "isDraft" | "isDemo" | "googleStartUrl" | "googleDemo"> & { isDraft?: boolean; isDemo?: boolean; googleStartUrl?: string | null; googleDemo?: boolean; children: React.ReactNode }) {
   const [cart, setCart] = React.useState<CartView | null>(null);
   const [cartOpen, setCartOpen] = React.useState(false);
 
@@ -111,7 +114,9 @@ export function StoreProvider({
     storeName,
     customer,
     paymentsReady,
+    // The demo never gets a real Google URL, only the simulated flow.
     googleStartUrl: isDemo ? null : googleStartUrl,
+    googleDemo: isDemo && googleDemo,
     actions,
     href: (p) => sfHref(basePath, p, isDraft),
     cart,
