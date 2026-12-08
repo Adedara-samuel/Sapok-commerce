@@ -215,6 +215,17 @@
 .sf-reveal[data-visible="true"] .sf-stagger > *:nth-child(5) { transition-delay: 240ms; }
 .sf-reveal[data-visible="true"] .sf-stagger > *:nth-child(6) { transition-delay: 300ms; }
 .sf-reveal[data-visible="true"] .sf-stagger > *:nth-child(n + 7) { transition-delay: 340ms; }
+/* Themed image placeholder: a soft shimmer in the store's own colours until the image arrives. */
+.sf-img-ph {
+  background-color: color-mix(in oklab, var(--s-text) 7%, var(--s-bg));
+  background-image: linear-gradient(100deg, transparent 20%, color-mix(in oklab, var(--s-bg) 55%, transparent) 50%, transparent 80%);
+  background-size: 200% 100%;
+  animation: sf-shimmer 1.6s linear infinite;
+}
+@keyframes sf-shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
 .sf-rail {
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -222,7 +233,7 @@
 .sf-rail::-webkit-scrollbar { display: none; }
 .sf-rail > * { scroll-snap-align: start; }
 @media (prefers-reduced-motion: reduce) {
-  .sf-bump, .sf-kenburns, .sf-pop { animation: none; }
+  .sf-bump, .sf-kenburns, .sf-pop, .sf-img-ph { animation: none; }
   .sf-reveal, .sf-stagger > * { opacity: 1; transform: none; transition: none; }
 }
 
