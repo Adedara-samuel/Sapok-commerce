@@ -21,7 +21,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (load.kind !== "ok") return { title: load.kind === "unavailable" ? load.store.name : "Store not found", robots: { index: false } };
   const s = load.ctx.store;
   return {
-    title: { default: s.seoTitle || s.name, template: `%s · ${s.name}` },
+    // `absolute` keeps the platform's own " · SAPOK COMMERCE" suffix off vendor storefronts.
+    title: { absolute: s.seoTitle || s.name, template: `%s · ${s.name}` },
     description: s.seoDescription || s.tagline || s.description?.slice(0, 160) || undefined,
     icons: s.faviconUrl ? { icon: s.faviconUrl } : undefined,
     metadataBase: load.ctx.canonicalOrigin ? new URL(load.ctx.canonicalOrigin) : undefined,

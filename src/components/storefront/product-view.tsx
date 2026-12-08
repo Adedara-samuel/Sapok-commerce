@@ -9,6 +9,7 @@ import type { ThemeConfig } from "@/lib/themes/schema";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { useStore } from "./provider";
+import { StoreImage } from "./store-image";
 
 function Gallery({ images, name, layout }: { images: { url: string; alt: string | null }[]; name: string; layout: ThemeConfig["productPage"]["layout"] }) {
   const [i, setI] = React.useState(0);
@@ -19,16 +20,15 @@ function Gallery({ images, name, layout }: { images: { url: string; alt: string 
         {images.map((im, k) => (
           <div key={im.url} className={cn("overflow-hidden sf-radius sf-surface", k === 0 && "sm:col-span-2")}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={im.url} alt={im.alt ?? name} className="w-full object-cover" loading={k === 0 ? "eager" : "lazy"} />
+            <img src={im.url} alt={im.alt ?? name} className="w-full object-cover" loading="eager" decoding="async" />
           </div>
         ))}
       </div>
     );
   return (
     <div className="flex flex-col gap-3 md:flex-row-reverse">
-      <div className="relative aspect-square flex-1 overflow-hidden sf-radius sf-surface">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={images[i].url} alt={images[i].alt ?? name} className="size-full object-cover" />
+      <div className="sf-img-ph relative aspect-square flex-1 overflow-hidden sf-radius">
+        <StoreImage key={images[i].url} src={images[i].url} alt={images[i].alt ?? name} sizes="(min-width: 1024px) 50vw, 100vw" priority className="animate-fade-in" />
       </div>
       {images.length > 1 && (
         <div className="flex gap-2 overflow-x-auto md:w-20 md:flex-col" role="tablist" aria-label="Product images">
