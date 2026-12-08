@@ -73,6 +73,7 @@ export function StoreEditor({
   const dirty = JSON.stringify(cfg) !== saved;
   const hasUnpublished = published ? JSON.stringify(published) !== saved : true;
   const sign = React.useCallback(() => signUploadAction("store"), []);
+  const dndId = React.useId(); // stable across server and client (avoids hydration mismatch)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
 
   const save = useAction(saveDraftAction, { success: false, onSuccess: () => { setSaved(JSON.stringify(cfg)); setFrameKey((k) => k + 1); } });

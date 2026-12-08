@@ -79,6 +79,7 @@ export function ImageUploader({
   const [urlMode, setUrlMode] = React.useState(false);
   const [url, setUrl] = React.useState("");
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const dndId = React.useId(); // stable across server and client (avoids hydration mismatch)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
   const limit = single ? 1 : max;
   const room = limit - value.length;
