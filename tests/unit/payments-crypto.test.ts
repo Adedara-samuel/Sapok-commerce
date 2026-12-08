@@ -1,16 +1,15 @@
 import { createHmac, randomBytes } from "node:crypto";
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 // env() is parsed once, so configure it before the modules under test load.
-beforeAll(() => {
-  process.env.ENCRYPTION_KEY = randomBytes(32).toString("base64");
-});
+process.env.ENCRYPTION_KEY = randomBytes(32).toString("base64");
+const { PaystackGateway } = await import("@/server/payments/paystack");
+const { decryptSecret, encryptSecret, safeEqual, sha256 } = await import("@/server/crypto");
 
 const SECRET = "sk_test_unit_only_not_a_real_key";
 const sign = (body: string, secret = SECRET) => createHmac("sha512", secret).update(body).digest("hex");
 
-describe("Paystack webhook signatures", async () => {
-  const { PaystackGateway } = await import("@/server/payments/paystack");
+describe("Paystack webhook signatures", () => {
   const gw = new PaystackGateway(SECRET, "https://paystack.invalid", (() => {
     throw new Error("no network in unit tests");
   }) as unknown as typeof fetch);
@@ -32,8 +31,7 @@ describe("Paystack webhook signatures", async () => {
   });
 });
 
-describe("Paystack verification mapping", async () => {
-  const { PaystackGateway } = await import("@/server/payments/paystack");
+describe("Paystack verification mapping", () => {
   const fakeFetch = (data: unknown, ok = true) =>
     (async () => new Response(JSON.stringify({ status: ok, message: ok ? "ok" : "Invalid key", data }), { status: ok ? 200 : 401 })) as unknown as typeof fetch;
 
@@ -62,8 +60,7 @@ describe("Paystack verification mapping", async () => {
   });
 });
 
-describe("secret encryption", async () => {
-  const { decryptSecret, encryptSecret, safeEqual, sha256 } = await import("@/server/crypto");
+describe("secret encryption", () => {
 
   it("round-trips and never stores plaintext", () => {
     const sealed = encryptSecret("sk_live_vendor_secret");
