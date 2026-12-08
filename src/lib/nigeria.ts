@@ -21,6 +21,7 @@ export const BUSINESS_CATEGORIES = [
   "Books & Stationery",
   "Baby & Kids",
   "Automotive Accessories",
+  "Multi-category marketplace",
   "Other",
 ] as const;
 

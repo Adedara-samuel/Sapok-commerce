@@ -839,6 +839,295 @@ const RAW_MORE: Raw[] = [
   },
 ];
 
+/* ── Multi-category marketplaces ─────────────────────────────────────────
+ * For stores selling many kinds of product (phones, fashion, home, beauty,
+ * groceries…) in one place: department menu, big search, rotating hero,
+ * flash deals with real stock bars, round category bubbles and dense rows.
+ * Flash-deal end times are left empty: vendors set a real date in the editor.
+ */
+type Slide = { eyebrow: string; heading: string; subheading: string; ctaLabel: string; ctaHref: string; imageUrl: string };
+type Tile = { title: string; text: string; href: string; imageUrl?: string; tone: "primary" | "accent" | "dark" | "light" };
+
+function marketplaceSections(o: { slides: Slide[]; side: Tile[]; tiles: Tile[]; deals: string; picks: string; promo?: { heading: string; text: string; tone: "primary" | "accent" | "dark" | "light" }; stats?: { value: string; label: string }[] }) {
+  return [
+    { id: "hero", type: "hero-slider", autoplay: true, slides: o.slides, sideTiles: o.side },
+    { id: "vp", type: "value-props", items: [ { icon: "truck", title: "Nationwide delivery", text: "Track every order" }, { icon: "shield", title: "Secure checkout", text: "Card, transfer & USSD" }, { icon: "refresh", title: "Easy returns", text: "Hassle-free policy" }, { icon: "headset", title: "Real support", text: "We're here to help" } ] },
+    { id: "cats", type: "category-grid", heading: "Shop by category", style: "bubbles", limit: 12 },
+    { id: "deals", type: "flash-deals", heading: o.deals, subheading: "Limited stock at these prices", endsAt: "", limit: 12, showStock: true },
+    { id: "picks", type: "product-grid", heading: o.picks, subheading: "", source: "featured", limit: 12, columns: 5, layout: "carousel" },
+    { id: "tiles", type: "deal-tiles", heading: "", tiles: o.tiles },
+    { id: "best", type: "product-grid", heading: "Best sellers", subheading: "What shoppers are buying most", source: "bestsellers", limit: 10, columns: 5, layout: "grid" },
+    ...(o.promo ? [{ id: "promo", type: "promo-banner", heading: o.promo.heading, text: o.promo.text, ctaLabel: "Shop now", ctaHref: "/shop?sale=1", tone: o.promo.tone }] : []),
+    { id: "new", type: "product-grid", heading: "New arrivals", subheading: "", source: "newest", limit: 12, columns: 5, layout: "carousel" },
+    ...(o.stats ? [{ id: "stats", type: "stats-strip", heading: "", items: o.stats }] : []),
+    { id: "brands", type: "brand-strip", heading: "Top brands" },
+    { id: "news", type: "newsletter", heading: "Get deals first", text: "Flash sales and new arrivals, straight to your inbox." },
+  ];
+}
+
+const marketBase = {
+  headingStyle: { uppercase: false, tracking: "tight", weight: "800" },
+  announcement: { enabled: true, text: "Free delivery on qualifying orders · Shop every department in one place", href: "/shop" },
+  productPage: { layout: "gallery-left", specsLabel: "Specifications", showSpecs: true, trustNote: "Secure payment · Easy returns · Order tracking" },
+} as const;
+
+const RAW_MARKET: Raw[] = [
+  {
+    key: "mega-mart",
+    name: "Mega Mart",
+    style: "modern",
+    industry: "Multi-category marketplace",
+    description: "A full online mall: phones, fashion, home, beauty and more, with a department menu, flash sales and dense product rows.",
+    highlights: ["Department menu & big search", "Flash sales with stock bars", "Ratings & sold counts on cards", "Mobile app-style tab bar"],
+    premium: true,
+    previewImage: img("1472851294608-062f824d29cc", 900),
+    config: {
+      colors: { primary: "#1d4ed8", primaryText: "#ffffff", accent: "#f97316", background: "#f3f4f6", surface: "#ffffff", text: "#111827", muted: "#6b7280", border: "#e5e7eb" },
+      fonts: { heading: "outfit", body: "inter" },
+      ...marketBase,
+      radius: "md",
+      header: { variant: "marketplace", sticky: true, showSearch: true, navCategoryCount: 7 },
+      productCard: { variant: "marketplace", aspect: "square", showQuickAdd: true, showBrand: false },
+      footer: { variant: "columns", tagline: "Everything you need, delivered." },
+      sections: marketplaceSections({
+        slides: [
+          { eyebrow: "Mega deals", heading: "Up to 50% off across every department", subheading: "Phones, fashion, home and more, all in one cart.", ctaLabel: "Shop deals", ctaHref: "/shop?sale=1", imageUrl: img("1472851294608-062f824d29cc") },
+          { eyebrow: "Tech week", heading: "Upgrade your gadgets", subheading: "Phones, laptops and accessories from top brands.", ctaLabel: "Shop electronics", ctaHref: "/shop", imageUrl: img("1498049794561-7780e7231661") },
+          { eyebrow: "Home refresh", heading: "Make home feel new", subheading: "Furniture, kitchen and décor for every room.", ctaLabel: "Shop home", ctaHref: "/shop", imageUrl: img("1586023492125-27b2c045efd7") },
+        ],
+        side: [
+          { title: "Fashion finds", text: "New styles daily", href: "/shop", imageUrl: img("1483985988355-763728e1935b", 700), tone: "dark" },
+          { title: "Beauty edit", text: "Glow for less", href: "/shop", imageUrl: img("1522335789203-aabd1fc54bc9", 700), tone: "dark" },
+        ],
+        deals: "Flash sales",
+        picks: "Top picks for you",
+        tiles: [
+          { title: "Phones & tablets", text: "Latest models", href: "/shop", imageUrl: img("1511707171634-5f897ff02aa9", 900), tone: "dark" },
+          { title: "Kitchen & dining", text: "Cook in style", href: "/shop", imageUrl: img("1556911220-bff31c812dba", 900), tone: "dark" },
+          { title: "Sneaker drop", text: "Fresh pairs", href: "/shop", imageUrl: img("1542291026-7eec264c27ff", 900), tone: "dark" },
+        ],
+        promo: { heading: "Shop more, save more", text: "Bundle across departments and check out once.", tone: "primary" },
+      }),
+    },
+  },
+  {
+    key: "bazaar",
+    name: "Bazaar",
+    style: "modern",
+    industry: "Multi-category marketplace",
+    description: "Bright, playful deal-hunter marketplace with lightning deals, bold prices and an endless feed of finds.",
+    highlights: ["Lightning deals", "Bold accent prices", "Round quick-add buttons", "Category bubbles"],
+    premium: true,
+    previewImage: img("1483985988355-763728e1935b", 900),
+    config: {
+      colors: { primary: "#e11d48", primaryText: "#ffffff", accent: "#ea580c", background: "#fff7f2", surface: "#ffffff", text: "#1c1917", muted: "#78716c", border: "#f5e1d6" },
+      fonts: { heading: "nunito", body: "nunito" },
+      ...marketBase,
+      radius: "lg",
+      header: { variant: "marketplace", sticky: true, showSearch: true, navCategoryCount: 6 },
+      productCard: { variant: "marketplace", aspect: "square", showQuickAdd: true, showBrand: false },
+      footer: { variant: "columns", tagline: "Endless finds at everyday prices." },
+      sections: marketplaceSections({
+        slides: [
+          { eyebrow: "Lightning deals", heading: "Prices this low won't last", subheading: "New deals drop all week long.", ctaLabel: "Grab a deal", ctaHref: "/shop?sale=1", imageUrl: img("1483985988355-763728e1935b") },
+          { eyebrow: "Trending", heading: "Finds everyone's adding to cart", subheading: "Fashion, gadgets, home and beauty.", ctaLabel: "See what's hot", ctaHref: "/shop", imageUrl: img("1445205170230-053b83016050") },
+        ],
+        side: [
+          { title: "Under ₦10,000", text: "Small prices, big finds", href: "/shop?sale=1", tone: "accent" },
+          { title: "New this week", text: "Just landed", href: "/shop?sort=newest", tone: "primary" },
+        ],
+        deals: "Lightning deals",
+        picks: "Picked for you",
+        tiles: [
+          { title: "Bags & accessories", text: "Complete the look", href: "/shop", imageUrl: img("1584917865442-de89df76afd3", 900), tone: "dark" },
+          { title: "Watches & jewellery", text: "Little luxuries", href: "/shop", imageUrl: img("1523275335684-37898b6baf30", 900), tone: "dark" },
+          { title: "Home & living", text: "Cosy upgrades", href: "/shop", imageUrl: img("1555041469-a586c61ea9bc", 900), tone: "dark" },
+          { title: "Sports & outdoors", text: "Get moving", href: "/shop", imageUrl: img("1571019613454-1cb2f99b2d8b", 900), tone: "dark" },
+        ],
+        promo: { heading: "The more you add, the more you save", text: "Mix any items from any department.", tone: "accent" },
+      }),
+    },
+  },
+  {
+    key: "prime-hub",
+    name: "Prime Hub",
+    style: "modern",
+    industry: "Multi-category marketplace",
+    description: "Sleek dark-navy superstore for electronics, appliances and home, with spec-ready cards and confident deals.",
+    highlights: ["Dark premium header", "Spec-friendly marketplace cards", "Deal tiles", "Brand showcase"],
+    premium: true,
+    previewImage: img("1498049794561-7780e7231661", 900),
+    config: {
+      colors: { primary: "#0f172a", primaryText: "#ffffff", accent: "#16a34a", background: "#f1f5f9", surface: "#ffffff", text: "#0f172a", muted: "#64748b", border: "#e2e8f0" },
+      fonts: { heading: "space-grotesk", body: "inter" },
+      ...marketBase,
+      radius: "md",
+      header: { variant: "marketplace", sticky: true, showSearch: true, navCategoryCount: 6 },
+      productCard: { variant: "marketplace", aspect: "square", showQuickAdd: true, showBrand: true },
+      footer: { variant: "bold", tagline: "Tech, appliances and home, done right." },
+      sections: marketplaceSections({
+        slides: [
+          { eyebrow: "Power deals", heading: "Next-level tech for less", subheading: "Laptops, phones, audio and smart home.", ctaLabel: "Shop tech", ctaHref: "/shop", imageUrl: img("1517336714731-489689fd1ca8") },
+          { eyebrow: "Appliance fest", heading: "Kitchen upgrades, sorted", subheading: "Appliances that work as hard as you do.", ctaLabel: "Shop appliances", ctaHref: "/shop", imageUrl: img("1556911220-bff31c812dba") },
+        ],
+        side: [
+          { title: "Phones", text: "Latest releases", href: "/shop", imageUrl: img("1511707171634-5f897ff02aa9", 700), tone: "dark" },
+          { title: "Smart watches", text: "Track everything", href: "/shop", imageUrl: img("1523275335684-37898b6baf30", 700), tone: "dark" },
+        ],
+        deals: "Deals of the day",
+        picks: "Recommended for you",
+        tiles: [
+          { title: "Laptops & computing", text: "Work and play", href: "/shop", imageUrl: img("1517336714731-489689fd1ca8", 900), tone: "dark" },
+          { title: "Home appliances", text: "Built to last", href: "/shop", imageUrl: img("1556911220-bff31c812dba", 900), tone: "dark" },
+          { title: "Living room", text: "Comfort upgrades", href: "/shop", imageUrl: img("1586023492125-27b2c045efd7", 900), tone: "dark" },
+        ],
+        stats: [ { value: "24/7", label: "Order tracking" }, { value: "100%", label: "Secure card payments" }, { value: "7 days", label: "Return window" } ],
+      }),
+    },
+  },
+  {
+    key: "luxe-mall",
+    name: "Luxe Mall",
+    style: "classic",
+    industry: "Multi-category marketplace",
+    description: "An upscale department store online: black and gold, serif headlines and curated departments for fashion, beauty, home and gifts.",
+    highlights: ["Luxury department store look", "Curated departments", "Elegant deal tiles", "Gift-ready messaging"],
+    premium: true,
+    previewImage: img("1490481651871-ab68de25d43d", 900),
+    config: {
+      colors: { primary: "#111111", primaryText: "#f5ecd7", accent: "#b08d57", background: "#faf8f4", surface: "#ffffff", text: "#141414", muted: "#6f6a64", border: "#e8e1d6" },
+      fonts: { heading: "playfair", body: "manrope" },
+      ...marketBase,
+      headingStyle: { uppercase: false, tracking: "normal", weight: "600" },
+      announcement: { enabled: true, text: "Complimentary gift wrapping on every order", href: "" },
+      radius: "sm",
+      header: { variant: "marketplace", sticky: true, showSearch: true, navCategoryCount: 6 },
+      productCard: { variant: "marketplace", aspect: "portrait", showQuickAdd: true, showBrand: true },
+      footer: { variant: "columns", tagline: "The finest of everything, under one roof." },
+      sections: marketplaceSections({
+        slides: [
+          { eyebrow: "The new season", heading: "Luxury, every department", subheading: "Designer fashion, fine beauty and refined home.", ctaLabel: "Explore", ctaHref: "/shop", imageUrl: img("1490481651871-ab68de25d43d") },
+          { eyebrow: "The gift guide", heading: "Gifts they'll treasure", subheading: "Jewellery, fragrance and keepsakes.", ctaLabel: "Shop gifts", ctaHref: "/shop", imageUrl: img("1535632066927-ab7c9ab60908") },
+        ],
+        side: [
+          { title: "Fine jewellery", text: "Pieces to keep", href: "/shop", imageUrl: img("1599643478518-a784e5dc4c8f", 700), tone: "dark" },
+          { title: "Fragrance", text: "Signature scents", href: "/shop", imageUrl: img("1596462502278-27bfdc403348", 700), tone: "dark" },
+        ],
+        deals: "Private sale",
+        picks: "Curated for you",
+        tiles: [
+          { title: "Womenswear", text: "Tailored & timeless", href: "/shop", imageUrl: img("1515886657613-9f3515b0c78f", 900), tone: "dark" },
+          { title: "Leather goods", text: "Crafted to last", href: "/shop", imageUrl: img("1548036328-c9fa89d128fa", 900), tone: "dark" },
+          { title: "The home", text: "Refined living", href: "/shop", imageUrl: img("1555041469-a586c61ea9bc", 900), tone: "dark" },
+        ],
+        promo: { heading: "Members' private sale", text: "Selected pieces at exceptional prices, while stock lasts.", tone: "dark" },
+      }),
+    },
+  },
+  {
+    key: "aurora",
+    name: "Aurora",
+    style: "modern",
+    industry: "Multi-category marketplace",
+    description: "Vibrant gradient lifestyle marketplace for fashion, beauty, gadgets and home, designed to feel like a shopping app.",
+    highlights: ["Gradient brand accents", "App-like mobile tab bar", "Lightning deals", "Stats strip"],
+    premium: true,
+    previewImage: img("1522335789203-aabd1fc54bc9", 900),
+    config: {
+      colors: { primary: "#6d28d9", primaryText: "#ffffff", accent: "#db2777", background: "#faf7ff", surface: "#ffffff", text: "#1e1b4b", muted: "#6b6894", border: "#ebe5fb" },
+      fonts: { heading: "outfit", body: "dm-sans" },
+      ...marketBase,
+      radius: "lg",
+      header: { variant: "marketplace", sticky: true, showSearch: true, navCategoryCount: 6 },
+      productCard: { variant: "marketplace", aspect: "square", showQuickAdd: true, showBrand: false },
+      footer: { variant: "columns", tagline: "Your everyday, upgraded." },
+      sections: marketplaceSections({
+        slides: [
+          { eyebrow: "Glow season", heading: "Beauty, fashion and tech in one tap", subheading: "Discover thousands of finds you'll love.", ctaLabel: "Start exploring", ctaHref: "/shop", imageUrl: img("1522335789203-aabd1fc54bc9") },
+          { eyebrow: "Style drop", heading: "Fresh looks, fresh prices", subheading: "New fashion arrives every week.", ctaLabel: "Shop fashion", ctaHref: "/shop", imageUrl: img("1515886657613-9f3515b0c78f") },
+          { eyebrow: "Gadget lab", heading: "Smart gear for smart living", subheading: "Audio, wearables and accessories.", ctaLabel: "Shop gadgets", ctaHref: "/shop", imageUrl: img("1523275335684-37898b6baf30") },
+        ],
+        side: [
+          { title: "Skincare", text: "Your daily ritual", href: "/shop", imageUrl: img("1571781926291-c477ebfd024b", 700), tone: "dark" },
+          { title: "Deals zone", text: "Prices dropped", href: "/shop?sale=1", tone: "accent" },
+        ],
+        deals: "Lightning deals",
+        picks: "Made for you",
+        tiles: [
+          { title: "Beauty", text: "Glow for less", href: "/shop", imageUrl: img("1596462502278-27bfdc403348", 900), tone: "dark" },
+          { title: "Fashion", text: "Trending now", href: "/shop", imageUrl: img("1483985988355-763728e1935b", 900), tone: "dark" },
+          { title: "Fitness", text: "Move more", href: "/shop", imageUrl: img("1544367567-0f2fcb009e0b", 900), tone: "dark" },
+        ],
+        stats: [ { value: "24/7", label: "Order tracking" }, { value: "100%", label: "Secure card payments" }, { value: "7 days", label: "Return window" } ],
+      }),
+    },
+  },
+  {
+    key: "market-square",
+    name: "Market Square",
+    style: "modern",
+    industry: "Multi-category marketplace",
+    description: "Everyday superstore for groceries, household, baby, health and more, built for big baskets and repeat buying.",
+    highlights: ["Supermarket + everything store", "Weekly specials with stock bars", "Big-basket friendly", "Aisle bubbles"],
+    premium: true,
+    previewImage: img("1542838132-92c53300491e", 900),
+    config: {
+      colors: { primary: "#15803d", primaryText: "#ffffff", accent: "#ca8a04", background: "#f6faf4", surface: "#ffffff", text: "#14231a", muted: "#5b6b60", border: "#e1eadf" },
+      fonts: { heading: "nunito", body: "nunito" },
+      ...marketBase,
+      radius: "lg",
+      header: { variant: "marketplace", sticky: true, showSearch: true, navCategoryCount: 7 },
+      productCard: { variant: "marketplace", aspect: "square", showQuickAdd: true, showBrand: true },
+      footer: { variant: "columns", tagline: "Your whole shopping list, one store." },
+      sections: marketplaceSections({
+        slides: [
+          { eyebrow: "This week", heading: "Your whole shopping list, delivered", subheading: "Groceries, household, baby and health in one basket.", ctaLabel: "Start shopping", ctaHref: "/shop", imageUrl: img("1542838132-92c53300491e") },
+          { eyebrow: "Fresh", heading: "Farm-fresh produce daily", subheading: "Fruit, vegetables and more.", ctaLabel: "Shop fresh", ctaHref: "/shop", imageUrl: img("1488459716781-31db52582fe9") },
+        ],
+        side: [
+          { title: "Baby & kids", text: "Everyday essentials", href: "/shop", imageUrl: img("1515488042361-ee00e0ddd4e4", 700), tone: "dark" },
+          { title: "Health & care", text: "Look after yourself", href: "/shop", imageUrl: img("1505576399279-565b52d4ac71", 700), tone: "dark" },
+        ],
+        deals: "Weekly specials",
+        picks: "Everyday favourites",
+        tiles: [
+          { title: "Pantry", text: "Stock up & save", href: "/shop", imageUrl: img("1542838132-92c53300491e", 900), tone: "dark" },
+          { title: "Kitchen & home", text: "Household must-haves", href: "/shop", imageUrl: img("1556911220-bff31c812dba", 900), tone: "dark" },
+          { title: "Snacks & drinks", text: "For every craving", href: "/shop", imageUrl: img("1504674900247-0877df9cc836", 900), tone: "dark" },
+        ],
+        promo: { heading: "Big basket, small bill", text: "Weekly specials across every aisle.", tone: "primary" },
+      }),
+    },
+  },
+  {
+    key: "kiosk",
+    name: "Kiosk",
+    style: "modern",
+    industry: "Multi-category marketplace",
+    description: "A clean marketplace starter for shops selling a bit of everything: category bubbles, deals and ratings-ready cards.",
+    highlights: ["Marketplace cards", "Category bubbles", "Weekly deals row", "Great on mobile"],
+    premium: false,
+    previewImage: img("1441986300917-64674bd600d8", 900),
+    config: {
+      colors: { primary: "#0f766e", primaryText: "#ffffff", accent: "#f97316", background: "#f8fafc", surface: "#ffffff", text: "#0f172a", muted: "#64748b", border: "#e2e8f0" },
+      fonts: { heading: "manrope", body: "manrope" },
+      ...marketBase,
+      radius: "md",
+      header: { variant: "classic", sticky: true, showSearch: true, navCategoryCount: 5 },
+      productCard: { variant: "marketplace", aspect: "square", showQuickAdd: true, showBrand: false },
+      footer: { variant: "columns", tagline: "A little bit of everything." },
+      sections: [
+        { id: "hero", type: "hero-slider", autoplay: true, slides: [ { eyebrow: "Welcome", heading: "A little bit of everything", subheading: "Fashion, home, gadgets and gifts in one place.", ctaLabel: "Shop now", ctaHref: "/shop", imageUrl: img("1441986300917-64674bd600d8") }, { eyebrow: "Deals", heading: "Fresh offers every week", subheading: "Grab them while stock lasts.", ctaLabel: "See deals", ctaHref: "/shop?sale=1", imageUrl: img("1472851294608-062f824d29cc") } ], sideTiles: [] },
+        { id: "cats", type: "category-grid", heading: "Shop by category", style: "bubbles", limit: 8 },
+        { id: "deals", type: "flash-deals", heading: "Deals of the week", subheading: "", endsAt: "", limit: 10, showStock: true },
+        { id: "feat", type: "product-grid", heading: "Popular now", subheading: "", source: "featured", limit: 10, columns: 5, layout: "grid" },
+        { id: "new", type: "product-grid", heading: "New arrivals", subheading: "", source: "newest", limit: 10, columns: 5, layout: "carousel" },
+        { id: "vp", type: "value-props", items: [ { icon: "truck", title: "Nationwide delivery", text: "" }, { icon: "shield", title: "Secure payments", text: "" }, { icon: "refresh", title: "Easy returns", text: "" } ] },
+      ],
+    },
+  },
+];
+
 /** Modern templates show secondary product rows as swipeable carousels (marketplace style). */
 function withStyleDefaults(t: Raw, style: TemplateStyle): unknown {
   if (style !== "modern") return t.config;
@@ -849,7 +1138,7 @@ function withStyleDefaults(t: Raw, style: TemplateStyle): unknown {
   };
 }
 
-export const TEMPLATES: TemplateDef[] = [...RAW, ...RAW_MORE].map((t) => {
+export const TEMPLATES: TemplateDef[] = [...RAW_MARKET, ...RAW, ...RAW_MORE].map((t) => {
   const style = t.style ?? LEGACY_STYLE[t.key] ?? "modern";
   return { ...t, style, config: themeConfigSchema.parse(withStyleDefaults(t, style)) };
 });
@@ -880,6 +1169,8 @@ export function templateForCategory(category: string): string {
     "Books & Stationery": "folio",
     "Baby & Kids": "cradle",
     "Automotive Accessories": "torque",
+    // Starts on the free marketplace template; Business unlocks Mega Mart, Bazaar and the rest.
+    "Multi-category marketplace": "kiosk",
   };
   return map[category] ?? "commons";
 }
