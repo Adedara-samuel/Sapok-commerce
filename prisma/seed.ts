@@ -29,9 +29,9 @@ const PLANS: {
     trialDays: 14,
     setupFeeMinor: 0,
     prices: [
-      { interval: "MONTHLY", amountMinor: 7_500_00 },
-      { interval: "QUARTERLY", amountMinor: 21_000_00 },
-      { interval: "ANNUAL", amountMinor: 75_000_00 },
+      { interval: "MONTHLY", amountMinor: 15_000_00 },
+      { interval: "QUARTERLY", amountMinor: 42_000_00 },
+      { interval: "ANNUAL", amountMinor: 150_000_00 },
     ],
     entitlements: [
       { key: "products.max", enabled: true, limit: 50 },
@@ -55,9 +55,9 @@ const PLANS: {
     trialDays: 14,
     setupFeeMinor: 0,
     prices: [
-      { interval: "MONTHLY", amountMinor: 15_000_00 },
-      { interval: "QUARTERLY", amountMinor: 42_000_00 },
-      { interval: "ANNUAL", amountMinor: 150_000_00 },
+      { interval: "MONTHLY", amountMinor: 35_000_00 },
+      { interval: "QUARTERLY", amountMinor: 99_000_00 },
+      { interval: "ANNUAL", amountMinor: 350_000_00 },
     ],
     entitlements: [
       { key: "products.max", enabled: true, limit: 1000 },
@@ -81,9 +81,9 @@ const PLANS: {
     trialDays: 14,
     setupFeeMinor: 0,
     prices: [
-      { interval: "MONTHLY", amountMinor: 35_000_00 },
-      { interval: "QUARTERLY", amountMinor: 99_000_00 },
-      { interval: "ANNUAL", amountMinor: 350_000_00 },
+      { interval: "MONTHLY", amountMinor: 75_000_00 },
+      { interval: "QUARTERLY", amountMinor: 210_000_00 },
+      { interval: "ANNUAL", amountMinor: 750_000_00 },
     ],
     entitlements: [
       { key: "products.max", enabled: true, limit: -1 },

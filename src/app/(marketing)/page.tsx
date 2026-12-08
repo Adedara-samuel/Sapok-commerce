@@ -108,7 +108,7 @@ function HeroVisual() {
       </div>
 
       {/* Floating cards */}
-      <div className="mk-float absolute -left-6 top-24 hidden w-56 rounded-xl border border-line bg-surface p-3 shadow-lg sm:block">
+      <div className="mk-float absolute -left-12 bottom-24 hidden w-56 rounded-xl border border-line bg-surface p-3 shadow-lg sm:block">
         <div className="flex items-center gap-2.5">
           <span className="grid size-8 place-items-center rounded-lg bg-success-soft text-success">
             <Bell className="size-4" />
@@ -141,8 +141,8 @@ const BENTO = [
   { icon: ShoppingBag, title: "Orders, end to end", text: "Confirm, pack, dispatch and deliver, with invoices, packing slips and refunds." },
   { icon: Truck, title: "Delivery that fits", text: "Fees by state and city, free-delivery thresholds, pickup and your own riders." },
   { icon: BadgePercent, title: "Promotions", text: "Coupon codes with dates, limits and product or category targeting." },
-  { icon: Users, title: "Your team", text: "Invite staff with roles. Everyone sees only what they need." },
-  { icon: BarChart3, title: "Real numbers", text: "Sales, best sellers and profit from your own store's data." },
+  { icon: Users, title: "Your team", text: "Invite staff with roles. Everyone sees only what they need.", wide: true },
+  { icon: BarChart3, title: "Real numbers", text: "Sales, best sellers and profit from your own store's data.", wide: true },
 ];
 
 const STEPS = [
@@ -257,7 +257,7 @@ export default async function HomePage() {
             {BENTO.map((f) => (
               <div
                 key={f.title}
-                className={`group relative overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${f.big ? "md:col-span-2 md:row-span-1" : ""}`}
+                className={`group relative overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${f.big || ("wide" in f && f.wide) ? "md:col-span-2" : ""}`}
               >
                 {f.big && <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full opacity-40 blur-3xl transition-opacity group-hover:opacity-70" style={{ background: "var(--brand-glow)" }} aria-hidden />}
                 <div className="relative">
@@ -274,13 +274,13 @@ export default async function HomePage() {
       </section>
 
       {/* ── Built for Nigeria ──────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-ink py-24 text-canvas">
+      <section className="relative overflow-hidden bg-[#07130f] py-24 text-white">
         <div className="mk-drift pointer-events-none absolute -left-24 top-0 size-96 rounded-full opacity-25 blur-3xl" style={{ background: "var(--brand)" }} aria-hidden />
         <div className="relative mx-auto grid max-w-6xl gap-14 px-4 sm:px-6 lg:grid-cols-[1fr_1.2fr]">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand-glow">Made for how Nigeria sells</div>
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#5eead4]">Made for how Nigeria sells</div>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">Local by design, not as an afterthought</h2>
-            <p className="mt-4 text-canvas/70">Naira pricing, Paystack payments, delivery fees by state and city, WhatsApp, and storefronts that load fast on mobile data.</p>
+            <p className="mt-4 text-white/70">Naira pricing, Paystack payments, delivery fees by state and city, WhatsApp, and storefronts that load fast on mobile data.</p>
             <Button asChild size="lg" className="mt-8">
               <Link href="/book-demo">Talk to our team</Link>
             </Button>
@@ -293,9 +293,9 @@ export default async function HomePage() {
               { icon: Smartphone, t: "Mobile-first", d: "Fast, light storefronts designed for phones first." },
             ].map((x) => (
               <div key={x.t} className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
-                <x.icon className="size-5 text-brand-glow" aria-hidden />
+                <x.icon className="size-5 text-[#5eead4]" aria-hidden />
                 <h3 className="mt-3 font-semibold">{x.t}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-canvas/65">{x.d}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-white/65">{x.d}</p>
               </div>
             ))}
           </div>
@@ -346,20 +346,20 @@ export default async function HomePage() {
                 const shown = monthly ?? p.prices.find((x) => x.isActive);
                 const popular = plans.length >= 3 && idx === 1;
                 return (
-                  <div key={p.id} className={`relative flex flex-col rounded-3xl border p-7 ${popular ? "border-transparent bg-ink text-canvas shadow-xl lg:-my-3 lg:py-10" : "border-line bg-canvas"}`}>
+                  <div key={p.id} className={`relative flex flex-col rounded-3xl border p-7 ${popular ? "border-transparent bg-gradient-to-b from-[#0b2a22] to-[#07130f] text-white shadow-xl ring-1 ring-[#2bc4a0]/40 lg:-my-3 lg:py-10" : "border-line bg-canvas"}`}>
                     {popular && <span className="absolute -top-3 left-7 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-brand-ink shadow">Most popular</span>}
                     <h3 className={`font-display text-xl font-semibold ${popular ? "" : "text-ink"}`}>{p.name}</h3>
-                    {p.description && <p className={`mt-1 text-sm ${popular ? "text-canvas/70" : "text-muted"}`}>{p.description}</p>}
+                    {p.description && <p className={`mt-1 text-sm ${popular ? "text-white/70" : "text-muted"}`}>{p.description}</p>}
                     <div className="mt-6">
                       {p.isCustom || !shown ? (
                         <div className="font-display text-4xl font-bold">Custom</div>
                       ) : (
                         <div className="flex items-baseline gap-1">
                           <span className="font-display text-4xl font-bold">{formatMoney(effectivePrice(shown), p.currency)}</span>
-                          <span className={`text-sm ${popular ? "text-canvas/60" : "text-muted"}`}>{INTERVAL_SHORT[shown.interval]}</span>
+                          <span className={`text-sm ${popular ? "text-white/60" : "text-muted"}`}>{INTERVAL_SHORT[shown.interval]}</span>
                         </div>
                       )}
-                      <div className={`mt-1 h-5 text-xs ${popular ? "text-canvas/60" : "text-muted"}`}>
+                      <div className={`mt-1 h-5 text-xs ${popular ? "text-white/60" : "text-muted"}`}>
                         {annual && !p.isCustom ? `or ${formatMoney(effectivePrice(annual), p.currency)} billed yearly` : p.setupFeeMinor > 0 ? `+ ${formatMoney(p.setupFeeMinor, p.currency)} one-time setup` : ""}
                       </div>
                     </div>
