@@ -17,7 +17,8 @@
     "test": "vitest run --project unit",
     "test:integration": "dotenv -e .env -- vitest run --project integration",
     "test:watch": "vitest --project unit",
-    "jobs:run": "dotenv -e .env -- tsx scripts/run-jobs.ts"
+    "jobs:run": "dotenv -e .env -- tsx scripts/run-jobs.ts",
+    "sample:store": "dotenv -e .env -- tsx --conditions=react-server scripts/sample-store.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

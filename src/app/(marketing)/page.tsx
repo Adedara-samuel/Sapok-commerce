@@ -108,7 +108,7 @@ function HeroVisual() {
       </div>
 
       {/* Floating cards */}
-      <div className="mk-float absolute -left-12 bottom-24 hidden w-56 rounded-xl border border-line bg-surface p-3 shadow-lg sm:block">
+      <div className="mk-float absolute -left-14 -top-7 hidden w-56 rounded-xl border border-line bg-surface p-3 shadow-lg sm:block">
         <div className="flex items-center gap-2.5">
           <span className="grid size-8 place-items-center rounded-lg bg-success-soft text-success">
             <Bell className="size-4" />
@@ -119,7 +119,7 @@ function HeroVisual() {
           </div>
         </div>
       </div>
-      <div className="mk-float-slow absolute -bottom-8 right-6 hidden w-52 rounded-xl border border-line bg-surface p-3 shadow-lg sm:block">
+      <div className="mk-float-slow absolute -bottom-12 -right-6 hidden w-52 rounded-xl border border-line bg-surface p-3 shadow-lg sm:block">
         <div className="flex items-center gap-2.5">
           <span className="grid size-8 place-items-center rounded-lg bg-brand-soft text-brand">
             <Truck className="size-4" />
