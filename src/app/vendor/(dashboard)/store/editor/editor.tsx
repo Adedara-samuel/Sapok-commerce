@@ -172,7 +172,7 @@ export function StoreEditor({
                 </div>
               )}
               <div className="eyebrow mt-2">Home page sections</div>
-              <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+              <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
                 <SortableContext items={cfg.sections.map((s) => s.id)} strategy={verticalListSortingStrategy}>
                   <ul className="flex flex-col gap-1.5">
                     {cfg.sections.map((s) => (

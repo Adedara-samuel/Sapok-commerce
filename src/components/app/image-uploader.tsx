@@ -132,7 +132,7 @@ export function ImageUploader({
   return (
     <div className="flex flex-col gap-3">
       {value.length > 0 && (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+        <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={value.map((v) => v.url)} strategy={rectSortingStrategy}>
             <ul className={cn("grid gap-2", single ? "grid-cols-1 max-w-[200px]" : "grid-cols-3 sm:grid-cols-5")}>
               {value.map((img, i) => (
