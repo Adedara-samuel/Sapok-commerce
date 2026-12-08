@@ -45,6 +45,7 @@ export function demoStoreContext(s: DemoState): StoreContext {
     theme: s.theme,
     customer: s.shopperSignedIn ? { id: "c-chioma", name: DEMO_IDENTITIES.customer.name, email: DEMO_IDENTITIES.customer.email } : null,
     paymentsReady: true,
+    features: { reviews: true },
   };
 }
 

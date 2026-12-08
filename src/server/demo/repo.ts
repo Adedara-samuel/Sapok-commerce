@@ -1,7 +1,27 @@
 import "server-only";
-import type { BrandData, CategoryData, ProductCardData, ProductDetailData, ProductPage, ProductQuery, StorefrontRepo } from "@/lib/storefront/types";
-import type { DemoProduct } from "./fixtures";
+import type { BrandData, CategoryData, ProductCardData, ProductDetailData, ProductPage, ProductQuery, ReviewData, ReviewPage, StorefrontRepo } from "@/lib/storefront/types";
+import type { DemoProduct, DemoReview } from "./fixtures";
 import { available, type DemoState } from "./state";
+
+const DAY = 86_400_000;
+
+export const demoReviewData = (r: DemoReview): ReviewData => ({
+  id: r.id,
+  rating: r.rating,
+  title: r.title,
+  body: r.body,
+  authorName: r.authorName,
+  createdAt: new Date(Date.now() - r.daysAgo * DAY).toISOString(),
+  vendorReply: r.vendorReply,
+  repliedAt: r.vendorReply ? new Date(Date.now() - Math.max(0, r.daysAgo - 1) * DAY).toISOString() : null,
+});
+
+export function demoReviewPage(s: DemoState, productId: string, page = 1, pageSize = 10): ReviewPage {
+  const all = s.reviews.filter((r) => r.productId === productId && !r.hidden).sort((a, b) => a.daysAgo - b.daysAgo);
+  const distribution = [5, 4, 3, 2, 1].map((star) => all.filter((r) => r.rating === star).length);
+  const average = all.length ? Math.round((all.reduce((t, r) => t + r.rating, 0) / all.length) * 10) / 10 : 0;
+  return { summary: { average, count: all.length, distribution }, items: all.slice((page - 1) * pageSize, page * pageSize).map(demoReviewData), total: all.length, page, pageSize };
+}
 
 /** StorefrontRepo backed by the visitor's in-memory demo state. */
 export function createDemoRepo(s: DemoState): StorefrontRepo {
@@ -31,6 +51,9 @@ export function createDemoRepo(s: DemoState): StorefrontRepo {
       hasVariants: p.variants.length > 1,
       shortDescription: p.shortDescription,
       specsPreview: p.specifications.slice(0, 3),
+      rating: (() => { const r = demoReviewPage(s, p.id, 1, 0).summary; return r.count ? { average: r.average, count: r.count } : null; })(),
+      sold: p.sold,
+      stockLeft: stock,
     };
   };
 
@@ -108,6 +131,9 @@ export function createDemoRepo(s: DemoState): StorefrontRepo {
         .filter((x) => x.id !== productId && x.categoryId === p?.categoryId)
         .slice(0, limit)
         .map(card);
+    },
+    async reviews(productId, page = 1) {
+      return demoReviewPage(s, productId, page);
     },
     async priceBounds() {
       const prices = live().flatMap((p) => p.variants.map((v) => v.priceMinor));
