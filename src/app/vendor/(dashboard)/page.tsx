@@ -88,7 +88,7 @@ export default async function VendorDashboardPage({ searchParams }: { searchPara
         <StatCard label="Sales" value={formatMoney(d.totalSalesMinor, cur)} change={d.salesChangePct} hint={`vs previous ${days} days`} icon={Wallet} />
         <StatCard label="Paid orders" value={d.paidOrders.toLocaleString()} change={d.ordersChangePct} hint={`Avg ${formatMoney(d.averageOrderMinor, cur)}`} icon={ShoppingBag} href="/vendor/orders" />
         <StatCard label="To fulfil" value={d.pendingOrders.toLocaleString()} hint={`${d.inDelivery} out for delivery`} icon={Truck} href="/vendor/orders?status=open" />
-        <StatCard label="Customers" value={d.customerCount.toLocaleString()} hint={`${d.productCount} products`} icon={Users} href="/vendor/customers" />
+        <StatCard label="Customers" value={d.customerCount.toLocaleString()} hint="Registered shoppers" icon={Users} href="/vendor/customers" />
       </section>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">

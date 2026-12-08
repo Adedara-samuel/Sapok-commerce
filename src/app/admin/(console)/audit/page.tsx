@@ -4,6 +4,7 @@ import { requirePlatformUser } from "@/server/auth/platform";
 import { listAudit } from "@/server/platform/queries";
 import { parseRange } from "@/lib/range";
 import { formatDateTime, titleCase } from "@/lib/utils";
+import { auditActor, auditSummary } from "@/lib/status";
 import { pageParam, withParams } from "@/lib/url";
 import { Card, EmptyState, PageHeader, Pagination } from "@/components/ui/primitives";
 import { Table, TD, TH, THead, TR } from "@/components/ui/table";
@@ -64,7 +65,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                     <TD className="font-mono text-xs">{a.action}</TD>
                     <TD className="max-w-[360px]">
                       <div className="truncate text-ink-2" title={a.summary ?? undefined}>
-                        {a.summary ?? `${a.entityType}${a.entityId ? ` ${a.entityId.slice(0, 8)}` : ""}`}
+                        {auditSummary(a)}
                       </div>
                     </TD>
                     <TD>

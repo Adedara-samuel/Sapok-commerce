@@ -22,10 +22,14 @@ export function SapokLogo({ className, suffix }: { className?: string; suffix?: 
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
       <SapokMark />
-      <span className="font-display text-[15px] font-bold leading-none tracking-tight text-ink">
+      <span className="whitespace-nowrap font-display text-[15px] font-bold leading-none tracking-tight text-ink">
         SAPOK <span className="font-semibold text-brand">Commerce</span>
-        {suffix && <span className="ml-1.5 align-middle text-[11px] font-medium uppercase tracking-wider text-muted">{suffix}</span>}
       </span>
+      {suffix && (
+        <span className="rounded-full bg-brand-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wider text-brand">
+          {suffix}
+        </span>
+      )}
     </span>
   );
 }

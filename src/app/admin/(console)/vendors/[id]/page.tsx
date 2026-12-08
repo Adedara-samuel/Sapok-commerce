@@ -7,7 +7,7 @@ import { listPlans } from "@/server/billing/plans";
 import { env, storeUrl } from "@/server/env";
 import { formatMoney } from "@/lib/money";
 import { LICENSE_LABEL, INTERVAL_LABEL, type LicenseStatusKey } from "@/lib/licensing";
-import { LICENSE_TONE, SUBSCRIPTION_STATUS, TENANT_STATUS, TXN_STATUS, statusOf } from "@/lib/status";
+import { LICENSE_TONE, SUBSCRIPTION_STATUS, TENANT_STATUS, TXN_STATUS, auditActor, statusOf } from "@/lib/status";
 import { formatDate, formatDateTime, titleCase } from "@/lib/utils";
 import { Avatar, Badge, Card, CardBody, CardHeader, KeyValue, Notice, PageHeader, StatCard } from "@/components/ui/primitives";
 import { Table, TD, TH, THead, TR } from "@/components/ui/table";
@@ -247,7 +247,7 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ i
                     <div className="font-mono text-[11px] text-muted">{a.action}</div>
                     {a.summary && <div className="text-[13px] text-ink">{a.summary}</div>}
                     <div className="text-xs text-faint">
-                      {a.actorName ?? titleCase(a.actorType)} · {formatDateTime(a.createdAt)}
+                      {auditActor(a)} ·{formatDateTime(a.createdAt)}
                     </div>
                   </li>
                 ))}
