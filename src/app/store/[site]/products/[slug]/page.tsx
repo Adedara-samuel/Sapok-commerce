@@ -8,6 +8,7 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { Paras } from "@/components/storefront/sections";
 import { JsonLd } from "@/components/storefront/json-ld";
 import { sfHref } from "@/components/storefront/theme-vars";
+import { ProductReviews } from "@/components/storefront/reviews";
 
 type P = { params: Promise<{ site: string; slug: string }> };
 
@@ -33,7 +34,11 @@ export default async function ProductPage({ params }: P) {
   const repo = createDbStorefrontRepo(tenantId);
   const p = await repo.product(decodeURIComponent(slug).slice(0, 160));
   if (!p) notFound();
-  const [related, saved] = await Promise.all([repo.related(p.id, 4), ctx.customer ? wishlistProductIds(tenantId, ctx.customer.id) : Promise.resolve([] as string[])]);
+  const [related, saved, reviews] = await Promise.all([
+    repo.related(p.id, 4),
+    ctx.customer ? wishlistProductIds(tenantId, ctx.customer.id) : Promise.resolve([] as string[]),
+    ctx.features.reviews ? repo.reviews(p.id) : Promise.resolve(null),
+  ]);
   const href = (x: string) => sfHref(ctx.basePath, x, ctx.isDraft);
   const inStock = p.variants.some((v) => v.available == null || v.available > 0 || v.allowBackorder);
 
@@ -48,6 +53,7 @@ export default async function ProductPage({ params }: P) {
           description: p.shortDescription || p.description?.slice(0, 500) || undefined,
           sku: p.variants[0]?.sku ?? undefined,
           brand: p.brand ? { "@type": "Brand", name: p.brand } : undefined,
+          aggregateRating: reviews && reviews.summary.count > 0 ? { "@type": "AggregateRating", ratingValue: reviews.summary.average, reviewCount: reviews.summary.count } : undefined,
           offers: {
             "@type": "AggregateOffer",
             priceCurrency: ctx.store.currency,
@@ -87,6 +93,8 @@ export default async function ProductPage({ params }: P) {
           )}
         </div>
       )}
+
+      {reviews && <ProductReviews productId={p.id} productSlug={p.slug} initial={reviews} />}
 
       {related.length > 0 && (
         <section className="mt-16">

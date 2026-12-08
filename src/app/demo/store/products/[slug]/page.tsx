@@ -4,13 +4,14 @@ import { ProductView } from "@/components/storefront/product-view";
 import { ProductCard } from "@/components/storefront/product-card";
 import { Paras } from "@/components/storefront/sections";
 import { demoStore } from "../../context";
+import { ProductReviews } from "@/components/storefront/reviews";
 
 export default async function DemoProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const { ctx, repo, href, s } = await demoStore(`/products/${slug}`);
   const p = await repo.product(decodeURIComponent(slug));
   if (!p) notFound();
-  const related = await repo.related(p.id, 4);
+  const [related, reviews] = await Promise.all([repo.related(p.id, 4), repo.reviews(p.id)]);
   return (
     <div className="mx-auto max-w-7xl px-4 pb-28 pt-8 sm:px-6 lg:pb-8">
       <nav aria-label="Breadcrumb" className="sf-muted mb-6 text-xs">
@@ -40,6 +41,7 @@ export default async function DemoProductPage({ params }: { params: Promise<{ sl
           )}
         </div>
       )}
+      <ProductReviews productId={p.id} productSlug={p.slug} initial={reviews} />
       {related.length > 0 && (
         <section className="mt-16">
           <h2 className="sf-h mb-6 text-2xl">You may also like</h2>
