@@ -10,7 +10,7 @@ import { StoreUnavailable } from "@/components/storefront/unavailable";
 import { themeRootCss, themeVars } from "@/components/storefront/theme-vars";
 import { storeFonts } from "../fonts";
 import { storeActions } from "../action-bundle";
-import { env, integrations } from "@/server/env";
+import { env } from "@/server/env";
 import { storefrontUrl } from "@/server/storefront/site";
 
 type Params = { params: Promise<{ site: string }> };
@@ -47,7 +47,8 @@ export default async function StoreLayout({ params, children }: Params & { child
   const { ctx, tenantId } = load;
   const fonts = storeFonts(ctx.theme.fonts.heading, ctx.theme.fonts.body);
   const categories = (await createDbStorefrontRepo(tenantId).categories()).filter((c) => !c.parentId).map((c) => ({ name: c.name, slug: c.slug }));
-  const googleStartUrl = integrations().google ? `${env().APP_URL}/api/auth/google/start?site=${encodeURIComponent(site)}&from=${encodeURIComponent(await storefrontUrl(site, ""))}` : null;
+  // Business plans and up, and only when the platform has Google configured.
+  const googleStartUrl = ctx.features.googleSignIn ?`${env().APP_URL}/api/auth/google/start?site=${encodeURIComponent(site)}&from=${encodeURIComponent(await storefrontUrl(site, ""))}` : null;
 
   return (
     <div className={`sf min-h-dvh ${fonts.className}`} style={themeVars(ctx.theme, fonts)}>

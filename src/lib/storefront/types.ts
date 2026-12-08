@@ -53,7 +53,7 @@ export type StoreContext = {
   customer: { id: string; name: string; email: string } | null;
   paymentsReady: boolean;
   /** Plan features that change what the storefront shows */
-  features: { reviews: boolean };
+  features: { reviews: boolean; googleSignIn: boolean };
 };
 
 export type ProductCardData = {

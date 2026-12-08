@@ -15,6 +15,7 @@ import { consumeToken, issueToken } from "./tokens";
 import { resolveStoreHost } from "../tenancy/domains";
 import { tenantForSite } from "../storefront/context";
 import { attachCartToCustomer } from "../storefront/cart";
+import { getTenantEntitlements } from "../entitlements/service";
 
 /**
  * "Continue with Google" for SHOPPERS on vendor storefronts.
@@ -29,6 +30,12 @@ const STATE_COOKIE = "sc_goauth";
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const TOKENINFO_URL = "https://oauth2.googleapis.com/tokeninfo";
+
+/** "Sign in with Google" is a plan feature (Business and up), on top of the platform having Google configured. */
+export async function googleSignInEnabled(tenantId: string) {
+  if (!integrations().google) return false;
+  return (await getTenantEntitlements(tenantId))["auth.google"].enabled;
+}
 
 export const googleCallbackUrl = () => `${env().APP_URL}/api/auth/google/callback`;
 
@@ -55,6 +62,9 @@ export async function googleAuthUrl(input: { site: string; next: string; from: s
   const site = z.string().min(1).max(253).parse(input.site).toLowerCase();
   const bases = await allowedReturnBases(site);
   if (!bases.length) throw Errors.notFound("Store");
+  const store = await tenantForSite(site);
+  if (!store) throw Errors.notFound("Store");
+  if (!(await googleSignInEnabled(store.tenant.id))) throw Errors.forbidden("Google sign-in isn't available at this store.");
   const returnBase = bases.includes(input.from) ? input.from : bases[0];
   const next = /^\/[a-zA-Z0-9\-_/]*$/.test(input.next) && !input.next.startsWith("//") ? input.next : "/account";
 
@@ -131,6 +141,8 @@ export async function completeGoogleCallback(params: { code: string | null; stat
   const store = await tenantForSite(flow.site);
   if (!store) return back("This store isn't available right now.");
   const tenantId = store.tenant.id;
+  // Re-checked here: the plan may have changed while the shopper was at Google.
+  if (!(await googleSignInEnabled(tenantId))) return back("Google sign-in isn't available at this store. Please sign in with your email.");
   const email = info.email.toLowerCase();
 
   // Find by Google subject, else by verified email (links the Google account), else create.

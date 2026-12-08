@@ -8,7 +8,7 @@ import { getCustomer } from "../auth/customer";
 import { getVendorContext } from "../auth/vendor";
 import { storePaymentsReady } from "../payments/gateways";
 import { getTenantEntitlements } from "../entitlements/service";
-import { storeUrl } from "../env";
+import { integrations, storeUrl } from "../env";
 import { storefrontOpen } from "@/lib/licensing";
 import { themeConfigSchema, type ThemeConfig } from "@/lib/themes/schema";
 import { getTemplate } from "@/lib/themes/templates";
@@ -105,7 +105,7 @@ export const loadStore = cache(async (siteRaw: string): Promise<StoreLoad> => {
       theme: themeConfig,
       customer: customer ? { id: customer.id, name: customer.name, email: customer.email } : null,
       paymentsReady,
-      features: { reviews: ents.reviews.enabled },
+      features: { reviews: ents.reviews.enabled, googleSignIn: integrations().google && ents["auth.google"].enabled },
     },
   };
 });

@@ -45,7 +45,8 @@ export function demoStoreContext(s: DemoState): StoreContext {
     theme: s.theme,
     customer: s.shopperSignedIn ? { id: "c-chioma", name: DEMO_IDENTITIES.customer.name, email: DEMO_IDENTITIES.customer.email } : null,
     paymentsReady: true,
-    features: { reviews: true },
+    // The demo store is on a Business-level plan: shows what upgrading unlocks.
+    features: { reviews: true, googleSignIn: true },
   };
 }
 
