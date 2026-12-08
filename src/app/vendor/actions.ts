@@ -30,6 +30,7 @@ import { applyTemplate, discardDraft, publishDraft, restoreVersion, saveDraft } 
 import { startSubscriptionCheckout } from "@/server/billing/subscriptions";
 import { signUpload } from "@/server/media/cloudinary";
 import { openTicket, replyTicket, setTicketStatus } from "@/server/support/service";
+import { replyToReview, setReviewStatus } from "@/server/storefront/reviews";
 
 type Write = { allowWhenLapsed?: boolean };
 
@@ -143,6 +144,16 @@ export async function setCustomerBlockedAction(customerId: string, blocked: bool
 
 export async function setCustomerNoteAction(customerId: string, note: string) {
   return write("customers.view", (ctx) => setCustomerNote(ctx.tenant.id, customerId, note, vendorActor(ctx)), "Note saved");
+}
+
+/* ── Reviews ──────────────────────────────────────────────────────────── */
+
+export async function setReviewStatusAction(reviewId: string, status: "PUBLISHED" | "HIDDEN") {
+  return write("products.manage", (ctx) => setReviewStatus(ctx.tenant.id, reviewId, status === "HIDDEN" ? "HIDDEN" : "PUBLISHED", vendorActor(ctx)), status === "HIDDEN" ? "Review hidden from your store" : "Review is visible again");
+}
+
+export async function replyToReviewAction(reviewId: string, reply: string) {
+  return write("products.manage", (ctx) => replyToReview(ctx.tenant.id, reviewId, reply, vendorActor(ctx)), reply.trim() ? "Reply posted" : "Reply removed");
 }
 
 /* ── Delivery ─────────────────────────────────────────────────────────── */

@@ -28,6 +28,7 @@ import {
   Receipt,
   Settings,
   ShoppingBag,
+  Star,
   Sun,
   Tag,
   Truck,
@@ -83,6 +84,7 @@ const VENDOR_NAV: NavGroup[] = [
       { href: "/products", label: "Products", icon: Package, perm: "products.view" },
       { href: "/inventory", label: "Inventory", icon: Boxes, perm: "inventory.manage" },
       { href: "/catalog", label: "Categories & brands", icon: FolderTree, perm: "products.manage" },
+      { href: "/reviews", label: "Reviews", icon: Star, perm: "products.view" },
     ],
   },
   {
