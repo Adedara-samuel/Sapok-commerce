@@ -150,6 +150,7 @@ model Tenant {
   themes           StoreTheme[]
   paymentConfigs   StorePaymentConfig[]
   supportTickets   SupportTicket[]
+  reviews          ProductReview[]
   subscriptionTxns SubscriptionTransaction[]
 
   @@index([status])
@@ -616,6 +617,7 @@ model Product {
 
   variants        ProductVariant[]
   images          ProductImage[]
+  reviews         ProductReview[]
   collections     CollectionProduct[]
 
   @@unique([tenantId, slug])
@@ -803,6 +805,7 @@ model Customer {
   memberships     CustomerStoreMembership[]
   addresses       CustomerAddress[]
   orders          Order[]
+  reviews         ProductReview[]
 }
 
 model CustomerStoreMembership {
@@ -1295,4 +1298,36 @@ model DemoPass {
 model Sequence {
   key   String @id
   value Int    @default(0)
+}
+
+enum ReviewStatus {
+  PUBLISHED
+  HIDDEN
+}
+
+/// A shopper's rating of a product they received (verified purchase only; one per shopper per product).
+model ProductReview {
+  id          String       @id @default(uuid()) @db.Uuid
+  tenantId    String       @db.Uuid
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  productId   String       @db.Uuid
+  product     Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerId  String       @db.Uuid
+  customer    Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  /// The delivered order that makes this a verified purchase
+  orderId     String?      @db.Uuid
+  rating      Int
+  title       String?
+  body        String
+  /// Display name chosen at submission (e.g. "Ada O.")
+  authorName  String
+  status      ReviewStatus @default(PUBLISHED)
+  vendorReply String?
+  repliedAt   DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@unique([productId, customerId])
+  @@index([tenantId, productId, status])
+  @@index([tenantId, createdAt])
 }
