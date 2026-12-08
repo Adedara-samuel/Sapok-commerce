@@ -3,15 +3,23 @@ import { Check, Palette } from "lucide-react";
 import { requireVendor } from "@/server/auth/vendor";
 import { getTenantEntitlements } from "@/server/entitlements/service";
 import { db } from "@/server/db";
-import { TEMPLATES } from "@/lib/themes/templates";
+import { TEMPLATES, TEMPLATE_STYLE_LABEL, type TemplateStyle } from "@/lib/themes/templates";
 import { Badge, PageHeader } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { ApplyTemplate } from "./apply";
 
 export const metadata = { title: "Templates" };
 
-export default async function TemplatesPage() {
+const FILTERS: { key: "all" | TemplateStyle; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "modern", label: "Modern" },
+  { key: "classic", label: "Classic" },
+];
+
+export default async function TemplatesPage({ searchParams }: { searchParams: Promise<{ style?: string }> }) {
   const ctx = await requireVendor("theme.manage");
+  const { style } = await searchParams;
+  const filter = style === "modern" || style === "classic" ? style : "all";
   const t = ctx.tenant.id;
   const [ents, store, themes] = await Promise.all([
     getTenantEntitlements(t),
@@ -23,13 +31,14 @@ export default async function TemplatesPage() {
   const premiumOk = ents["templates.premium"].enabled;
   const canWrite = ctx.access === "full";
   const canBill = ctx.permissions.includes("billing.manage");
-  const ordered = [...TEMPLATES].sort((a, b) => (a.key === activeKey ? -1 : b.key === activeKey ? 1 : 0));
+  const list = TEMPLATES.filter((x) => filter === "all" || x.style === filter).sort((a, b) => (a.key === activeKey ? -1 : b.key === activeKey ? 1 : 0));
+  const count = (k: "all" | TemplateStyle) => (k === "all" ? TEMPLATES.length : TEMPLATES.filter((x) => x.style === k).length);
 
   return (
     <>
       <PageHeader
         title="Templates"
-        description="Each template is designed for an industry. Switching changes only how your store looks; your products and orders stay put."
+        description="Modern and classic designs for every industry. Switching changes only how your store looks; your products and orders stay put."
         actions={
           <Button variant="secondary" asChild>
             <Link href="/vendor/store/editor">
@@ -38,21 +47,34 @@ export default async function TemplatesPage() {
           </Button>
         }
       />
+      <nav className="mb-6 inline-flex rounded-lg border border-line bg-surface p-1" aria-label="Template style">
+        {FILTERS.map((f) => (
+          <Link
+            key={f.key}
+            href={f.key === "all" ? "/vendor/store/templates" : `/vendor/store/templates?style=${f.key}`}
+            aria-current={filter === f.key ? "page" : undefined}
+            className={`rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${filter === f.key ? "bg-brand text-brand-ink shadow-sm" : "text-ink-2 hover:text-ink"}`}
+          >
+            {f.label} <span className="ml-1 tabular opacity-70">{count(f.key)}</span>
+          </Link>
+        ))}
+      </nav>
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        {ordered.map((tpl) => {
+        {list.map((tpl) => {
           const active = tpl.key === activeKey;
           const locked = tpl.premium && !premiumOk;
           return (
-            <article key={tpl.key} className={`flex flex-col overflow-hidden rounded-xl border bg-surface shadow-sm ${active ? "border-brand ring-1 ring-brand" : "border-line"}`}>
+            <article key={tpl.key} className={`group flex flex-col overflow-hidden rounded-xl border bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg ${active ? "border-brand ring-1 ring-brand" : "border-line"}`}>
               <div className="relative aspect-[16/10] overflow-hidden bg-surface-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={tpl.previewImage} alt={`${tpl.name} preview`} loading="lazy" className="size-full object-cover" />
+                <img src={tpl.previewImage} alt={`${tpl.name} preview`} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 <div className="absolute left-3 top-3 flex gap-1.5">
                   {active && (
                     <Badge tone="brand" className="bg-surface">
                       <Check className="size-3" /> Live
                     </Badge>
                   )}
+                  <Badge className="bg-surface">{TEMPLATE_STYLE_LABEL[tpl.style]}</Badge>
                   {tpl.premium && <Badge tone="progress" className="bg-surface">Premium</Badge>}
                 </div>
                 <div className="absolute bottom-3 right-3 flex gap-1 rounded-full bg-surface/90 p-1 shadow-sm" aria-hidden>

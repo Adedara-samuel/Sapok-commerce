@@ -31,7 +31,7 @@ import { Faq } from "./faq";
 
 export const metadata = {
   title: { absolute: "SAPOK COMMERCE · Beautiful online stores for growing businesses" },
-  description: "Your own branded online store with products, orders, delivery and payments straight into your own Paystack account. 15 industry templates. Set up for you by SAPOK TECH.",
+  description: "Your own branded online store with products, orders, delivery and payments straight into your own Paystack account. Modern and classic templates for every industry. Set up for you by SAPOK TECH.",
 };
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
@@ -190,7 +190,7 @@ export default async function HomePage() {
               )}
             </div>
             <ul className="mt-9 grid max-w-md grid-cols-1 gap-2.5 text-sm text-ink-2 sm:grid-cols-2">
-              {["No commission on sales", "Your own store address", "15 industry templates", "Free trial on starter plans"].map((t) => (
+              {["No commission on sales", "Your own store address", `${TEMPLATES.length} modern & classic templates`, "14-day free trial"].map((t) => (
                 <li key={t} className="flex items-center gap-2">
                   <span className="grid size-5 place-items-center rounded-full bg-brand-soft text-brand">
                     <Check className="size-3" strokeWidth={3} />
@@ -212,7 +212,7 @@ export default async function HomePage() {
           <div>
             <Eyebrow>Templates</Eyebrow>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">A storefront made for your industry</h2>
-            <p className="mt-3 max-w-2xl text-ink-2">{TEMPLATES.length} designs, each with its own layout and selling features. Switch any time; products and orders stay put.</p>
+            <p className="mt-3 max-w-2xl text-ink-2">{TEMPLATES.length} designs in modern and classic styles, each with its own layout and selling features. Switch any time; products and orders stay put.</p>
           </div>
           {demoEnabled && (
             <Button asChild variant="secondary">

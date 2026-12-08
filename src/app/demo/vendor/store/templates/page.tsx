@@ -14,7 +14,7 @@ export default async function DemoTemplatesPage() {
     <>
       <PageHeader
         title="Templates"
-        description="Switch SAPOK FASHION to any of the 15 industry templates, then open the storefront to see the change. Products and orders stay the same."
+        description={`Switch SAPOK FASHION to any of the ${TEMPLATES.length} modern and classic templates, then open the storefront to see the change. Products and orders stay the same.`}
         actions={
           <Button variant="secondary" asChild>
             <a href="/demo/store" target="_blank" rel="noreferrer">Open storefront</a>
