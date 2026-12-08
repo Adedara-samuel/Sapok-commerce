@@ -19,9 +19,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["@node-rs/argon2", "@prisma/client"],
   images: {
-    formats: ["image/avif", "image/webp"],
-    // Optimised variants are cached for 31 days; product images rarely change at the same URL.
-    minimumCacheTTL: 2_678_400,
+    // Images are resized and format-converted by the image CDNs themselves (see src/lib/image-loader.ts).
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com" },
       { protocol: "https", hostname: "images.unsplash.com" },
