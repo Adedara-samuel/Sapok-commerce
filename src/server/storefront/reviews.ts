@@ -112,7 +112,7 @@ export async function listVendorReviews(tenantId: string, q: { status?: string; 
   const pageSize = 20;
   const where = {
     tenantId,
-    ...(q.status === "PUBLISHED" || q.status === "HIDDEN" ? { status: q.status } : {}),
+    ...(q.status === "PUBLISHED" || q.status === "HIDDEN" ? { status: q.status as "PUBLISHED" | "HIDDEN" } : {}),
     ...(q.rating && q.rating >= 1 && q.rating <= 5 ? { rating: q.rating } : {}),
   };
   const [rows, total, stats] = await Promise.all([
