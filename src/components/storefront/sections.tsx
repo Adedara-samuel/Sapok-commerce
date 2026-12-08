@@ -8,6 +8,38 @@ import { NewsletterForm } from "./newsletter";
 import { sfHref } from "./theme-vars";
 import { ProductRail, Reveal } from "./motion";
 import { StoreImage } from "./store-image";
+import { Countdown, HeroSlider } from "./marketplace";
+
+const TONE: Record<"primary" | "accent" | "dark" | "light", [string, string]> = {
+  primary: ["var(--s-primary)", "var(--s-primary-text)"],
+  accent: ["var(--s-accent)", "var(--s-primary-text)"],
+  dark: ["#111111", "#ffffff"],
+  light: ["var(--s-surface)", "var(--s-text)"],
+};
+
+type Tile = { title: string; text: string; href: string; imageUrl: string; tone: keyof typeof TONE };
+
+function PromoTile({ t, href, className, sizes }: { t: Tile; href: (p: string) => string; className?: string; sizes: string }) {
+  const [bg, fg] = TONE[t.tone];
+  const img = Boolean(t.imageUrl);
+  return (
+    <Link href={href(t.href || "/shop")} className={cn("group relative isolate flex min-h-[140px] flex-col justify-end overflow-hidden p-5 sf-radius transition-shadow hover:shadow-xl", className)} style={{ background: bg, color: img ? "#fff" : fg }}>
+      {img && (
+        <>
+          <span className="sf-img-ph absolute inset-0 -z-10">
+            <StoreImage src={t.imageUrl} alt="" sizes={sizes} className="transition-transform duration-700 group-hover:scale-105" />
+          </span>
+          <span className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+        </>
+      )}
+      <span className="sf-h text-lg leading-tight sm:text-xl" style={{ color: "inherit" }}>{t.title}</span>
+      {t.text && <span className="mt-0.5 text-sm opacity-90">{t.text}</span>}
+      <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider">
+        Shop now <span className="transition-transform group-hover:translate-x-1" aria-hidden>→</span>
+      </span>
+    </Link>
+  );
+}
 
 const ICONS: Record<string, LucideIcon> = { truck: Truck, shield: ShieldCheck, refresh: RefreshCw, sparkles: Sparkles, leaf: Leaf, clock: Clock, award: Award, headset: Headset, wallet: Wallet, box: Box };
 const COLS: Record<number, string> = { 2: "grid-cols-2", 3: "grid-cols-2 md:grid-cols-3", 4: "grid-cols-2 md:grid-cols-3 lg:grid-cols-4", 5: "grid-cols-2 md:grid-cols-3 lg:grid-cols-5" };
@@ -44,7 +76,7 @@ export async function Sections({ ctx, repo, sections }: { ctx: StoreContext; rep
   return (
     <>
       {rendered.map((node, i) =>
-        !node ? null : visible[i].type === "hero" && i === 0 ? (
+        !node ? null : (visible[i].type === "hero" || visible[i].type === "hero-slider") && i === 0 ? (
           <div key={visible[i].id}>{node}</div>
         ) : (
           <Reveal key={visible[i].id}>{node}</Reveal>
@@ -105,13 +137,126 @@ async function renderSection(s: ThemeSection, ctx: StoreContext, repo: Storefron
       );
     }
 
+    case "hero-slider": {
+      const slides = s.slides.map((x) => ({ eyebrow: x.eyebrow, heading: x.heading, subheading: x.subheading, ctaLabel: x.ctaLabel, href: href(x.ctaHref || "/shop"), imageUrl: x.imageUrl }));
+      const tiles = s.sideTiles;
+      return (
+        <section className={cn(wrap, "pt-4 pb-6 sm:pt-6")}>
+          <div className={cn("grid gap-3", tiles.length && "lg:grid-cols-[1fr_300px]")}>
+            <div className="mk-rise">
+              <HeroSlider slides={slides} autoplay={s.autoplay} />
+            </div>
+            {tiles.length > 0 && (
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+                {tiles.map((t, k) => (
+                  <PromoTile key={k} t={t} href={href} sizes="(min-width: 1024px) 300px, 50vw" className="mk-rise" />
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      );
+    }
+
+    case "flash-deals": {
+      const end = s.endsAt ? Date.parse(s.endsAt) : NaN;
+      // A deal that has ended disappears rather than showing a stale countdown.
+      if (!Number.isNaN(end) && end <= Date.now()) return null;
+      const items = await repo.sectionProducts("on-sale", s.limit);
+      if (!items.length) return null;
+      const card = { ...ctx.theme.productCard, variant: "marketplace" as const, aspect: "square" as const };
+      return (
+        <section className={cn(wrap, "py-6")}>
+          <div className="overflow-hidden border sf-border sf-radius sf-surface">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5" style={{ background: "var(--s-accent)", color: "var(--s-primary-text)" }}>
+              <div className="flex items-center gap-2">
+                <span className="text-xl" aria-hidden>⚡</span>
+                <div>
+                  <h2 className="sf-h text-lg leading-tight sm:text-xl" style={{ color: "inherit" }}>{s.heading}</h2>
+                  {s.subheading && <p className="text-xs opacity-90">{s.subheading}</p>}
+                </div>
+              </div>
+              <div className="flex items-center gap-4">
+                {!Number.isNaN(end) && <Countdown endsAt={s.endsAt} />}
+                <Link href={href("/shop?sale=1")} className="text-sm font-semibold underline-offset-4 hover:underline">
+                  See all →
+                </Link>
+              </div>
+            </div>
+            <div className="p-3 sm:p-4">
+              <ProductRail label={s.heading || "Flash deals"}>
+                {items.map((p) => (
+                  <div key={p.id} className="w-[44%] shrink-0 sm:w-[30%] md:w-[23%] lg:w-[16.2%]">
+                    <ProductCard p={p} card={card} currency={ctx.store.currency} href={href} showStock={s.showStock} />
+                  </div>
+                ))}
+              </ProductRail>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    case "deal-tiles": {
+      const n = s.tiles.length;
+      return (
+        <section className={cn(wrap, "py-6")}>
+          <SectionHeading title={s.heading} />
+          <div className={cn("sf-stagger grid gap-3", n === 1 ? "" : n === 2 ? "sm:grid-cols-2" : n === 4 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-2 lg:grid-cols-3")}>
+            {s.tiles.map((t, k) => (
+              <PromoTile key={k} t={t} href={href} sizes="(min-width: 1024px) 33vw, 50vw" className={cn("min-h-[160px] sm:min-h-[200px]", n % 2 === 1 && n > 1 && k === 0 && "col-span-2 lg:col-span-1")} />
+            ))}
+          </div>
+        </section>
+      );
+    }
+
+    case "stats-strip":
+      if (!s.items.length) return null;
+      return (
+        <section className={cn(wrap, "py-8")}>
+          <div className="relative isolate overflow-hidden px-6 py-8 sf-radius sm:px-10" style={{ background: "linear-gradient(135deg, var(--s-primary), color-mix(in oklab, var(--s-primary) 55%, var(--s-accent)))", color: "var(--s-primary-text)" }}>
+            <div className="absolute -right-16 -top-16 -z-10 size-56 rounded-full opacity-20 blur-2xl" style={{ background: "var(--s-accent)" }} aria-hidden />
+            {s.heading && <h2 className="sf-h mb-6 text-center text-2xl" style={{ color: "inherit" }}>{s.heading}</h2>}
+            <dl className={cn("grid gap-6 text-center", s.items.length >= 4 ? "grid-cols-2 lg:grid-cols-4" : s.items.length === 3 ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-2")}>
+              {s.items.map((it, k) => (
+                <div key={k}>
+                  <dt className="sf-h tabular text-3xl sm:text-4xl" style={{ color: "inherit" }}>{it.value}</dt>
+                  <dd className="mt-1 text-sm opacity-85">{it.label}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      );
+
     case "category-grid": {
       const cats = (await repo.categories()).filter((c) => !c.parentId).slice(0, s.limit);
       if (!cats.length) return null;
       return (
         <section className={cn(wrap, "py-10")}>
           <SectionHeading title={s.heading} />
-          {s.style === "pills" ? (
+          {s.style === "bubbles" ? (
+            <div className="sf-rail sf-stagger -mx-1 flex gap-3 overflow-x-auto px-1 pb-2 sm:grid sm:grid-cols-4 sm:overflow-visible md:grid-cols-6 lg:grid-cols-8">
+              {cats.map((c, k) => (
+                <Link key={c.id} href={href(`/shop?category=${c.slug}`)} className="group flex w-[76px] shrink-0 flex-col items-center gap-2 text-center sm:w-auto">
+                  <span
+                    className="relative grid size-[72px] place-items-center overflow-hidden rounded-full transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-lg sm:size-20"
+                    style={{ background: `color-mix(in oklab, ${k % 2 ? "var(--s-accent)" : "var(--s-primary)"} 14%, var(--s-bg))` }}
+                  >
+                    {c.imageUrl ? (
+                      <span className="sf-img-ph absolute inset-2 overflow-hidden rounded-full">
+                        <StoreImage src={c.imageUrl} alt="" sizes="80px" className="transition-transform duration-500 group-hover:scale-110" />
+                      </span>
+                    ) : (
+                      <span className="sf-h text-xl" style={{ color: "var(--s-primary)" }}>{c.name.slice(0, 1)}</span>
+                    )}
+                  </span>
+                  <span className="line-clamp-2 text-xs font-medium leading-tight sm:text-[13px]">{c.name}</span>
+                </Link>
+              ))}
+            </div>
+          ) : s.style === "pills" ? (
             <div className="sf-rail sf-stagger flex gap-2 overflow-x-auto pb-1">
               {cats.map((c) => (
                 <Link key={c.id} href={href(`/shop?category=${c.slug}`)} className="sf-chip shrink-0 transition hover:-translate-y-0.5 hover:shadow-sm">{c.name}</Link>
@@ -196,7 +341,7 @@ async function renderSection(s: ThemeSection, ctx: StoreContext, repo: Storefron
       );
 
     case "promo-banner": {
-      const tone = { primary: ["var(--s-primary)", "var(--s-primary-text)"], accent: ["var(--s-accent)", "var(--s-primary-text)"], dark: ["#111111", "#ffffff"], light: ["var(--s-surface)", "var(--s-text)"] }[s.tone];
+      const tone = TONE[s.tone];
       return (
         <section className={cn(wrap, "py-8")}>
           <div className="relative isolate overflow-hidden px-6 py-12 text-center sf-radius sm:px-12" style={{ background: tone[0], color: tone[1] }}>

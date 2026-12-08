@@ -304,6 +304,7 @@ export function StoreEditor({
                     <option value="centered">Centred logo</option>
                     <option value="minimal">Minimal</option>
                     <option value="bold">Bold</option>
+                    <option value="marketplace">Marketplace (big search, departments, mobile tab bar)</option>
                   </Select>
                 </Field>
                 <Field label="Categories in menu" htmlFor="h-n">
@@ -330,6 +331,7 @@ export function StoreEditor({
                     <option value="compact">Compact</option>
                     <option value="spec">Specs</option>
                     <option value="menu">Menu</option>
+                    <option value="marketplace">Marketplace (ratings, sold count, round add button)</option>
                   </Select>
                 </Field>
                 <Field label="Image shape" htmlFor="pc-a">

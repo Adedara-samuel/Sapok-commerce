@@ -3,8 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Dialog as D } from "radix-ui";
-import { Menu, Minus, Plus, Search, ShoppingBag, Trash2, User, X } from "lucide-react";
+import { Dialog as D, DropdownMenu as DM } from "radix-ui";
+import { ChevronDown, ChevronRight, Home, LayoutGrid, Menu, Minus, Plus, Search, ShoppingBag, Tag, Trash2, User, X } from "lucide-react";
 import type { ThemeConfig } from "@/lib/themes/schema";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -26,10 +26,31 @@ function Logo({ name, logoUrl }: { name: string; logoUrl: string | null }) {
   );
 }
 
-function SearchBox({ onDone, autoFocus }: { onDone?: () => void; autoFocus?: boolean }) {
+function SearchBox({ onDone, autoFocus, big }: { onDone?: () => void; autoFocus?: boolean; big?: boolean }) {
   const { href } = useStore();
   const router = useRouter();
   const [q, setQ] = React.useState("");
+  if (big) {
+    return (
+      <form
+        role="search"
+        className="flex w-full items-stretch overflow-hidden border-2 sf-radius"
+        style={{ borderColor: "var(--s-primary)", background: "var(--s-bg)" }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const term = q.trim();
+          router.push(href(term ? `/shop?q=${encodeURIComponent(term)}` : "/shop"));
+          onDone?.();
+        }}
+      >
+        <Search className="sf-muted my-auto ml-3 size-4 shrink-0" aria-hidden />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products, brands and categories" aria-label="Search products" autoFocus={autoFocus} className="h-11 min-w-0 flex-1 bg-transparent px-2.5 text-sm outline-none" style={{ color: "var(--s-text)" }} />
+        <button type="submit" className="shrink-0 px-5 text-sm font-semibold" style={{ background: "var(--s-primary)", color: "var(--s-primary-text)" }}>
+          Search
+        </button>
+      </form>
+    );
+  }
   return (
     <form
       role="search"
@@ -90,13 +111,152 @@ export function StoreHeader({ theme, storeName, logoUrl, categories }: { theme: 
     </nav>
   );
 
+  const announcement = theme.announcement.enabled && theme.announcement.text && (
+    <div className="px-4 py-2 text-center text-[13px] font-medium" style={{ background: "var(--s-accent)", color: "var(--s-primary-text)" }}>
+      {theme.announcement.href ? <Link href={href(theme.announcement.href)} className="hover:underline">{theme.announcement.text}</Link> : theme.announcement.text}
+    </div>
+  );
+
+  const mobileMenu = (
+    <D.Root open={menu} onOpenChange={setMenu}>
+      <D.Portal>
+        <D.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-fade-in" />
+        <D.Content className="sf fixed inset-y-0 left-0 z-50 flex w-[85vw] max-w-sm flex-col shadow-xl data-[state=open]:animate-slide-in-left" style={{ background: "var(--s-bg)" }}>
+          <div className="flex h-16 items-center justify-between border-b sf-border px-4">
+            <D.Title className="sf-h text-lg">{storeName}</D.Title>
+            <D.Description className="sr-only">Store menu</D.Description>
+            <D.Close className="grid size-10 place-items-center rounded-full" aria-label="Close menu">
+              <X className="size-5" />
+            </D.Close>
+          </div>
+          {h.showSearch && (
+            <div className="p-4">
+              <SearchBox onDone={() => setMenu(false)} />
+            </div>
+          )}
+          <nav className="flex flex-col overflow-y-auto px-2 pb-6" aria-label="Mobile">
+            {[{ name: "Shop all", path: "/shop" }, ...categories.map((c) => ({ name: c.name, path: `/shop?category=${encodeURIComponent(c.slug)}` })), { name: customer ? "My account" : "Sign in", path: customer ? "/account" : "/account/login" }, { name: "Track an order", path: "/track" }].map((l) => (
+              <Link key={l.path} href={href(l.path)} onClick={() => setMenu(false)} className="rounded-lg px-3 py-3 text-[15px] font-medium hover:opacity-70">
+                {l.name}
+              </Link>
+            ))}
+          </nav>
+        </D.Content>
+      </D.Portal>
+    </D.Root>
+  );
+
+  if (h.variant === "marketplace") {
+    const badge = count > 0 && (
+      <span key={count} className="sf-bump absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-bold leading-[18px]" style={{ background: "var(--s-accent)", color: "var(--s-primary-text)" }}>
+        {count > 99 ? "99+" : count}
+      </span>
+    );
+    const accountHref = href(customer ? "/account" : "/account/login");
+    return (
+      <>
+        {announcement}
+        <div className="hidden border-b text-xs sf-border lg:block" style={{ background: "var(--s-surface)" }}>
+          <div className="sf-muted mx-auto flex h-8 max-w-7xl items-center justify-end gap-5 px-6">
+            <Link href={href("/track")} className="hover:underline">Track an order</Link>
+            <Link href={href("/shop?sale=1")} className="hover:underline">Today&apos;s deals</Link>
+            <Link href={accountHref} className="hover:underline">{customer ? "My account" : "Sign in / Register"}</Link>
+          </div>
+        </div>
+        <header className={cn("z-30 border-b shadow-sm sf-border", h.sticky && "sticky top-0")} style={{ background: "var(--s-bg)" }}>
+          <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:h-[72px] lg:gap-6">
+            <button onClick={() => setMenu(true)} className="grid size-10 place-items-center rounded-full hover:opacity-70 lg:hidden" aria-label="Open menu">
+              <Menu className="size-5" />
+            </button>
+            <Logo name={storeName} logoUrl={logoUrl} />
+            {h.showSearch && <div className="hidden max-w-2xl flex-1 lg:block"><SearchBox big /></div>}
+            <div className="ml-auto flex items-center gap-1 sm:gap-3">
+              <Link href={accountHref} className="flex items-center gap-2 rounded-full px-2 py-1.5 text-sm font-medium hover:opacity-75" aria-label={customer ? "Your account" : "Sign in"}>
+                <User className="size-5" />
+                <span className="hidden lg:inline">{customer ? "Account" : "Sign in"}</span>
+              </Link>
+              <button onClick={() => setCartOpen(true)} className="flex items-center gap-2 rounded-full px-2 py-1.5 text-sm font-medium hover:opacity-75" aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}>
+                <span className="relative">
+                  <ShoppingBag className="size-5" />
+                  {badge}
+                </span>
+                <span className="hidden lg:inline">Cart</span>
+              </button>
+            </div>
+          </div>
+          {h.showSearch && (
+            <div className="px-4 pb-3 lg:hidden">
+              <SearchBox big />
+            </div>
+          )}
+          <nav aria-label="Departments" className="hidden border-t sf-border lg:block">
+            <div className="mx-auto flex h-11 max-w-7xl items-center gap-6 px-6 text-sm font-medium">
+              <DM.Root>
+                <DM.Trigger className="flex h-full items-center gap-2 px-3 font-semibold" style={{ background: "var(--s-primary)", color: "var(--s-primary-text)" }}>
+                  <LayoutGrid className="size-4" /> All categories <ChevronDown className="size-3.5" />
+                </DM.Trigger>
+                <DM.Portal>
+                  <DM.Content align="start" sideOffset={0} className="sf z-50 max-h-[70vh] w-64 overflow-y-auto border p-1.5 shadow-xl sf-border sf-radius" style={{ background: "var(--s-bg)", color: "var(--s-text)" }}>
+                    <DM.Item asChild>
+                      <Link href={href("/shop")} className="block rounded-md px-3 py-2 text-sm font-semibold outline-none data-[highlighted]:bg-[color-mix(in_oklab,var(--s-primary)_10%,transparent)]">Shop everything</Link>
+                    </DM.Item>
+                    {categories.map((c) => (
+                      <DM.Item key={c.slug} asChild>
+                        <Link href={href(`/shop?category=${encodeURIComponent(c.slug)}`)} className="flex items-center justify-between rounded-md px-3 py-2 text-sm outline-none data-[highlighted]:bg-[color-mix(in_oklab,var(--s-primary)_10%,transparent)]">
+                          {c.name} <ChevronRight className="sf-muted size-3.5" />
+                        </Link>
+                      </DM.Item>
+                    ))}
+                  </DM.Content>
+                </DM.Portal>
+              </DM.Root>
+              {nav.map((c) => (
+                <Link key={c.slug} href={href(`/shop?category=${encodeURIComponent(c.slug)}`)} className="whitespace-nowrap hover:opacity-70">
+                  {c.name}
+                </Link>
+              ))}
+              <Link href={href("/shop?sale=1")} className="ml-auto font-semibold" style={{ color: "var(--s-accent)" }}>
+                Deals
+              </Link>
+            </div>
+          </nav>
+        </header>
+
+        {/* Mobile tab bar, as in shopping apps. globals.css pads the page for it. */}
+        <nav aria-label="Quick links" className="sf-tabbar fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t pb-[env(safe-area-inset-bottom)] sf-border lg:hidden" style={{ background: "var(--s-bg)" }}>
+          {[
+            { label: "Home", icon: Home, path: "/" },
+            { label: "Categories", icon: LayoutGrid, onClick: () => setMenu(true) },
+            { label: "Deals", icon: Tag, path: "/shop?sale=1" },
+            { label: "Account", icon: User, path: customer ? "/account" : "/account/login" },
+            { label: "Cart", icon: ShoppingBag, onClick: () => setCartOpen(true), badge: true },
+          ].map((t) => {
+            const inner = (
+              <>
+                <span className="relative">
+                  <t.icon className="size-5" />
+                  {t.badge && badge}
+                </span>
+                <span className="text-[10px] font-medium">{t.label}</span>
+              </>
+            );
+            const cls = "flex h-14 flex-col items-center justify-center gap-0.5 hover:opacity-75";
+            return t.path ? (
+              <Link key={t.label} href={href(t.path)} className={cls}>{inner}</Link>
+            ) : (
+              <button key={t.label} type="button" onClick={t.onClick} className={cls}>{inner}</button>
+            );
+          })}
+        </nav>
+        {mobileMenu}
+        <CartDrawer />
+      </>
+    );
+  }
+
   return (
     <>
-      {theme.announcement.enabled && theme.announcement.text && (
-        <div className="px-4 py-2 text-center text-[13px] font-medium" style={{ background: "var(--s-accent)", color: "var(--s-primary-text)" }}>
-          {theme.announcement.href ? <Link href={href(theme.announcement.href)} className="hover:underline">{theme.announcement.text}</Link> : theme.announcement.text}
-        </div>
-      )}
+      {announcement}
       <header
         className={cn("z-30 border-b sf-border", h.sticky && "sticky top-0")}
         style={bold ? { background: "var(--s-primary)", color: "var(--s-primary-text)", borderColor: "transparent" } : { background: "color-mix(in oklab, var(--s-bg) 92%, transparent)", backdropFilter: "blur(8px)" }}
@@ -131,33 +291,7 @@ export function StoreHeader({ theme, storeName, logoUrl, categories }: { theme: 
           </div>
         )}
       </header>
-
-      <D.Root open={menu} onOpenChange={setMenu}>
-        <D.Portal>
-          <D.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-fade-in" />
-          <D.Content className="sf fixed inset-y-0 left-0 z-50 flex w-[85vw] max-w-sm flex-col shadow-xl data-[state=open]:animate-slide-in-left" style={{ background: "var(--s-bg)" }}>
-            <div className="flex h-16 items-center justify-between border-b sf-border px-4">
-              <D.Title className="sf-h text-lg">{storeName}</D.Title>
-              <D.Description className="sr-only">Store menu</D.Description>
-              <D.Close className="grid size-10 place-items-center rounded-full" aria-label="Close menu">
-                <X className="size-5" />
-              </D.Close>
-            </div>
-            {h.showSearch && (
-              <div className="p-4">
-                <SearchBox onDone={() => setMenu(false)} />
-              </div>
-            )}
-            <nav className="flex flex-col px-2 pb-6" aria-label="Mobile">
-              {[{ name: "Shop all", path: "/shop" }, ...categories.map((c) => ({ name: c.name, path: `/shop?category=${encodeURIComponent(c.slug)}` })), { name: customer ? "My account" : "Sign in", path: customer ? "/account" : "/account/login" }, { name: "Track an order", path: "/track" }].map((l) => (
-                <Link key={l.path} href={href(l.path)} onClick={() => setMenu(false)} className="rounded-lg px-3 py-3 text-[15px] font-medium hover:opacity-70">
-                  {l.name}
-                </Link>
-              ))}
-            </nav>
-          </D.Content>
-        </D.Portal>
-      </D.Root>
+      {mobileMenu}
       <CartDrawer />
     </>
   );
