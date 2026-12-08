@@ -1,6 +1,32 @@
 import type { StatusTone } from "./order-status";
 import type { LicenseStatusKey } from "./licensing";
 
+const ACTION_LABEL: Record<string, string> = {
+  "auth.login": "Signed in",
+  "auth.logout": "Signed out",
+};
+
+const ACTOR_LABEL: Record<string, string> = {
+  platform_user: "Admin team",
+  vendor_user: "Store team",
+  customer: "Shopper",
+  system: "System",
+  payments: "Payments",
+};
+
+/** Human-readable line for an audit entry, for rows recorded without a summary. */
+export function auditSummary(a: { action: string; summary?: string | null; entityType: string }): string {
+  if (a.summary) return a.summary;
+  if (ACTION_LABEL[a.action]) return ACTION_LABEL[a.action];
+  const [, verb] = a.action.split(".");
+  const entity = a.entityType.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+  return verb ? `${entity.charAt(0).toUpperCase()}${entity.slice(1)} ${verb.replace(/_/g, " ")}` : entity;
+}
+
+export function auditActor(a: { actorName?: string | null; actorType: string }): string {
+  return a.actorName ?? ACTOR_LABEL[a.actorType] ?? a.actorType.replace(/_/g, " ");
+}
+
 export const TENANT_STATUS: Record<string, { label: string; tone: StatusTone }> = {
   PENDING: { label: "Pending approval", tone: "warning" },
   ACTIVE: { label: "Active", tone: "success" },

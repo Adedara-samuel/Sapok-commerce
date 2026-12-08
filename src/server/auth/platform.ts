@@ -45,7 +45,7 @@ export async function platformLogin(email: string, password: string) {
   }
   await db.platformUser.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null, lastLoginAt: new Date() } });
   await createSession("PLATFORM", user.id);
-  await audit({ actor: { type: "platform_user", id: user.id }, action: "auth.login", entityType: "PlatformUser", entityId: user.id, ipAddress: meta.ip });
+  await audit({ actor: { type: "platform_user", id: user.id, name: user.name }, action: "auth.login", entityType: "PlatformUser", entityId: user.id, summary: "Signed in to the admin console", ipAddress: meta.ip });
 }
 
 export async function platformLogout() {

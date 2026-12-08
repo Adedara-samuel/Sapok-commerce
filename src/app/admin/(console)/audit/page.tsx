@@ -58,7 +58,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                   <TR key={a.id}>
                     <TD className="whitespace-nowrap text-muted">{formatDateTime(a.createdAt)}</TD>
                     <TD>
-                      <div className="text-ink">{a.actorName ?? "—"}</div>
+                      <div className="text-ink">{auditActor(a)}</div>
                       <div className="text-xs text-muted">{titleCase(a.actorType)}</div>
                     </TD>
                     <TD className="font-mono text-xs">{a.action}</TD>

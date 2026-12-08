@@ -96,7 +96,7 @@ export async function vendorLogin(email: string, password: string) {
   if (user.tenant.status === "DEACTIVATED" || user.tenant.deletedAt) throw Errors.forbidden("This store has been deactivated.");
   await db.vendorUser.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null, lastLoginAt: new Date() } });
   await createSession("VENDOR", user.id, user.tenantId);
-  await audit({ actor: { type: "vendor_user", id: user.id, tenantId: user.tenantId }, action: "auth.login", entityType: "VendorUser", entityId: user.id, ipAddress: meta.ip });
+  await audit({ actor: { type: "vendor_user", id: user.id, tenantId: user.tenantId, name: user.name }, action: "auth.login", entityType: "VendorUser", entityId: user.id, summary: "Signed in to the store dashboard", ipAddress: meta.ip });
 }
 
 export async function vendorLogout() {

@@ -113,10 +113,10 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
               <li key={a.id} className="flex flex-col gap-0.5 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <span className="font-mono text-xs text-muted">{a.action}</span>
-                  <p className="truncate text-sm text-ink">{a.summary ?? `${a.entityType} ${a.entityId ?? ""}`}</p>
+                  <p className="truncate text-sm text-ink">{auditSummary(a)}</p>
                 </div>
                 <span className="shrink-0 text-xs text-muted">
-                  {a.actorName ?? a.actorType} · {formatDateTime(a.createdAt)}
+                  {auditActor(a)} ·{formatDateTime(a.createdAt)}
                 </span>
               </li>
             ))}
