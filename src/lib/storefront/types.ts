@@ -52,6 +52,8 @@ export type StoreContext = {
   theme: ThemeConfig;
   customer: { id: string; name: string; email: string } | null;
   paymentsReady: boolean;
+  /** Plan features that change what the storefront shows */
+  features: { reviews: boolean };
 };
 
 export type ProductCardData = {
@@ -72,6 +74,12 @@ export type ProductCardData = {
   hasVariants: boolean;
   shortDescription: string | null;
   specsPreview: { label: string; value: string }[];
+  /** Published verified-buyer reviews (null when the store has none or reviews are off) */
+  rating: { average: number; count: number } | null;
+  /** Units sold in paid orders (real count; 0 shows nothing) */
+  sold: number;
+  /** Units left across variants when stock is tracked and low (null = not shown) */
+  stockLeft: number | null;
 };
 
 export type VariantData = {
@@ -198,7 +206,30 @@ export type OrderDetail = OrderSummary & {
   customerName: string;
 };
 
+export type ReviewData = {
+  id: string;
+  rating: number;
+  title: string | null;
+  body: string;
+  authorName: string;
+  createdAt: string;
+  vendorReply: string | null;
+  repliedAt: string | null;
+};
+
+export type ReviewSummary = { average: number; count: number; /** index 0 = 5 stars … index 4 = 1 star */ distribution: number[] };
+
+export type ReviewPage = { summary: ReviewSummary; items: ReviewData[]; total: number; page: number; pageSize: number };
+
+/** Whether the signed-in shopper may review a product (verified purchase rule). */
+export type ReviewEligibility =
+  | { status: "signed_out" }
+  | { status: "not_purchased" }
+  | { status: "eligible" }
+  | { status: "reviewed"; review: ReviewData };
+
 export interface StorefrontRepo {
+  reviews(productId: string, page?: number): Promise<ReviewPage>;
   categories(): Promise<CategoryData[]>;
   brands(): Promise<BrandData[]>;
   sectionProducts(source: "featured" | "newest" | "bestsellers" | "on-sale" | "category", limit: number, categorySlug?: string): Promise<ProductCardData[]>;
