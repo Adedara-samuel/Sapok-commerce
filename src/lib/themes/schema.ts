@@ -62,7 +62,8 @@ export const categoryGridSection = z.object({
   ...base,
   type: z.literal("category-grid"),
   heading: text(80).default("Shop by category"),
-  style: z.enum(["tiles", "circles", "pills", "rooms"]).default("tiles"),
+  /** bubbles: dense round icons on soft colour, marketplace style */
+  style: z.enum(["tiles", "circles", "pills", "rooms", "bubbles"]).default("tiles"),
   limit: z.number().int().min(2).max(12).default(6),
 });
 
@@ -152,7 +153,71 @@ export const brandStripSection = z.object({
   heading: text(80).default("Top brands"),
 });
 
+const slide = z.object({
+  eyebrow: text(60).default(""),
+  heading: text(100),
+  subheading: text(200).default(""),
+  ctaLabel: text(40).default("Shop now"),
+  ctaHref: internalHref.default("/shop"),
+  imageUrl: safeUrl.default(""),
+});
+
+const tile = z.object({
+  title: text(60),
+  text: text(100).default(""),
+  href: internalHref.default("/shop"),
+  imageUrl: safeUrl.default(""),
+  tone: z.enum(["primary", "accent", "dark", "light"]).default("light"),
+});
+
+/** Marketplace hero: rotating slides, optionally with promo tiles beside them. */
+export const heroSliderSection = z.object({
+  ...base,
+  type: z.literal("hero-slider"),
+  slides: z.array(slide).min(1).max(5),
+  sideTiles: z.array(tile).max(2).default([]),
+  autoplay: z.boolean().default(true),
+});
+
+/**
+ * On-sale products with a countdown to a vendor-set end time. Stock-left bars
+ * and "sold" counts come from real inventory and paid orders, never invented.
+ */
+export const flashDealsSection = z.object({
+  ...base,
+  type: z.literal("flash-deals"),
+  heading: text(60).default("Flash sales"),
+  subheading: text(120).default(""),
+  /** ISO date-time; empty = no countdown. The section hides itself once it has passed. */
+  endsAt: z
+    .string()
+    .trim()
+    .max(40)
+    .refine((v) => v === "" || !Number.isNaN(Date.parse(v)), "Choose a valid end date")
+    .default(""),
+  limit: z.number().int().min(4).max(24).default(10),
+  showStock: z.boolean().default(true),
+});
+
+export const dealTilesSection = z.object({
+  ...base,
+  type: z.literal("deal-tiles"),
+  heading: text(80).default(""),
+  tiles: z.array(tile).min(1).max(6),
+});
+
+export const statsStripSection = z.object({
+  ...base,
+  type: z.literal("stats-strip"),
+  heading: text(80).default(""),
+  items: z.array(z.object({ value: text(20), label: text(60) })).max(4).default([]),
+});
+
 export const sectionSchema = z.discriminatedUnion("type", [
+  heroSliderSection,
+  flashDealsSection,
+  dealTilesSection,
+  statsStripSection,
   heroSection,
   categoryGridSection,
   productGridSection,
@@ -188,14 +253,15 @@ export const themeConfigSchema = z.object({
   }),
   radius: z.enum(["none", "sm", "md", "lg", "full"]),
   header: z.object({
-    variant: z.enum(["classic", "centered", "minimal", "bold"]),
+    /** marketplace: big search, department menu and a mobile tab bar */
+    variant: z.enum(["classic", "centered", "minimal", "bold", "marketplace"]),
     sticky: z.boolean().default(true),
     showSearch: z.boolean().default(true),
     navCategoryCount: z.number().int().min(0).max(8).default(4),
   }),
   announcement: z.object({ enabled: z.boolean(), text: text(140).default(""), href: internalHref.default("") }),
   productCard: z.object({
-    variant: z.enum(["minimal", "bordered", "overlay", "compact", "spec", "menu"]),
+    variant: z.enum(["minimal", "bordered", "overlay", "compact", "spec", "menu", "marketplace"]),
     aspect: z.enum(["portrait", "square", "landscape"]),
     showQuickAdd: z.boolean().default(true),
     showBrand: z.boolean().default(false),
@@ -214,6 +280,10 @@ export type ThemeConfig = z.infer<typeof themeConfigSchema>;
 
 export const SECTION_LABEL: Record<SectionType, string> = {
   hero: "Hero",
+  "hero-slider": "Hero slider",
+  "flash-deals": "Flash deals",
+  "deal-tiles": "Deal tiles",
+  "stats-strip": "Stats strip",
   "category-grid": "Category grid",
   "product-grid": "Product grid",
   "collection-feature": "Featured collection",
@@ -231,6 +301,25 @@ export function newSection(type: SectionType): ThemeSection {
   const id = `${type}-${Math.random().toString(36).slice(2, 8)}`;
   const raw: Record<SectionType, unknown> = {
     hero: { id, type, variant: "split", heading: "A new season has arrived", subheading: "Discover pieces made to last." },
+    "hero-slider": {
+      id,
+      type,
+      slides: [
+        { eyebrow: "New in", heading: "Everything you need, one store", subheading: "Shop every department with fast delivery." },
+        { eyebrow: "This week", heading: "Deals you'll love", subheading: "Fresh offers every week.", ctaHref: "/shop?sale=1" },
+      ],
+    },
+    "flash-deals": { id, type, endsAt: new Date(Date.now() + 3 * 864e5).toISOString() },
+    "deal-tiles": {
+      id,
+      type,
+      tiles: [
+        { title: "New arrivals", text: "Just landed", href: "/shop?sort=newest", tone: "primary" },
+        { title: "On sale", text: "Up to 50% off", href: "/shop?sale=1", tone: "accent" },
+        { title: "Best sellers", text: "Shoppers' favourites", href: "/shop", tone: "dark" },
+      ],
+    },
+    "stats-strip": { id, type, items: [{ value: "24h", label: "Dispatch on most orders" }, { value: "7 days", label: "Easy returns" }] },
     "category-grid": { id, type },
     "product-grid": { id, type },
     "collection-feature": { id, type, heading: "Featured collection" },
