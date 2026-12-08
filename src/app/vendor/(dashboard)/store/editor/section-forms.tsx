@@ -6,6 +6,7 @@ import type { ThemeSection } from "@/lib/themes/schema";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { ImageUploader } from "@/components/app/image-uploader";
+import { DateTimePicker } from "@/components/ui/date-time";
 import type { ActionResult } from "@/server/http";
 
 type Sign = () => Promise<ActionResult<{ uploadUrl: string; apiKey: string; timestamp: number; signature: string; folder: string; allowedFormats: string; maxBytes: number }>>;
@@ -92,13 +93,6 @@ function TilesEditor({ tiles, onChange, sign, max, min = 0, noun = "tile" }: { t
   );
 }
 
-function toLocalInput(iso: string) {
-  const d = new Date(iso);
-  if (!iso || Number.isNaN(d.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
 export function SectionForm(props: Props<ThemeSection>) {
   const { s, set, sign, locked, categories } = props;
   const p = { s: s as unknown as Loose, set: set as unknown as LooseSet };
@@ -145,8 +139,8 @@ export function SectionForm(props: Props<ThemeSection>) {
         <div className="flex flex-col gap-4">
           <Txt {...p} k="heading" label="Heading" max={60} />
           <Txt {...p} k="subheading" label="Subheading" max={120} />
-          <Field label="Deal ends" htmlFor={`${s.id}-ends`} hint="Use a real end time. The section hides itself automatically once it passes. Leave empty for no countdown.">
-            <Input id={`${s.id}-ends`} type="datetime-local" value={toLocalInput(s.endsAt)} onChange={(e) => set({ endsAt: e.target.value ? new Date(e.target.value).toISOString() : "" } as Partial<ThemeSection>)} />
+          <Field label="Deal ends" hint="Use a real end time. The section hides itself automatically once it passes. Leave empty for no countdown.">
+            <DateTimePicker value={s.endsAt && !Number.isNaN(Date.parse(s.endsAt)) ? new Date(s.endsAt) : null} min={new Date()} onChange={(d) => set({ endsAt: d ? d.toISOString() : "" } as Partial<ThemeSection>)} />
           </Field>
           <Pick {...p} k="limit" label="Products shown" options={[4, 6, 8, 10, 12, 16, 20, 24].map((n) => [String(n), String(n)])} />
           <Pick {...p} k="showStock" label="Show stock left" options={[["true", "Yes (only for products whose stock you track)"], ["false", "No"]]} />
