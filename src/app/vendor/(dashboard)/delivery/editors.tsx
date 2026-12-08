@@ -9,13 +9,14 @@ import { useAction } from "@/components/app/use-action";
 import { NIGERIAN_STATES } from "@/lib/nigeria";
 import { deleteMethodAction, deleteZoneAction, saveMethodAction, saveRiderAction, saveZoneAction } from "../../actions";
 
-function EditTrigger({ edit, label }: { edit: boolean; label: string }) {
+/** Used as a Radix trigger child (asChild): it must pass the injected props (onClick, ref, aria-*) to the button. */
+function EditTrigger({ edit, label, ...props }: { edit: boolean; label: string } & React.ComponentProps<typeof Button>) {
   return edit ? (
-    <Button variant="ghost" size="icon" aria-label={`Edit ${label}`}>
+    <Button variant="ghost" size="icon" aria-label={`Edit ${label}`} {...props}>
       <Pencil />
     </Button>
   ) : (
-    <Button variant="secondary" size="sm">
+    <Button variant="secondary" size="sm" {...props}>
       <Plus /> Add {label}
     </Button>
   );

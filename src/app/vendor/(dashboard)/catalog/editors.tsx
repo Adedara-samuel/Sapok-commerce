@@ -17,13 +17,14 @@ import {
   signUploadAction,
 } from "../../actions";
 
-function Trigger({ edit, label }: { edit: boolean; label: string }) {
+/** Used as a Radix trigger child (asChild): it must pass the injected props (onClick, ref, aria-*) to the button. */
+function Trigger({ edit, label, ...props }: { edit: boolean; label: string } & React.ComponentProps<typeof Button>) {
   return edit ? (
-    <Button variant="ghost" size="icon" aria-label={`Edit ${label}`}>
+    <Button variant="ghost" size="icon" aria-label={`Edit ${label}`} {...props}>
       <Pencil />
     </Button>
   ) : (
-    <Button>
+    <Button {...props}>
       <Plus /> Add {label}
     </Button>
   );
