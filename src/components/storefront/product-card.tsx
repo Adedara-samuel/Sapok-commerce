@@ -56,7 +56,8 @@ export function ProductCard({ p, card, currency, href }: { p: ProductCardData; c
         </div>
       )}
       {card.showQuickAdd && p.inStock && v !== "menu" && (
-        <div className="absolute inset-x-2 bottom-2 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100" style={v === "overlay" ? { bottom: "4.25rem" } : undefined}>
+        // z-20: the card's stretched title link (after:absolute) must never sit above this button.
+        <div className="absolute inset-x-2 bottom-2 z-20 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100" style={v === "overlay" ? { bottom: "4.25rem" } : undefined}>
           <QuickAdd variantId={p.defaultVariantId} hasVariants={p.hasVariants} productUrl={url} />
         </div>
       )}
