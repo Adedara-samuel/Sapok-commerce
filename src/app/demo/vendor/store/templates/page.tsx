@@ -28,7 +28,7 @@ export default async function DemoTemplatesPage() {
             <article key={t.key} className={`flex flex-col overflow-hidden rounded-xl border bg-surface shadow-sm ${active ? "border-brand ring-1 ring-brand" : "border-line"}`}>
               <div className="relative aspect-[16/10] bg-surface-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={t.previewImage} alt="" loading="lazy" className="size-full object-cover" />
+                <img src={t.previewImage} alt="" loading="eager" decoding="async" className="size-full object-cover" />
                 <div className="absolute left-3 top-3 flex gap-1.5">
                   {active && <Badge tone="brand" className="bg-surface"><Check className="size-3" /> Live</Badge>}
                   {t.premium && <Badge tone="progress" className="bg-surface">Premium</Badge>}

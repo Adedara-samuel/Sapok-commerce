@@ -226,7 +226,7 @@ export default async function HomePage() {
               <li key={`${t.key}-${i}`} aria-hidden={i >= TEMPLATES.length} className="w-[280px] shrink-0 overflow-hidden rounded-2xl border border-line bg-canvas shadow-sm">
                 <div className="relative aspect-[4/3] overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={t.previewImage} alt={i < TEMPLATES.length ? `${t.name} template` : ""} loading="lazy" className="size-full object-cover" />
+                  <img src={t.previewImage} alt={i < TEMPLATES.length ? `${t.name} template` : ""} loading="eager" decoding="async" className="size-full object-cover" />
                   <div className="absolute bottom-2 right-2 flex gap-1 rounded-full bg-white/90 p-1 shadow-sm">
                     {[t.config.colors.primary, t.config.colors.accent, t.config.colors.background].map((c, k) => (
                       <span key={k} className="size-3.5 rounded-full border border-black/10" style={{ background: c }} />

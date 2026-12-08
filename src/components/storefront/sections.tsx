@@ -231,7 +231,7 @@ async function renderSection(s: ThemeSection, ctx: StoreContext, repo: Storefron
             {s.images.map((im, i) => (
               <figure key={i} className={cn("relative overflow-hidden sf-radius", i === 0 && s.images.length > 2 ? "row-span-2 aspect-[3/4] md:aspect-auto" : "aspect-[3/4]")}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={im.url} alt={im.caption || ""} loading="lazy" className="size-full object-cover" />
+                <img src={im.url} alt={im.caption || ""} loading="eager" decoding="async" className="size-full object-cover" />
                 {im.caption && <figcaption className="absolute bottom-3 left-3 rounded bg-black/55 px-2 py-1 text-xs font-medium text-white">{im.caption}</figcaption>}
               </figure>
             ))}

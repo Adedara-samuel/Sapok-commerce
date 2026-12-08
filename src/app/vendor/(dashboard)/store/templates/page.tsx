@@ -67,7 +67,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
             <article key={tpl.key} className={`group flex flex-col overflow-hidden rounded-xl border bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg ${active ? "border-brand ring-1 ring-brand" : "border-line"}`}>
               <div className="relative aspect-[16/10] overflow-hidden bg-surface-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={tpl.previewImage} alt={`${tpl.name} preview`} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <img src={tpl.previewImage} alt={`${tpl.name} preview`} loading="eager" decoding="async" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 <div className="absolute left-3 top-3 flex gap-1.5">
                   {active && (
                     <Badge tone="brand" className="bg-surface">

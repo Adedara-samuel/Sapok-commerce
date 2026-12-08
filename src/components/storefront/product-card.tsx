@@ -38,10 +38,10 @@ export function ProductCard({ p, card, currency, href }: { p: ProductCardData; c
       {p.image ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.image} alt={p.name} loading="lazy" className={cn("size-full object-cover transition-all duration-700 ease-out group-hover:scale-[1.06]", p.hoverImage && "group-hover:opacity-0")} />
+          <img src={p.image} alt={p.name} loading="eager" decoding="async" className={cn("size-full object-cover transition-all duration-700 ease-out group-hover:scale-[1.06]", p.hoverImage && "group-hover:opacity-0")} />
           {p.hoverImage && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={p.hoverImage} alt="" aria-hidden loading="lazy" className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+            <img src={p.hoverImage} alt="" aria-hidden loading="eager" decoding="async" className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
           )}
         </>
       ) : (
@@ -78,7 +78,7 @@ export function ProductCard({ p, card, currency, href }: { p: ProductCardData; c
         {p.image && (
           <Link href={url} className="size-24 shrink-0 overflow-hidden sf-radius">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.image} alt={p.name} loading="lazy" className="size-full object-cover" />
+            <img src={p.image} alt={p.name} loading="eager" decoding="async" className="size-full object-cover" />
           </Link>
         )}
       </article>
