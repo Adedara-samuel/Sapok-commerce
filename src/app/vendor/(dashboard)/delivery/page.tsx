@@ -19,7 +19,7 @@ export default async function DeliveryPage() {
 
   return (
     <>
-      <PageHeader title="Delivery" description="Where you deliver, what it costs and who delivers it." />
+      <PageHeader title="Oja Dispatch" description="Delivery zones, fees and riders: where you deliver, what it costs and who takes it there." />
       {hasDeliveryMethod && zones.filter((z) => z.isActive).length === 0 && (
         <Notice tone="warning" title="Add a delivery zone" className="mb-6">
           Customers can&apos;t choose home delivery until at least one zone covers their state. Pickup still works.

@@ -30,7 +30,7 @@ export default async function DiscountsPage() {
 
   return (
     <>
-      <PageHeader title="Discounts" description="Coupon codes customers enter at checkout." actions={canEdit ? <CouponDialog coupon={blank} currency={cur} products={products} categories={categories} /> : undefined} />
+      <PageHeader title="Oja Deals" description="Coupon codes and promotions customers apply at checkout." actions={canEdit ? <CouponDialog coupon={blank} currency={cur} products={products} categories={categories} /> : undefined} />
       {!enabled && (
         <Notice
           tone="brand"

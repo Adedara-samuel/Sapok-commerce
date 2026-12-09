@@ -54,7 +54,7 @@ export default async function BillingPage() {
 
   return (
     <>
-      <PageHeader title="Plan & billing" description="Your Oja subscription. Payments are processed securely by Paystack." />
+      <PageHeader title="Oja Plans" description="Your Oja subscription. Payments are processed securely by Paystack." />
       {!paymentsReady && (
         <Notice tone="warning" title="Online subscription payments aren't available right now" className="mb-6">
           Contact SAPOK support to renew or change your plan.

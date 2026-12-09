@@ -25,7 +25,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHeader title="Reviews" description="Ratings and reviews from shoppers who received their order. Hide anything inappropriate and reply publicly." />
+      <PageHeader title="Oja Reviews" description="Ratings and reviews from shoppers who received their order. Hide anything inappropriate and reply publicly." />
 
       {!enabled && (
         <Notice

@@ -16,7 +16,7 @@ export default async function VendorSupportPage() {
   const [{ rows }, ents] = await Promise.all([listTickets({ tenantId: ctx.tenant.id, pageSize: 50 }), getTenantEntitlements(ctx.tenant.id)]);
   return (
     <>
-      <PageHeader title="Help & support" description={ents["support.priority"].enabled ? "Your plan includes priority support." : "Our team usually replies within one business day."} />
+      <PageHeader title="Oja Help" description={ents["support.priority"].enabled ? "Your plan includes priority support." : "Our team usually replies within one business day."} />
       <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
         <Card>
           <CardHeader title="Your requests" />

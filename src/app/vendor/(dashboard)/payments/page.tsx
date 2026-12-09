@@ -17,7 +17,7 @@ export default async function PaymentsPage() {
   return (
     <>
       <PageHeader
-        title="Payments"
+        title="Oja Pay"
         description="Customer payments go straight into your own Paystack account. SAPOK never holds your sales money."
         meta={connected ? <Badge tone={cfg?.isEnabled ? "success" : "warning"} dot>{cfg?.isEnabled ? (cfg.isTestMode ? "Connected · test mode" : "Connected · live") : "Paused"}</Badge> : <Badge tone="warning" dot>Not connected</Badge>}
       />

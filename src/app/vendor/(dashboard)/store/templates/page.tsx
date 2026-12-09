@@ -37,7 +37,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHeader
-        title="Templates"
+        title="Oja Looks"
         description="Modern and classic designs for every industry. Switching changes only how your store looks; your products and orders stay put."
         actions={
           <Button variant="secondary" asChild>

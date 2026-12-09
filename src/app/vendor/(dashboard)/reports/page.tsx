@@ -24,7 +24,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader
-        title="Reports"
+        title="Oja Insights"
         description={`Paid orders from ${range.fromYmd} to ${range.toYmd}.`}
         actions={
           <>
