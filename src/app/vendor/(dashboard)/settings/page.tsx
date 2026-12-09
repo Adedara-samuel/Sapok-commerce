@@ -6,6 +6,11 @@ import { db } from "@/server/db";
 import { primaryStoreUrl } from "@/server/tenancy/domains";
 import { Card, CardBody, CardHeader, Notice, PageHeader } from "@/components/ui/primitives";
 import { OnlineToggle, PoliciesForm, StoreSettingsForm } from "./forms";
+import { WhatsappCard } from "./whatsapp-card";
+import { getTenantEntitlements } from "@/server/entitlements/service";
+import { getPlatformSettings } from "@/server/platform/settings";
+import { integrations } from "@/server/env";
+import { formatDateTime } from "@/lib/utils";
 
 export const metadata = { title: "Store settings" };
 
@@ -14,10 +19,13 @@ const s = (v: string | null | undefined) => v ?? "";
 export default async function StoreSettingsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const ctx = await requireVendor("store.manage");
   const { tab } = await searchParams;
-  const [store, storeUrl, domains] = await Promise.all([
+  const [store, storeUrl, domains, ents, platform, waLog] = await Promise.all([
     db.store.findUnique({ where: { tenantId: ctx.tenant.id } }),
     primaryStoreUrl(ctx.tenant.id),
     db.tenantDomain.findMany({ where: { tenantId: ctx.tenant.id }, orderBy: [{ isPrimary: "desc" }, { createdAt: "desc" }] }),
+    getTenantEntitlements(ctx.tenant.id),
+    getPlatformSettings(),
+    db.notification.findMany({ where: { tenantId: ctx.tenant.id, channel: "WHATSAPP", templateKey: { startsWith: "oja_order" } }, orderBy: { createdAt: "desc" }, take: 6 }),
   ]);
   if (!store) notFound();
   const policies = (store.policies ?? {}) as Partial<{ about: string; privacy: string; terms: string; shipping: string; returns: string; faq: { q: string; a: string }[] }>;
@@ -76,6 +84,14 @@ export default async function StoreSettingsPage({ searchParams }: { searchParams
             <CardHeader title="Availability" />
             <CardBody>{editable ? <OnlineToggle isOnline={store.isOnline} message={s(store.offlineMessage)} /> : <p className="text-sm text-muted">{store.isOnline ? "Online" : "Offline"}</p>}</CardBody>
           </Card>
+          <WhatsappCard
+            enabled={store.whatsappUpdates}
+            planIncludes={ents["notifications.whatsapp"].enabled}
+            platformReady={integrations().whatsapp && platform.notifyWhatsapp}
+            canEdit={editable}
+            canBill={ctx.permissions.includes("billing.manage")}
+            log={waLog.map((n) => ({ id: n.id, recipient: n.recipient, template: n.templateKey, status: n.status, error: n.error, at: formatDateTime(n.createdAt), read: Boolean(n.readAt) }))}
+          />
           <Card>
             <CardHeader title="Store address" />
             <CardBody className="flex flex-col gap-2 text-sm">
