@@ -440,7 +440,15 @@ export async function MarketingSections({ show }: { show: SectionKey[] }) {
               </div>
             </div>
           )}
-          {plans.length === 0 ? (
+          {!has("pricing") ? (
+            <div className="mt-10 flex justify-center">
+              <Button asChild size="lg">
+                <Link href="/pricing">
+                  See plans &amp; pricing <ArrowRight />
+                </Link>
+              </Button>
+            </div>
+          ) : plans.length === 0 ? (
             <p className="mt-10 text-center text-sm text-muted">
               Plans are being updated. <Link href="/book-demo" className="font-medium text-brand hover:underline">Book a demo</Link> for current pricing.
             </p>
