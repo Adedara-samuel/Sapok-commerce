@@ -122,7 +122,7 @@ async function main() {
     console.log(`• Super Admin ${email} already exists (unchanged)`);
   }
 
-  const LAUNCH_PROMO_PERCENT = 40;
+  const LAUNCH_PROMO_PERCENT = 30;
   const LAUNCH_PROMO_ENDS = new Date("2027-03-31T22:59:59Z"); // 31 March 2027, 11:59 pm Lagos time
   for (const p of PLANS) {
     const plan = await db.subscriptionPlan.upsert({
@@ -131,7 +131,7 @@ async function main() {
       update: {},
     });
     for (const price of p.prices) {
-      // Launch promo: 40% off every interval until LAUNCH_PROMO_ENDS. Edit or remove it in Admin → Plans.
+      // Launch promo: 30% off every interval until LAUNCH_PROMO_ENDS. Edit or remove it in Admin → Plans.
       const promo = { promoAmountMinor: Math.round((price.amountMinor * (100 - LAUNCH_PROMO_PERCENT)) / 100), promoEndsAt: LAUNCH_PROMO_ENDS };
       await db.planPrice.upsert({ where: { planId_interval: { planId: plan.id, interval: price.interval } }, create: { planId: plan.id, ...price, ...promo }, update: {} });
     }

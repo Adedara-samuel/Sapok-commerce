@@ -274,6 +274,25 @@
   from { background-position: 200% 0; }
   to { background-position: -200% 0; }
 }
+@keyframes oja-load-coin {
+  0% { transform: translateY(-14px); opacity: 0; }
+  15% { opacity: 1; }
+  45% { transform: translateY(40px); opacity: 1; }
+  55%, 100% { transform: translateY(40px); opacity: 0; }
+}
+@keyframes oja-load-bag {
+  0%, 42% { transform: scale(1, 1); }
+  50% { transform: scale(1.08, 0.92); }
+  60% { transform: scale(0.97, 1.04); }
+  72%, 100% { transform: scale(1, 1); }
+}
+@keyframes oja-progress {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(320%); }
+}
+.oja-load-coin { animation: oja-load-coin 1.3s cubic-bezier(0.5, 0, 0.75, 0) infinite; transform-box: fill-box; }
+.oja-load-bag { animation: oja-load-bag 1.3s ease-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.oja-progress { animation: oja-progress 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
 .oja-sway { animation: oja-sway 6s ease-in-out infinite; transform-box: view-box; }
 .oja-coin { animation: oja-coin 4.2s ease-out infinite; transform-box: fill-box; }
 .oja-pop { animation: oja-pop-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-box: fill-box; transform-origin: bottom; }

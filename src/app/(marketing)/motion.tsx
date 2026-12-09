@@ -11,15 +11,19 @@ export function RotatingWord({ words, interval = 2600, className }: { words: str
     return () => clearInterval(t);
   }, [words.length, interval]);
   const longest = words.reduce((a, b) => (b.length > a.length ? b : a), "");
+  // The gradient (className) goes on the visible word only: background-clip:text on a
+  // parent would also paint the hidden width-holder and screen-reader text.
   return (
-    <span className={`relative inline-grid ${className ?? ""}`}>
-      {/* Reserves the width of the longest word so the line never jumps. */}
-      <span className="invisible col-start-1 row-start-1" aria-hidden>{longest}</span>
-      <span key={i} className="oja-word col-start-1 row-start-1" style={{ animationDuration: `${interval}ms` }}>
-        {words[i]}
+    <>
+      <span className="relative inline-grid" aria-hidden>
+        {/* Reserves the width of the longest word so the line never jumps. */}
+        <span className="invisible col-start-1 row-start-1">{longest}</span>
+        <span key={i} className={`oja-word col-start-1 row-start-1 ${className ?? ""}`} style={{ animationDuration: `${interval}ms` }}>
+          {words[i]}
+        </span>
       </span>
-      <span className="sr-only">{words.join(", ")}</span>
-    </span>
+      <span className="sr-only">{words[0]}</span>
+    </>
   );
 }
 
