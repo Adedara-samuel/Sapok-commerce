@@ -6,7 +6,7 @@ import { env, integrations } from "../env";
 import { safeEqual } from "../crypto";
 import { getTenantEntitlements } from "../entitlements/service";
 import { getPlatformSettings } from "../platform/settings";
-import { storefrontUrl } from "../storefront/site";
+import { primaryStoreUrl } from "../tenancy/domains";
 import { formatMoney } from "@/lib/money";
 import { formatDate } from "@/lib/utils";
 import { toWhatsappNumber } from "@/lib/phone";
@@ -154,14 +154,16 @@ export async function sendOrderWhatsapp(orderId: string, event: "confirmed" | "d
   if (!(await whatsappUpdatesEnabled(order.tenantId))) return { sent: false as const, reason: "disabled" };
   const storeName = order.tenant.store?.name ?? order.tenant.businessName;
   const name = firstName(order.customer.name);
-  const track = await storefrontUrl(order.tenant.slug, `/track/${order.trackingToken}`);
+  // Canonical store address from the database (no request needed: this runs after the response or in jobs).
+  const base = (await primaryStoreUrl(order.tenantId)) ?? `${env().APP_URL}/store/${order.tenant.slug}`;
+  const track = `${base}/track/${order.trackingToken}`;
   const template: WaTemplate = event === "confirmed" ? "oja_order_confirmed" : event === "dispatched" ? "oja_order_dispatched" : "oja_order_delivered";
   const params =
     event === "confirmed"
       ? [name, order.orderNumber, storeName, formatMoney(order.totalMinor, order.currency), track]
       : event === "dispatched"
         ? [name, order.orderNumber, storeName, extra.riderInfo || "Your delivery is being handled by the store.", track]
-        : [name, order.orderNumber, storeName, await storefrontUrl(order.tenant.slug, "")];
+        : [name, order.orderNumber, storeName, base];
   return sendWhatsappTemplate({ to: order.whatsappPhone, template, params, tenantId: order.tenantId, transport });
 }
 
