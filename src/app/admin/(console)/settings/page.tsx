@@ -17,7 +17,9 @@ export default async function SettingsPage() {
     { label: "Email (SMTP)", ok: i.email, detail: "SMTP_HOST, SMTP_USER, SMTP_PASSWORD" },
     { label: "Cloudinary media", ok: i.cloudinary, detail: "CLOUDINARY_CLOUD_NAME, _API_KEY, _API_SECRET" },
     { label: "WhatsApp", ok: i.whatsapp, detail: "WHATSAPP_PROVIDER, WHATSAPP_API_TOKEN" },
-    { label: "Redis", ok: i.redis, detail: "REDIS_URL (shared rate limits across instances)" },
+    { label: "Redis (KV)", ok: i.redis, detail: "KV_REST_API_URL, KV_REST_API_TOKEN (shared rate limits and demo sandboxes; required on Vercel)" },
+    { label: "Background jobs", ok: i.jobs, detail: "CRON_SECRET (Vercel Cron) or JOBS_SECRET" },
+    { label: "Google sign-in", ok: i.google, detail: "GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET (shoppers, Business plan and up)" },
   ];
   return (
     <>
