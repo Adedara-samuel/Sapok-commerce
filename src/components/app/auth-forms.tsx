@@ -35,32 +35,32 @@ const HQ_FEATURES = [
 function BrandPanel({ admin }: { admin: boolean }) {
   const features = admin ? HQ_FEATURES : FEATURES;
   return (
-    <aside className="relative hidden overflow-hidden border-r border-line bg-[#fbf8f2] text-ink lg:flex lg:flex-col dark:bg-[#07140f]">
+    <aside className="relative hidden h-dvh overflow-hidden border-r border-line bg-[#fbf8f2] text-ink lg:flex lg:flex-col dark:bg-[#07140f]">
       {/* ruled-paper texture + soft brand light */}
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.5] [background-image:linear-gradient(to_bottom,color-mix(in_oklab,var(--line)_70%,transparent)_1px,transparent_1px)] [background-size:100%_44px] dark:opacity-[0.25]" />
       <div aria-hidden className="oja-orb pointer-events-none absolute -right-48 -top-48 size-[36rem] rounded-full opacity-40 blur-3xl" style={{ background: "var(--brand-glow)" }} />
       <div aria-hidden className="oja-orb pointer-events-none absolute -bottom-56 -left-40 size-[30rem] rounded-full opacity-20 blur-3xl [animation-delay:-7s]" style={{ background: "var(--accent)" }} />
 
-      <div className="relative flex flex-1 flex-col px-12 py-10 xl:px-16">
+      <div className="relative flex min-h-0 flex-1 flex-col px-12 py-8 xl:px-14">
         <Link href="/" aria-label="Oja home" className="w-fit">
           <OjaLogo suffix={admin ? "HQ" : undefined} />
         </Link>
 
-        <div className="my-auto max-w-[34rem] py-10">
+        <div className="my-auto max-w-[32rem] py-6">
           {/* Dictionary entry */}
           <div className="oja-rise">
             <div className="flex items-end gap-4">
-              <h2 className="font-display text-[88px] font-extrabold leading-[0.85] tracking-tight text-ink xl:text-[104px]">
+              <h2 className="font-display text-[68px] font-extrabold leading-[0.85] tracking-tight text-ink xl:text-[80px]">
                 {admin ? "HQ" : "Ọjà"}
               </h2>
               <span className="mb-3 rounded-full border border-line bg-surface/70 px-2.5 py-1 font-mono text-[11px] text-muted backdrop-blur">
                 {admin ? "/ eych·kyoo /" : "/ aw·jah /"}
               </span>
             </div>
-            <p className="mt-4 text-[13px] font-semibold uppercase tracking-[0.2em] text-muted">
+            <p className="mt-3 text-[12px] font-semibold uppercase tracking-[0.2em] text-muted">
               noun · {admin ? "Oja by SAPOK" : "Yorùbá"}
             </p>
-            <ol className="mt-5 flex flex-col gap-3 text-[17px] leading-relaxed text-ink-2">
+            <ol className="mt-4 flex flex-col gap-2 text-[15px] leading-relaxed text-ink-2">
               {admin ? (
                 <>
                   <li className="flex gap-3"><span className="font-display font-bold text-faint">1.</span><span>The headquarters where SAPOK TECH staff run the Oja platform.</span></li>
@@ -80,11 +80,11 @@ function BrandPanel({ admin }: { admin: boolean }) {
             </ol>
           </div>
 
-          <div className="my-9 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-faint">
+          <div className="my-6 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-faint [@media(max-height:700px)]:hidden">
             <span className="h-px flex-1 bg-line" /> {admin ? "What you manage" : "What Oja does for you"} <span className="h-px flex-1 bg-line" />
           </div>
 
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-6">
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-4 [@media(max-height:700px)]:hidden">
             {features.map((f, i) => (
               <li key={f.name} className="oja-rise flex gap-3" style={{ animationDelay: `${120 + i * 90}ms` }}>
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-surface text-brand shadow-sm">
@@ -106,7 +106,7 @@ function BrandPanel({ admin }: { admin: boolean }) {
               sapoktech.xyz
             </a>
           </p>
-          {!admin && <MarketScene className="-mb-4 -mr-6 h-40 w-auto opacity-90 xl:h-48" />}
+          {!admin && <MarketScene className="-mb-3 -mr-4 h-28 w-auto opacity-90 xl:h-32 [@media(max-height:820px)]:hidden" />}
         </div>
       </div>
     </aside>
@@ -116,10 +116,10 @@ function BrandPanel({ admin }: { admin: boolean }) {
 export function AuthLayout({ title, description, children, footer, suffix }: { title: string; description?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode; suffix?: string }) {
   const admin = suffix === "HQ";
   return (
-    <div className="grid min-h-dvh bg-canvas lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <div className="grid min-h-dvh bg-canvas lg:h-dvh lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:overflow-hidden">
       <OjaSplash />
       <BrandPanel admin={admin} />
-      <div className="relative flex min-h-dvh flex-col">
+      <div className="relative flex min-h-dvh flex-col lg:h-dvh lg:min-h-0">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-64 opacity-50 [background:radial-gradient(60%_100%_at_50%_0%,var(--brand-glow),transparent)] lg:opacity-20" />
         <header className="relative flex h-16 items-center justify-between px-5 sm:px-8">
           <Link href="/" className="lg:invisible" aria-label="Oja home">
@@ -127,7 +127,7 @@ export function AuthLayout({ title, description, children, footer, suffix }: { t
           </Link>
           <ThemeToggle />
         </header>
-        <main className="relative flex flex-1 items-start justify-center px-4 pb-16 pt-2 sm:items-center sm:pt-0">
+        <main className="relative flex flex-1 items-start justify-center px-4 pb-8 pt-2 sm:items-center sm:pt-0">
           <div className="oja-rise w-full max-w-[420px]">
             {/* Phones: the same story in one line */}
             <p className="mb-5 flex items-center justify-center gap-2 text-sm text-muted lg:hidden">
@@ -140,7 +140,7 @@ export function AuthLayout({ title, description, children, footer, suffix }: { t
               <div className="mt-6">{children}</div>
             </div>
             {footer && <div className="mt-5 text-center text-sm text-muted">{footer}</div>}
-            <p className="mt-8 flex items-center justify-center gap-1.5 text-xs text-faint">
+            <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-faint">
               <ShieldCheck className="size-3.5" /> Protected sign-in · Oja by{" "}
               <a href="https://sapoktech.xyz" target="_blank" rel="noopener noreferrer" className="font-medium hover:text-brand hover:underline">
                 SAPOK TECH
