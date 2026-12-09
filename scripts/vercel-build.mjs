@@ -17,6 +17,16 @@ if (process.env.SKIP_DB_MIGRATE === "1") {
   console.log("SKIP_DB_MIGRATE=1: not applying migrations.");
 } else if (direct) {
   run("pnpm", ["exec", "prisma", "migrate", "deploy"], { ...process.env, DATABASE_URL: direct });
+  // First-deploy convenience: RUN_SEED=1 creates plans, settings and the Super Admin.
+  // The seed never overwrites existing rows or an existing admin, so re-runs are harmless.
+  // A password must be supplied so none is ever printed into build logs.
+  if (process.env.RUN_SEED === "1") {
+    if (!process.env.SEED_SUPER_ADMIN_PASSWORD) {
+      console.error("RUN_SEED=1 needs SEED_SUPER_ADMIN_PASSWORD (so no generated password is printed in build logs).");
+      process.exit(1);
+    }
+    run("pnpm", ["exec", "tsx", "prisma/seed.ts"], { ...process.env, DATABASE_URL: direct });
+  }
 } else {
   console.log("No DATABASE_URL_UNPOOLED / DIRECT_DATABASE_URL: skipping migrations (apply them with `pnpm db:deploy`).");
 }
