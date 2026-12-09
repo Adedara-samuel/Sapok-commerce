@@ -8,10 +8,11 @@ This guide covers a production deployment on `sapoktech.xyz`. Adjust the hostnam
 The repository is ready for Vercel (`vercel.json`, serverless-safe rate limits and demo sandboxes, cron
 endpoint, error logging). Do these in order:
 
-1. **Database: Neon** (Vercel → Storage → Neon, or neon.tech). Pick the region nearest the app region
-   (`vercel.json` uses `lhr1`, London, the closest Vercel region to Nigeria; choose Neon `eu-west-2`). You get two URLs:
-   - **Pooled** URL → Vercel env `DATABASE_URL`, with `&pgbouncer=true&connection_limit=1` appended.
-   - **Direct** URL → used only for migrations (step 4), never in Vercel's runtime env.
+1. **Database: Neon** (Vercel → Storage → Neon). Region **London (West)**, matching `vercel.json`'s `lhr1`.
+   Turn **Managed Better Auth off** (Oja has its own sign-in) and leave Realtime off. Vercel then sets:
+   - `DATABASE_URL`: the **pooled** URL used by the app. The app adds `pgbouncer=true` and
+     `connection_limit=1` to Neon pooled URLs automatically (`src/server/db-url.ts`), so it needs no editing.
+   - `DATABASE_URL_UNPOOLED`: the **direct** URL, used only for migrations and seeding (step 4).
 2. **Redis: Upstash** (Vercel → Storage → Upstash Redis). It adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`
    to the project. **Required**: without it, login rate limits don't hold across instances and demo
    visitors randomly lose their sandbox.
@@ -19,7 +20,8 @@ endpoint, error logging). Do these in order:
    Set the environment variables from section 3 for **Production** (and Preview if you use previews), including:
    `ROOT_DOMAIN`, `APP_HOSTS`, `APP_URL`, `STORE_PROTOCOL=https`, `ENCRYPTION_KEY`, `CRON_SECRET`,
    Paystack, Cloudinary and email settings. Preview URLs (`*.vercel.app`) are recognised as the app automatically.
-4. **Migrate and seed once**, from your machine, against the **direct** URL:
+4. **Migrate and seed once**, from your machine, against the **direct** URL (`DATABASE_URL_UNPOOLED` in
+   Vercel → Settings → Environment Variables, or Neon → Connect with pooling off):
    ```bash
    DATABASE_URL="<neon direct url>" pnpm db:deploy
    DATABASE_URL="<neon direct url>" SEED_SUPER_ADMIN_EMAIL=you@yourdomain pnpm db:seed
