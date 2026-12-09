@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { AlertTriangle, Building2, CircleAlert, Info, KeyRound, Package, Receipt, ShoppingBag, Users } from "lucide-react";
+import { AlertTriangle, Building2, CalendarCheck, CircleAlert, Info, KeyRound, LifeBuoy, Package, Plus, Receipt, ShoppingBag, Sparkles, Users } from "lucide-react";
+import { OjaMark } from "@/components/app/brand";
 import { requirePlatformUser } from "@/server/auth/platform";
 import { platformAlerts, platformOverview } from "@/server/analytics/platform";
 import { parseRange } from "@/lib/range";
@@ -16,18 +17,70 @@ const ALERT_ICON = { danger: CircleAlert, warning: AlertTriangle, info: Info } a
 const ALERT_TONE = { danger: "text-danger-strong", warning: "text-warning", info: "text-info" } as const;
 
 export default async function AdminDashboardPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
-  await requirePlatformUser();
+  const user = await requirePlatformUser();
   const range = parseRange(await searchParams, 30);
   const [o, alerts] = await Promise.all([platformOverview(range), platformAlerts()]);
   const currency = "NGN";
+  const hour = Number(new Intl.DateTimeFormat("en-NG", { hour: "numeric", hour12: false, timeZone: "Africa/Lagos" }).format(new Date()));
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const today = new Intl.DateTimeFormat("en-NG", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Lagos" }).format(new Date());
 
   return (
     <>
-      <PageHeader
-        title="Platform overview"
-        description="Subscription revenue earned by SAPOK TECH. Vendor sales are shown separately and are never counted as SAPOK revenue."
-        actions={<DateRangeFilter defaultFrom={range.fromYmd} defaultTo={range.toYmd} />}
-      />
+      {/* Oja HQ welcome band: real headline numbers + the jobs staff do most. */}
+      <section className="relative mb-6 overflow-hidden rounded-3xl bg-[#06221c] p-6 text-white shadow-lg sm:p-8">
+        <div className="mk-drift pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[radial-gradient(circle,#14b8a6_0%,transparent_65%)] opacity-60" aria-hidden />
+        <div className="mk-drift pointer-events-none absolute -bottom-32 left-1/3 size-72 rounded-full bg-[radial-gradient(circle,#f97316_0%,transparent_68%)] opacity-25 [animation-delay:-6s]" aria-hidden />
+        <div className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:22px_22px]" aria-hidden />
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-200 ring-1 ring-white/15">
+              <OjaMark className="size-4" /> Oja HQ · {today}
+            </div>
+            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              {greeting}, {user.name.split(" ")[0]}.
+            </h1>
+            <p className="mt-2 max-w-xl text-sm text-teal-50/75">Subscription revenue earned by SAPOK TECH. Vendor sales are shown separately and are never counted as SAPOK revenue.</p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {[
+                { href: "/admin/vendors/new", label: "Add a vendor", icon: Plus, primary: true },
+                { href: "/admin/demo-requests", label: "Demo requests", icon: CalendarCheck },
+                { href: "/admin/support", label: "Support", icon: LifeBuoy },
+                { href: "/admin/plans", label: "Plans & promo", icon: Sparkles },
+              ].map((a) => (
+                <Link
+                  key={a.href}
+                  href={a.href}
+                  className={
+                    a.primary
+                      ? "inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-3.5 text-sm font-semibold text-[#06221c] shadow-sm transition hover:bg-teal-50"
+                      : "inline-flex h-9 items-center gap-1.5 rounded-lg bg-white/10 px-3.5 text-sm font-medium text-white ring-1 ring-white/15 transition hover:bg-white/15"
+                  }
+                >
+                  <a.icon className="size-4" /> {a.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <dl className="grid grid-cols-3 gap-3 lg:min-w-[420px]">
+            {[
+              { k: "MRR", v: formatMoney(o.revenue.mrrMinor, currency, { compact: true }) },
+              { k: "Live stores", v: o.vendors.active.toLocaleString() },
+              { k: "On trial", v: o.licenses.trial.toLocaleString() },
+            ].map((x) => (
+              <div key={x.k} className="rounded-2xl bg-white/[0.07] px-4 py-3 ring-1 ring-white/10 backdrop-blur">
+                <dt className="text-[11px] font-medium uppercase tracking-wider text-teal-100/70">{x.k}</dt>
+                <dd className="tabular mt-1 font-display text-2xl font-bold">{x.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-display text-lg font-bold text-ink">Platform overview</h2>
+        <DateRangeFilter defaultFrom={range.fromYmd} defaultTo={range.toYmd} />
+      </div>
 
       {alerts.length > 0 && (
         <Card className="mb-6">

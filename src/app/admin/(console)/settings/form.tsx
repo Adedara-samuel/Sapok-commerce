@@ -4,7 +4,7 @@ import * as React from "react";
 import type { PlatformSettings } from "@/server/platform/settings";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/primitives";
-import { Field, Input, MoneyInput, Select, Switch, Textarea } from "@/components/ui/form";
+import { Field, Input, Select, Switch, Textarea } from "@/components/ui/form";
 import { useAction } from "@/components/app/use-action";
 import { SUPPORTED_CURRENCIES, TIMEZONES } from "@/lib/nigeria";
 import { saveSettingsAction } from "../../actions";
