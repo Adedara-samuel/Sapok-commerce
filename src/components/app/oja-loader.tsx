@@ -37,7 +37,7 @@ export function TopProgress({ className, color = "var(--brand)", tail = "#f97316
 /** Full-screen branded loader for app pages (marketing, sign-in, demo). */
 export function OjaPageLoader({ label = "Opening your market…" }: { label?: string }) {
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-canvas/95 backdrop-blur-sm" role="status" aria-live="polite">
+    <div className="oja-loader-in fixed inset-0 z-50 grid place-items-center bg-canvas/95 backdrop-blur-sm" role="status" aria-live="polite">
       <TopProgress />
       <div className="oja-rise flex flex-col items-center">
         <div className="relative">

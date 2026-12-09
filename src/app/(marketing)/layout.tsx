@@ -3,6 +3,7 @@ import { env } from "@/server/env";
 import { getPlatformSettings } from "@/server/platform/settings";
 import { OjaLogo } from "@/components/app/brand";
 import { SiteHeader } from "./site-header";
+import { OjaSplash } from "@/components/app/oja-splash";
 
 export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
   const settings = await getPlatformSettings().catch(() => null);
@@ -10,6 +11,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
   const year = new Date().getFullYear();
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
+      <OjaSplash />
       <SiteHeader demoEnabled={demoEnabled} />
       <main className="flex-1">{children}</main>
       <footer className="border-t border-line bg-surface">
