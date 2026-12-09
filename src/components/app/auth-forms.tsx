@@ -100,7 +100,7 @@ export function AuthLayout({ title, description, children, footer, suffix }: { t
             </div>
             {footer && <div className="mt-5 text-center text-sm text-muted">{footer}</div>}
             <p className="mt-8 flex items-center justify-center gap-1.5 text-xs text-faint">
-              <ShieldCheck className="size-3.5" /> Protected sign-in · Oja by SAPOK TECH
+              <ShieldCheck className="size-3.5" /> Protected sign-in · Oja by <a href="https://sapoktech.xyz" target="_blank" rel="noopener noreferrer" className="font-medium hover:text-brand hover:underline">SAPOK TECH</a>
             </p>
           </div>
         </main>

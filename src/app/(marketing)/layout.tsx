@@ -16,7 +16,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="flex flex-col gap-3">
             <OjaLogo />
-            <p className="max-w-xs text-sm text-muted">Ọjà means market. Beautiful online stores for growing Nigerian businesses. A product of SAPOK TECH.</p>
+            <p className="max-w-xs text-sm text-muted">Ọjà means market. Beautiful online stores for growing Nigerian businesses. A product of <a href="https://sapoktech.xyz" target="_blank" rel="noopener noreferrer" className="font-semibold text-ink-2 underline-offset-2 hover:text-brand hover:underline">SAPOK TECH</a>.</p>
           </div>
           <div>
             <h3 className="eyebrow mb-3">Product</h3>
@@ -51,7 +51,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
         </div>
         <div className="border-t border-line">
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-muted sm:flex-row sm:justify-between sm:px-6">
-            <span>© {year} SAPOK TECH. All rights reserved.</span>
+            <span>© {year} <a href="https://sapoktech.xyz" target="_blank" rel="noopener noreferrer" className="font-semibold text-ink-2 underline-offset-2 hover:text-brand hover:underline">SAPOK TECH</a>. All rights reserved.</span>
             <span>Payments to stores are processed by each store&apos;s own Paystack account.</span>
           </div>
         </div>

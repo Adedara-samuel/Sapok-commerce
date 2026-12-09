@@ -7,6 +7,8 @@ export const BRAND = {
   name: "Oja",
   full: "Oja by SAPOK",
   company: "SAPOK TECH",
+  website: "https://sapoktech.xyz",
+  supportEmail: "sapoktech.c@gmail.com",
   tagline: "Open your market online",
   /** Oja-flavoured names for product areas, used in page headlines. */
   areas: {
