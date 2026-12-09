@@ -9,10 +9,10 @@ import { ThemeToggle } from "@/components/app/shell";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
-  { href: "/#features", label: "Features" },
-  { href: "/#templates", label: "Templates" },
-  { href: "/#pricing", label: "Pricing" },
-  { href: "/#faq", label: "FAQ" },
+  { href: "/features", label: "Features" },
+  { href: "/templates", label: "Templates" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/faq", label: "FAQ" },
 ];
 
 export function SiteHeader({ demoEnabled }: { demoEnabled: boolean }) {

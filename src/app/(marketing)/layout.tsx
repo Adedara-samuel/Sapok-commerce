@@ -16,14 +16,14 @@ export default async function MarketingLayout({ children }: { children: React.Re
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="flex flex-col gap-3">
             <OjaLogo />
-            <p className="max-w-xs text-sm text-muted">Professional online stores for growing businesses. A product of SAPOK TECH.</p>
+            <p className="max-w-xs text-sm text-muted">Ọjà means market. Beautiful online stores for growing Nigerian businesses. A product of SAPOK TECH.</p>
           </div>
           <div>
             <h3 className="eyebrow mb-3">Product</h3>
             <ul className="flex flex-col gap-2 text-sm">
-              <li><a href="/#features" className="text-ink-2 hover:text-ink">Features</a></li>
-              <li><a href="/#templates" className="text-ink-2 hover:text-ink">Templates</a></li>
-              <li><a href="/#pricing" className="text-ink-2 hover:text-ink">Pricing</a></li>
+              <li><a href="/features" className="text-ink-2 hover:text-ink">Features</a></li>
+              <li><a href="/templates" className="text-ink-2 hover:text-ink">Templates</a></li>
+              <li><a href="/pricing" className="text-ink-2 hover:text-ink">Pricing</a></li>
               {demoEnabled && <li><a href="/demo" className="text-ink-2 hover:text-ink">Live demo</a></li>}
             </ul>
           </div>
@@ -32,7 +32,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
             <ul className="flex flex-col gap-2 text-sm">
               <li><Link href="/book-demo" className="text-ink-2 hover:text-ink">Book a demo</Link></li>
               <li><Link href="/vendor/login" className="text-ink-2 hover:text-ink">Store sign in</Link></li>
-              <li><a href="/#faq" className="text-ink-2 hover:text-ink">FAQ</a></li>
+              <li><a href="/faq" className="text-ink-2 hover:text-ink">FAQ</a></li>
             </ul>
           </div>
           <div>
