@@ -43,7 +43,7 @@ export default async function StoreEditorPage() {
 
   return (
     <>
-      <PageHeader title="Store editor" description="Design your storefront. Changes stay in your draft until you publish." />
+      <PageHeader title="Oja Studio" description="Design your storefront. Changes stay in your draft until you publish." />
       {!editable && (
         <Notice tone="warning" className="mb-4">
           Your subscription isn&apos;t active. You can look around, but saving and publishing are disabled.
