@@ -17,7 +17,9 @@ export const metadata = { title: "Live demo · Oja", description: "Explore Oja a
 export default async function DemoEntryPage() {
   if (env().DEMO_ENABLED !== "true") redirect("/");
   const { offer, active, pending, pass } = await currentDemoPass();
-  const price = formatMoney(offer.feeMinor, offer.currency);
+  // "$3 (₦4,170)": priced in dollars, charged in naira by Paystack.
+  const usd = `$${(offer.usdCents / 100).toFixed(offer.usdCents % 100 ? 2 : 0)}`;
+  const price = `${usd} (${formatMoney(offer.feeMinor, offer.currency)})`;
 
   return (
     <div className="min-h-dvh bg-canvas">

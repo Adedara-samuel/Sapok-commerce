@@ -89,15 +89,39 @@ export function SettingsForm({ initial }: { initial: PlatformSettings }) {
       <Card>
         <CardHeader title="Live demo" description="Visitors pay a one-time fee to SAPOK TECH's Paystack account to unlock the demo." />
         <CardBody className="flex flex-col gap-4">
-          <ToggleRow label="Charge for demo access" hint="When off (or the fee is ₦0), the demo is free to open." checked={s.demoPaywallEnabled} onChange={(v) => set("demoPaywallEnabled", v)} />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Access fee" htmlFor="s-demofee" error={fields.demoAccessFeeMinor} hint="For example ₦5,000 (about $3).">
-              <MoneyInput id="s-demofee" value={s.demoAccessFeeMinor} onChange={(v) => set("demoAccessFeeMinor", v ?? 0)} currency={s.defaultCurrency} disabled={!s.demoPaywallEnabled} />
+          <ToggleRow label="Charge for demo access" hint="When off (or the price is $0), the demo is free to open." checked={s.demoPaywallEnabled} onChange={(v) => set("demoPaywallEnabled", v)} />
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="Price (US dollars)" htmlFor="s-demousd" error={fields.demoAccessFeeUsdCents} hint="Shown to visitors in dollars.">
+              <Input
+                id="s-demousd"
+                type="number"
+                min={0}
+                step="0.01"
+                leading={<span className="text-sm font-semibold text-muted">$</span>}
+                value={(s.demoAccessFeeUsdCents / 100).toString()}
+                onChange={(e) => set("demoAccessFeeUsdCents", Math.max(0, Math.round((Number(e.target.value) || 0) * 100)))}
+                disabled={!s.demoPaywallEnabled}
+              />
+            </Field>
+            <Field label="Naira per $1" htmlFor="s-rate" error={fields.usdToNgnRate} hint="Update when the exchange rate moves.">
+              <Input
+                id="s-rate"
+                type="number"
+                min={1}
+                step="1"
+                leading={<span className="text-sm font-semibold text-muted">₦</span>}
+                value={String(s.usdToNgnRate)}
+                onChange={(e) => set("usdToNgnRate", Math.max(1, Number(e.target.value) || 1))}
+                disabled={!s.demoPaywallEnabled}
+              />
             </Field>
             <Field label="Access length (days)" htmlFor="s-demodays" error={fields.demoAccessDays}>
               <Input id="s-demodays" type="number" min={1} max={90} value={s.demoAccessDays} onChange={(e) => set("demoAccessDays", Math.max(1, Number(e.target.value) || 1))} disabled={!s.demoPaywallEnabled} />
             </Field>
           </div>
+          <p className="rounded-lg bg-surface-2 px-3 py-2 text-sm text-ink-2">
+            Paystack will charge <strong className="text-ink">₦{Math.round((s.demoAccessFeeUsdCents / 100) * s.usdToNgnRate).toLocaleString()}</strong> (${(s.demoAccessFeeUsdCents / 100).toFixed(2)} × ₦{s.usdToNgnRate.toLocaleString()}). Payments are collected in naira.
+          </p>
         </CardBody>
       </Card>
 
