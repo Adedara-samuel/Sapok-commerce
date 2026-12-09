@@ -1,10 +1,9 @@
 "use server";
 
 import { z } from "zod";
-import { runAction } from "@/server/http";
 import { Errors } from "@/server/errors";
 import { currentDemoPass } from "@/server/marketing/demo-pass";
-import { getDemoState, logActivity } from "@/server/demo/state";
+import { demoAction, getDemoState, logActivity } from "@/server/demo/state";
 import { demoTransition } from "@/server/demo/commerce";
 import { DEMO_IDENTITIES } from "@/server/demo/fixtures";
 import { TEMPLATE_BY_KEY } from "@/lib/themes/templates";
@@ -21,7 +20,7 @@ async function owner() {
 const who = DEMO_IDENTITIES.vendor.name;
 
 export async function demoTransitionAction(input: { orderId: string; to: OrderStatusKey; note?: string }) {
-  return runAction(async () => {
+  return demoAction(async () => {
     const s = await owner();
     demoTransition(s, String(input.orderId), input.to, input.note?.trim() || null, who);
   }, "Order updated");
@@ -34,7 +33,7 @@ const productPatch = z.object({
 });
 
 export async function demoUpdateProductAction(productId: string, raw: z.input<typeof productPatch>) {
-  return runAction(async () => {
+  return demoAction(async () => {
     const s = await owner();
     const p = s.products.find((x) => x.id === productId);
     if (!p) throw Errors.notFound("Product");
@@ -53,7 +52,7 @@ export async function demoUpdateProductAction(productId: string, raw: z.input<ty
 }
 
 export async function demoApplyTemplateAction(key: string) {
-  return runAction(async () => {
+  return demoAction(async () => {
     const s = await owner();
     const tpl = TEMPLATE_BY_KEY.get(key);
     if (!tpl) throw Errors.validation("Unknown template");

@@ -1,10 +1,9 @@
 "use server";
 
 import { z } from "zod";
-import { runAction } from "@/server/http";
 import { Errors } from "@/server/errors";
 import { currentDemoPass } from "@/server/marketing/demo-pass";
-import { getDemoState, token } from "@/server/demo/state";
+import { demoAction, getDemoState, token } from "@/server/demo/state";
 import { DEMO_IDENTITIES, DEMO_PASSWORD } from "@/server/demo/fixtures";
 import { demoAddToCart, demoCartView, demoPlaceOrder, demoQuote, demoSetCoupon, demoSetQuantity } from "@/server/demo/commerce";
 import { demoReviewData, demoReviewPage } from "@/server/demo/repo";
@@ -30,24 +29,24 @@ const shopper = async () => {
 };
 
 export async function cartAction(_site: string) {
-  return runAction(async () => demoCartView(await sandbox()));
+  return demoAction(async () => demoCartView(await sandbox()));
 }
 export async function addToCartAction(_site: string, variantId: string, quantity: number) {
-  return runAction(async () => {
+  return demoAction(async () => {
     const s = await sandbox();
     demoAddToCart(s, String(variantId), Math.floor(quantity));
     return demoCartView(s);
   });
 }
 export async function setQuantityAction(_site: string, variantId: string, quantity: number) {
-  return runAction(async () => {
+  return demoAction(async () => {
     const s = await sandbox();
     demoSetQuantity(s, String(variantId), Math.floor(quantity));
     return demoCartView(s);
   });
 }
 export async function couponAction(_site: string, code: string | null) {
-  return runAction(async () => {
+  return demoAction(async () => {
     const s = await sandbox();
     demoSetCoupon(s, code ? code.slice(0, 32) : null);
     return demoCartView(s);
@@ -55,14 +54,14 @@ export async function couponAction(_site: string, code: string | null) {
 }
 
 export async function registerAction(_site: string, _raw: { name: string; email: string; password: string; phone?: string; marketingOptIn?: boolean }) {
-  return runAction(async () => {
+  return demoAction(async () => {
     const s = await sandbox();
     // Demo: registration isn't stored; you're signed in as the demo shopper.
     s.shopperSignedIn = true;
   });
 }
 export async function loginAction(_site: string, input: { email: string; password: string }) {
-  return runAction(async () => {
+  return demoAction(async () => {
     const s = await sandbox();
     if (String(input.email).trim().toLowerCase() !== DEMO_IDENTITIES.customer.email || input.password !== DEMO_PASSWORD) {
       throw Errors.unauthenticated(`In the demo, sign in as ${DEMO_IDENTITIES.customer.email} with password ${DEMO_PASSWORD}`);
@@ -71,18 +70,18 @@ export async function loginAction(_site: string, input: { email: string; passwor
   });
 }
 export async function logoutAction() {
-  return runAction(async () => {
+  return demoAction(async () => {
     const s = await sandbox();
     s.shopperSignedIn = false;
   });
 }
 export async function requestResetAction(_site: string, _email: string) {
-  return runAction(async () => {
+  return demoAction(async () => {
     await sandbox();
   });
 }
 export async function resetPasswordAction(_input: { token: string; password: string }) {
-  return runAction(async () => {
+  return demoAction(async () => {
     throw Errors.validation("Password reset isn't available in the demo");
   });
 }
@@ -102,7 +101,7 @@ const addr = z.object({
 });
 
 export async function saveAddressAction(_site: string, id: string | null, raw: z.input<typeof addr>) {
-  return runAction(async () => {
+  return demoAction(async () => {
     const s = await shopper();
     const a = addr.parse(raw);
     const data = { label: a.label || null, recipient: a.recipient, phone: a.phone, line1: a.line1, line2: a.line2 || null, area: a.area || null, city: a.city, state: a.state, landmark: a.landmark || null, instructions: a.instructions || null, isDefault: a.isDefault || s.addresses.length === 0 };
@@ -119,13 +118,13 @@ export async function saveAddressAction(_site: string, id: string | null, raw: z
   }, "Address saved");
 }
 export async function deleteAddressAction(_site: string, id: string) {
-  return runAction(async () => {
+  return demoAction(async () => {
     const s = await shopper();
     s.addresses = s.addresses.filter((a) => a.id !== id);
   }, "Address removed");
 }
 export async function wishlistAction(_site: string, productId: string) {
-  return runAction(async () => {
+  return demoAction(async () => {
     const s = await shopper();
     const has = s.wishlist.includes(productId);
     s.wishlist = has ? s.wishlist.filter((x) => x !== productId) : [...s.wishlist, productId];
@@ -134,7 +133,7 @@ export async function wishlistAction(_site: string, productId: string) {
 }
 
 export async function quoteAction(_site: string, input: { addressId: string | null; deliveryMethodId: string | null }) {
-  return runAction(async () => {
+  return demoAction(async () => {
     const s = await shopper();
     const q = demoQuote(s, input);
     return {
@@ -145,10 +144,10 @@ export async function quoteAction(_site: string, input: { addressId: string | nu
   });
 }
 export async function placeOrderAction(_site: string, input: { addressId: string | null; deliveryMethodId: string; note: string }) {
-  return runAction(async () => demoPlaceOrder(await shopper(), input));
+  return demoAction(async () => demoPlaceOrder(await shopper(), input));
 }
 export async function retryPaymentAction(_site: string, orderNumber: string) {
-  return runAction(async () => {
+  return demoAction(async () => {
     const s = await shopper();
     const o = s.orders.find((x) => x.orderNumber === orderNumber && x.status === "PENDING_PAYMENT");
     if (!o) throw Errors.conflict("This order no longer needs payment");
@@ -156,7 +155,7 @@ export async function retryPaymentAction(_site: string, orderNumber: string) {
   });
 }
 export async function newsletterAction(_site: string, email: string) {
-  return runAction(async () => {
+  return demoAction(async () => {
     await sandbox();
     z.string().trim().email("Enter a valid email").parse(email);
   }, "Thanks for subscribing! (demo)");
@@ -167,7 +166,7 @@ export async function newsletterAction(_site: string, email: string) {
 const DEMO_SHOPPER_ID = "c-chioma";
 
 export async function reviewStatusAction(_site: string, productId: string) {
-  return runAction(async (): Promise<ReviewEligibility> => {
+  return demoAction(async (): Promise<ReviewEligibility> => {
     const s = await sandbox();
     if (!s.shopperSignedIn) return { status: "signed_out" };
     const mine = s.reviews.find((r) => r.productId === productId && r.customerId === DEMO_SHOPPER_ID);
@@ -184,7 +183,7 @@ const demoReviewInput = z.object({
 });
 
 export async function submitReviewAction(_site: string, productId: string, input: { rating: number; title?: string; body: string }) {
-  return runAction(async () => {
+  return demoAction(async () => {
     const s = await shopper();
     const v = demoReviewInput.parse(input);
     const delivered = s.orders.some((o) => o.customerId === DEMO_SHOPPER_ID && o.status === "DELIVERED" && o.items.some((i) => i.productId === productId));
@@ -200,5 +199,5 @@ export async function submitReviewAction(_site: string, productId: string, input
 }
 
 export async function reviewsAction(_site: string, productId: string, page: number) {
-  return runAction(async () => demoReviewPage(await sandbox(), String(productId), Math.max(1, Math.floor(page))));
+  return demoAction(async () => demoReviewPage(await sandbox(), String(productId), Math.max(1, Math.floor(page))));
 }
