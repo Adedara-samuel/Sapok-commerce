@@ -16,7 +16,7 @@ export function demoStoreContext(s: DemoState): StoreContext {
     store: {
       name: "SAPOK FASHION",
       tagline: "Contemporary African fashion, made in Lagos.",
-      description: "SAPOK FASHION is a sample store used to demonstrate SAPOK COMMERCE.",
+      description: "SAPOK FASHION is a sample store used to demonstrate Oja.",
       logoUrl: null,
       faviconUrl: null,
       currency: "NGN",
@@ -29,7 +29,7 @@ export function demoStoreContext(s: DemoState): StoreContext {
       socialLinks: {},
       businessHours: [],
       policies: {
-        about: "SAPOK FASHION is a fictional brand created to demonstrate SAPOK COMMERCE. Products, orders and customers here are sample data.",
+        about: "SAPOK FASHION is a fictional brand created to demonstrate Oja. Products, orders and customers here are sample data.",
         shipping: "Lagos deliveries take 1–2 days (₦2,500, free over ₦100,000). Other states take 3–5 days (₦4,500). Store pickup is free.",
         returns: "Unworn items can be returned within 14 days for an exchange or refund.",
         faq: [

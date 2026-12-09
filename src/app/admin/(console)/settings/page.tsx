@@ -23,7 +23,7 @@ export default async function SettingsPage() {
   ];
   return (
     <>
-      <PageHeader title="Platform settings" description="Business rules for SAPOK COMMERCE. Secrets live only in server environment variables and are never shown here." />
+      <PageHeader title="Platform settings" description="Business rules for Oja. Secrets live only in server environment variables and are never shown here." />
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
         <SettingsForm initial={settings} />
         <div className="flex flex-col gap-6">

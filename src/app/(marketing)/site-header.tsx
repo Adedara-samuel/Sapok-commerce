@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SapokLogo } from "@/components/app/brand";
+import { OjaLogo } from "@/components/app/brand";
 import { ThemeToggle } from "@/components/app/shell";
 import { cn } from "@/lib/utils";
 
@@ -33,8 +33,8 @@ export function SiteHeader({ demoEnabled }: { demoEnabled: boolean }) {
           scrolled || open ? "border-line bg-surface/85 shadow-md backdrop-blur-xl" : "border-transparent bg-transparent",
         )}
       >
-        <Link href="/" aria-label="SAPOK COMMERCE home">
-          <SapokLogo />
+        <Link href="/" aria-label="Oja home">
+          <OjaLogo />
         </Link>
         <nav className="hidden flex-1 items-center gap-1 md:flex" aria-label="Main">
           {LINKS.map((l) => (

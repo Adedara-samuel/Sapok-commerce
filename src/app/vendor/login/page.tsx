@@ -5,7 +5,7 @@ import { AuthLayout, LoginForm } from "@/components/app/auth-forms";
 import { Notice } from "@/components/ui/primitives";
 import { vendorLoginAction } from "../actions";
 
-export const metadata: Metadata = { title: "Vendor sign in · SAPOK COMMERCE", robots: { index: false } };
+export const metadata: Metadata = { title: "Vendor sign in · Oja", robots: { index: false } };
 
 export default async function VendorLoginPage({ searchParams }: { searchParams: Promise<{ reset?: string }> }) {
   if (await getVendorContext()) redirect("/vendor");

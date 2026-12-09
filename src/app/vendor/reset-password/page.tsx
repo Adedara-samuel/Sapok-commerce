@@ -5,7 +5,7 @@ import { Notice } from "@/components/ui/primitives";
 import { peekToken } from "@/server/auth/tokens";
 import { vendorResetPasswordAction } from "../actions";
 
-export const metadata: Metadata = { title: "Choose a new password · SAPOK COMMERCE", robots: { index: false } };
+export const metadata: Metadata = { title: "Choose a new password · Oja", robots: { index: false } };
 
 export default async function VendorResetPasswordPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
   const { token = "" } = await searchParams;

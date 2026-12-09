@@ -1,11 +1,11 @@
 /** Default email templates. Placeholders are {{name}}; values are HTML-escaped at render time. */
 export const TEMPLATES = {
   vendor_invitation: {
-    subject: "You're invited to run {{storeName}} on SAPOK COMMERCE",
+    subject: "You're invited to run {{storeName}} on Oja",
     body: "Hello {{ownerName}},\n\nSAPOK TECH has created an online store for {{storeName}}. Your store address is {{storeUrl}}.\n\nActivate your account to set your password and start setting up your store. This invitation expires in {{expiresHours}} hours.",
   },
   staff_invitation: {
-    subject: "Join {{storeName}} on SAPOK COMMERCE",
+    subject: "Join {{storeName}} on Oja",
     body: "Hello {{name}},\n\n{{inviter}} has invited you to help manage {{storeName}} as {{roleName}}.\n\nAccept the invitation to create your password. This link expires in {{expiresHours}} hours.",
   },
   password_reset: {
@@ -29,19 +29,19 @@ export const TEMPLATES = {
     body: "{{name}} ({{email}}, {{phone}}) from {{businessName}} ({{category}}) asked for a demo.\n\nPreferred time: {{preferred}}\nExpected monthly orders: {{monthlyOrders}}\n\n{{message}}",
   },
   demo_request_received: {
-    subject: "We received your SAPOK COMMERCE demo request",
-    body: "Hello {{name}},\n\nThanks for your interest in SAPOK COMMERCE. A member of the SAPOK TECH team will contact you within one business day to confirm your demo{{preferredLine}}.\n\nIn the meantime you can explore the live demo store at any time.",
+    subject: "We received your Oja demo request",
+    body: "Hello {{name}},\n\nThanks for your interest in Oja. A member of the SAPOK TECH team will contact you within one business day to confirm your demo{{preferredLine}}.\n\nIn the meantime you can explore the live demo store at any time.",
   },
   demo_pass_paid: {
-    subject: "Your SAPOK COMMERCE live demo is unlocked",
-    body: "Hello {{name}},\n\nThanks for your payment of {{amount}}. Your access to the SAPOK COMMERCE live demo is active until {{until}}.\n\nExplore the demo as a store owner, a SAPOK administrator and a shopper. When you're ready for your own store, reply to this email or book a demo with our team.\n\nPayment reference: {{reference}}",
+    subject: "Your Oja live demo is unlocked",
+    body: "Hello {{name}},\n\nThanks for your payment of {{amount}}. Your access to the Oja live demo is active until {{until}}.\n\nExplore the demo as a store owner, a SAPOK administrator and a shopper. When you're ready for your own store, reply to this email or book a demo with our team.\n\nPayment reference: {{reference}}",
   },
   subscription_payment: {
     subject: "Payment received — {{planName}}",
     body: "Hello {{ownerName}},\n\nWe received your payment of {{amount}} for the {{planName}} plan ({{interval}}). Your license is active until {{periodEnd}}.\n\nReceipt: {{receiptNumber}}",
   },
   subscription_reminder: {
-    subject: "Your SAPOK COMMERCE plan renews in {{days}} days",
+    subject: "Your Oja plan renews in {{days}} days",
     body: "Hello {{ownerName}},\n\nYour {{planName}} plan for {{storeName}} expires on {{periodEnd}}. Renew from your billing page to keep your store online.",
   },
   subscription_failed: {

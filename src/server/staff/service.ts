@@ -24,7 +24,7 @@ export async function inviteStaff(ctx: VendorCtx, raw: z.input<typeof inviteInpu
   const role = await db.vendorRole.findFirst({ where: { id: input.roleId, tenantId } });
   if (!role) throw Errors.validation("Choose a role");
   if (role.key === "owner") throw Errors.validation("There can only be one store owner");
-  if (await db.vendorUser.findUnique({ where: { email: input.email } })) throw Errors.validation("This email already has a SAPOK COMMERCE vendor account", { fields: { email: "Already in use" } });
+  if (await db.vendorUser.findUnique({ where: { email: input.email } })) throw Errors.validation("This email already has a Oja vendor account", { fields: { email: "Already in use" } });
   const user = await db.vendorUser.create({ data: { tenantId, email: input.email, name: input.name, roleId: role.id, status: "INVITED" } });
   const { token, expiresHours } = await issueToken({ purpose: "STAFF_INVITATION", realm: "VENDOR", subjectId: user.id, tenantId });
   const url = `${env().APP_URL}/vendor/accept-invitation?token=${token}`;

@@ -1,7 +1,7 @@
 /**
  * Pure hostname classification, shared by the edge proxy and server code.
  *
- *   app host(s)              → SAPOK COMMERCE app (marketing, /admin, /vendor, /demo)
+ *   app host(s)              → Oja app (marketing, /admin, /vendor, /demo)
  *   demo host                → isolated demo
  *   <label>.<ROOT_DOMAIN>    → vendor storefront by subdomain label
  *   anything else            → candidate custom domain (resolved against TenantDomain)

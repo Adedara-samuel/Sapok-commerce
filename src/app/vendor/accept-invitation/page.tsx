@@ -5,7 +5,7 @@ import { Notice } from "@/components/ui/primitives";
 import { describeVendorInvitation } from "@/server/auth/accounts";
 import { acceptInvitationAction } from "../actions";
 
-export const metadata: Metadata = { title: "Activate your account · SAPOK COMMERCE", robots: { index: false } };
+export const metadata: Metadata = { title: "Activate your account · Oja", robots: { index: false } };
 
 export default async function AcceptInvitationPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
   const { token = "" } = await searchParams;

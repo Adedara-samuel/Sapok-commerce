@@ -8,7 +8,7 @@ import { LICENSE_LABEL } from "@/lib/licensing";
 import { formatDate } from "@/lib/utils";
 import { vendorLogoutAction } from "../actions";
 
-export const metadata: Metadata = { title: { default: "Dashboard", template: "%s · SAPOK COMMERCE" }, robots: { index: false } };
+export const metadata: Metadata = { title: { default: "Dashboard", template: "%s · Oja" }, robots: { index: false } };
 
 function Banner({ tone, children }: { tone: "warning" | "danger" | "info"; children: React.ReactNode }) {
   const cls = { warning: "bg-warning-soft text-warning border-warning/30", danger: "bg-danger-soft text-danger-strong border-danger-strong/25", info: "bg-info-soft text-info border-info/25" }[tone];

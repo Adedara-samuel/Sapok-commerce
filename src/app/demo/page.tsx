@@ -6,13 +6,13 @@ import { currentDemoPass } from "@/server/marketing/demo-pass";
 import { DEMO_IDENTITIES, DEMO_PASSWORD } from "@/server/demo/fixtures";
 import { formatMoney } from "@/lib/money";
 import { formatDate } from "@/lib/utils";
-import { SapokLogo } from "@/components/app/brand";
+import { OjaLogo } from "@/components/app/brand";
 import { ThemeToggle } from "@/components/app/shell";
 import { Card, CardBody, Notice } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { RolePicker, UnlockForm } from "./entry";
 
-export const metadata = { title: "Live demo · SAPOK COMMERCE", description: "Explore SAPOK COMMERCE as a store owner and as a shopper." };
+export const metadata = { title: "Live demo · Oja", description: "Explore Oja as a store owner and as a shopper." };
 
 export default async function DemoEntryPage() {
   if (env().DEMO_ENABLED !== "true") redirect("/");
@@ -23,7 +23,7 @@ export default async function DemoEntryPage() {
     <div className="min-h-dvh bg-canvas">
       <header className="flex h-16 items-center justify-between border-b border-line bg-surface px-4 sm:px-8">
         <Link href="/">
-          <SapokLogo suffix="Live demo" />
+          <OjaLogo suffix="Live demo" />
         </Link>
         <div className="flex items-center gap-2">
           <ThemeToggle />
@@ -37,7 +37,7 @@ export default async function DemoEntryPage() {
           <div className="mx-auto mb-4 inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-3 py-1 text-xs font-semibold text-warning">
             <FlaskConical className="size-3.5" /> DEMO MODE · sample data, simulated payments
           </div>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Try SAPOK COMMERCE with a real store</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Try Oja with a real store</h1>
           <p className="mt-3 text-ink-2">
             Step into SAPOK FASHION, a sample Lagos fashion brand. Run it as the store owner and shop it as a customer. Everything you do stays in your own private sandbox.
           </p>

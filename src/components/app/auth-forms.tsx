@@ -8,7 +8,7 @@ import type { ActionResult } from "@/server/http";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 import { Notice } from "@/components/ui/primitives";
-import { SapokLogo } from "./brand";
+import { OjaLogo } from "./brand";
 import { ThemeToggle } from "./shell";
 
 export function AuthLayout({ title, description, children, footer, suffix }: { title: string; description?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode; suffix?: string }) {
@@ -20,7 +20,7 @@ export function AuthLayout({ title, description, children, footer, suffix }: { t
       />
       <header className="relative flex h-16 items-center justify-between px-5 sm:px-8">
         <Link href="/">
-          <SapokLogo suffix={suffix} />
+          <OjaLogo suffix={suffix} />
         </Link>
         <ThemeToggle />
       </header>

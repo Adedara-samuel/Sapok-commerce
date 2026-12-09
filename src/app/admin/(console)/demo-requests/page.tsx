@@ -21,7 +21,7 @@ export default async function DemoRequestsPage({ searchParams }: { searchParams:
 
   return (
     <>
-      <PageHeader title="Demo requests" description="Businesses that asked for a demo on the SAPOK COMMERCE website." />
+      <PageHeader title="Demo requests" description="Businesses that asked for a demo on the Oja website." />
       <Card>
         <FilterBar>
           <SelectFilter

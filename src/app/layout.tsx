@@ -8,9 +8,9 @@ const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", displa
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "SAPOK COMMERCE — Everything your business needs to sell online", template: "%s · SAPOK COMMERCE" },
-  description: "SAPOK COMMERCE gives every business a professional online store, with products, orders, payments, delivery and a beautiful storefront — by SAPOK TECH.",
-  applicationName: "SAPOK COMMERCE",
+  title: { default: "Oja by SAPOK — Open your market online", template: "%s · Oja" },
+  description: "Oja gives every business a professional online store, with products, orders, payments, delivery and a beautiful storefront — by SAPOK TECH.",
+  applicationName: "Oja",
 };
 
 export const viewport: Viewport = {

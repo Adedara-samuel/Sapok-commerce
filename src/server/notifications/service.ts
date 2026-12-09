@@ -41,7 +41,7 @@ function layoutHtml(subject: string, bodyText: string, brand: string, cta?: { la
   const button = cta
     ? `<p style="margin:24px 0"><a href="${escapeHtml(cta.url)}" style="background:#0b7a63;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600">${escapeHtml(cta.label)}</a></p><p style="font-size:12px;color:#6b7280">Or paste this link into your browser:<br>${escapeHtml(cta.url)}</p>`
     : "";
-  return `<!doctype html><html><body style="margin:0;background:#f4f6f5;font-family:Inter,Segoe UI,Arial,sans-serif;color:#111827"><div style="max-width:560px;margin:32px auto;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:32px"><div style="font-weight:700;letter-spacing:.04em;margin-bottom:24px">${escapeHtml(brand)}</div><h1 style="font-size:20px;margin:0 0 16px">${escapeHtml(subject)}</h1>${paragraphs}${button}<hr style="border:none;border-top:1px solid #e5e7eb;margin:28px 0 12px"><div style="font-size:12px;color:#6b7280">Powered by SAPOK COMMERCE · a SAPOK TECH product</div></div></body></html>`;
+  return `<!doctype html><html><body style="margin:0;background:#f4f6f5;font-family:Inter,Segoe UI,Arial,sans-serif;color:#111827"><div style="max-width:560px;margin:32px auto;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:32px"><div style="font-weight:700;letter-spacing:.04em;margin-bottom:24px">${escapeHtml(brand)}</div><h1 style="font-size:20px;margin:0 0 16px">${escapeHtml(subject)}</h1>${paragraphs}${button}<hr style="border:none;border-top:1px solid #e5e7eb;margin:28px 0 12px"><div style="font-size:12px;color:#6b7280">Powered by Oja · a SAPOK TECH product</div></div></body></html>`;
 }
 
 export async function notify(opts: {
@@ -81,7 +81,7 @@ export async function notify(opts: {
       to: opts.to,
       subject,
       text: opts.cta ? `${body}\n\n${opts.cta.label}: ${opts.cta.url}` : body,
-      html: layoutHtml(subject, body, opts.brand ?? "SAPOK COMMERCE", opts.cta),
+      html: layoutHtml(subject, body, opts.brand ?? "Oja by SAPOK", opts.cta),
     });
     await db.notification.update({ where: { id: record.id }, data: { status: "SENT", sentAt: new Date(), providerRef: info.messageId } });
     return { delivered: true as const, id: record.id };

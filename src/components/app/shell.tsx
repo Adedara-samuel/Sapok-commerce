@@ -41,7 +41,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ui/primitives";
 import { Dropdown, DropdownContent, DropdownItem, DropdownLabel, DropdownSeparator, DropdownTrigger } from "@/components/ui/overlay";
-import { SapokLogo } from "./brand";
+import { OjaLogo } from "./brand";
 
 type NavItem = { href: string; label: string; icon: LucideIcon; perm?: string; exact?: boolean };
 type NavGroup = { label?: string; items: NavItem[] };
@@ -174,7 +174,7 @@ export function AppShell({
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-surface lg:flex">
         <div className="flex h-14 items-center px-5">
           <Link href={base || "/"}>
-            <SapokLogo suffix={area === "admin" ? "Admin" : undefined} />
+            <OjaLogo suffix={area === "admin" ? "Admin" : undefined} />
           </Link>
         </div>
         {nav}
@@ -186,7 +186,7 @@ export function AppShell({
           <button className="absolute inset-0 bg-ink/40" aria-label="Close navigation" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-surface shadow-lg animate-slide-in-left">
             <div className="flex h-14 items-center justify-between px-5">
-              <SapokLogo suffix={area === "admin" ? "Admin" : undefined} />
+              <OjaLogo suffix={area === "admin" ? "Admin" : undefined} />
               <button onClick={() => setOpen(false)} className="grid size-8 place-items-center rounded-md text-muted hover:bg-surface-2" aria-label="Close navigation">
                 <X className="size-4" />
               </button>

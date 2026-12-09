@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { env } from "@/server/env";
 import { getPlatformSettings } from "@/server/platform/settings";
-import { SapokLogo } from "@/components/app/brand";
+import { OjaLogo } from "@/components/app/brand";
 import { SiteHeader } from "./site-header";
 
 export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
@@ -15,7 +15,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
       <footer className="border-t border-line bg-surface">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="flex flex-col gap-3">
-            <SapokLogo />
+            <OjaLogo />
             <p className="max-w-xs text-sm text-muted">Professional online stores for growing businesses. A product of SAPOK TECH.</p>
           </div>
           <div>

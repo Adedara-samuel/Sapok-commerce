@@ -34,7 +34,7 @@ export default async function VendorsPage({ searchParams }: { searchParams: Prom
     <>
       <PageHeader
         title="Vendors"
-        description="Every store on SAPOK COMMERCE. Vendors are created by SAPOK staff after onboarding."
+        description="Every store on Oja. Vendors are created by SAPOK staff after onboarding."
         actions={
           <Button asChild>
             <Link href="/admin/vendors/new">

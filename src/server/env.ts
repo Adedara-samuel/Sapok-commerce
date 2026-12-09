@@ -30,7 +30,7 @@ const schema = z.object({
   SMTP_USER: z.string().optional().default(""),
   SMTP_PASSWORD: z.string().optional().default(""),
   SMTP_SECURE: z.string().default("false"),
-  EMAIL_FROM: z.string().default("SAPOK COMMERCE <no-reply@sapoktech.xyz>"),
+  EMAIL_FROM: z.string().default("Oja by SAPOK <no-reply@sapoktech.xyz>"),
   /** Inbox for internal alerts (e.g. demo requests). Falls back to the platform support email. */
   NOTIFY_EMAIL: z.string().optional().default(""),
   WHATSAPP_PROVIDER: z.string().optional().default(""),

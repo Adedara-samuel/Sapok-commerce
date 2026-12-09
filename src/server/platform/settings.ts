@@ -4,7 +4,7 @@ import { db } from "../db";
 
 /** Non-secret platform settings stored in PlatformSetting rows. Secrets stay in environment variables. */
 export const platformSettingsSchema = z.object({
-  platformName: z.string().min(2).max(60).default("SAPOK COMMERCE"),
+  platformName: z.string().min(2).max(60).default("Oja by SAPOK"),
   platformLogoUrl: z.string().max(500).default(""),
   supportEmail: z.string().email().or(z.literal("")).default("support@sapoktech.xyz"),
   defaultCurrency: z.string().length(3).default("NGN"),

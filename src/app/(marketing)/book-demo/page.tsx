@@ -4,7 +4,7 @@ import { db } from "@/server/db";
 import { Card, CardBody } from "@/components/ui/primitives";
 import { BookDemoForm } from "./form";
 
-export const metadata = { title: "Book a demo", description: "See SAPOK COMMERCE in action. Book a free 30-minute demo with the SAPOK TECH team." };
+export const metadata = { title: "Book a demo", description: "See Oja in action. Book a free 30-minute demo with the SAPOK TECH team." };
 
 export default async function BookDemoPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
   const { plan } = await searchParams;
@@ -14,7 +14,7 @@ export default async function BookDemoPage({ searchParams }: { searchParams: Pro
       <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.4fr]">
         <div>
           <div className="eyebrow text-brand">Book a demo</div>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">See SAPOK COMMERCE in action</h1>
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">See Oja in action</h1>
           <p className="mt-3 text-ink-2">A free 30-minute call with our team. Bring your questions; we&apos;ll bring your future store.</p>
           <ul className="mt-8 flex flex-col gap-4">
             {[

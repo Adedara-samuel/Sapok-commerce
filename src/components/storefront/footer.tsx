@@ -89,7 +89,7 @@ export function StoreFooter({ ctx, categories }: { ctx: StoreContext; categories
           <span>
             Powered by{" "}
             <a href="https://sapoktech.xyz" target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline">
-              SAPOK COMMERCE
+              Oja
             </a>
           </span>
         </div>

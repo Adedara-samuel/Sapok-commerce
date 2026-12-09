@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AuthLayout, RequestResetForm } from "@/components/app/auth-forms";
 import { vendorRequestResetAction } from "../actions";
 
-export const metadata: Metadata = { title: "Reset password · SAPOK COMMERCE", robots: { index: false } };
+export const metadata: Metadata = { title: "Reset password · Oja", robots: { index: false } };
 
 export default function VendorForgotPasswordPage() {
   return (
