@@ -12,6 +12,11 @@ function run(cmd, args, env = process.env) {
   if (r.status !== 0) process.exit(r.status ?? 1);
 }
 
+// Always regenerate the Prisma client from the current schema first. Vercel restores a
+// cached node_modules, and the install step can skip `postinstall`, which would leave a
+// client generated from an older schema (new columns/models then fail type checking).
+run("pnpm", ["exec", "prisma", "generate"]);
+
 const direct = process.env.DATABASE_URL_UNPOOLED || process.env.DIRECT_DATABASE_URL;
 if (process.env.SKIP_DB_MIGRATE === "1") {
   console.log("SKIP_DB_MIGRATE=1: not applying migrations.");
