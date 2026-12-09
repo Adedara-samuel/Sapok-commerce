@@ -427,6 +427,8 @@ model Store {
   seoTitle        String?
   seoDescription  String?
   isOnline        Boolean  @default(true)  // vendor-controlled availability
+  /// Vendor switch for WhatsApp order updates to shoppers (also needs the plan feature)
+  whatsappUpdates Boolean  @default(true)
   offlineMessage  String?
   taxRateBps      Int      @default(0)     // basis points, e.g. 750 = 7.5% VAT
   taxInclusive    Boolean  @default(false)
@@ -952,6 +954,10 @@ model Order {
   paidAt            DateTime?
   deliveredAt       DateTime?
   reservationExpiresAt DateTime?
+  /// Shopper agreed at checkout to receive order updates on WhatsApp
+  whatsappOptIn     Boolean        @default(false)
+  /// E.164 number for those updates (e.g. 2348031234567), captured with the consent
+  whatsappPhone     String?
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
 
@@ -1207,6 +1213,13 @@ model Notification {
 
   @@index([tenantId, createdAt])
   @@index([audience, createdAt])
+  @@index([providerRef])
+}
+
+/// Numbers that replied STOP to WhatsApp messages; never message them again.
+model WhatsappOptOut {
+  phone     String   @id
+  createdAt DateTime @default(now())
 }
 
 enum TicketStatus {
