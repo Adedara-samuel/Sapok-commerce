@@ -123,6 +123,13 @@ export async function placeOrder(
 ) {
   const input = checkoutInput.parse(raw);
   const gateway = opts.gateway ?? (await storeGateway(tenantId));
+  // Release this store's lapsed holds first, so stock held by abandoned checkouts
+  // is available even when the scheduled job runs rarely (e.g. daily on Vercel Hobby).
+  try {
+    await expireUnpaidOrders(new Date(), { tenantId, take: 10 });
+  } catch {
+    /* best effort: never block a checkout on housekeeping */
+  }
   const q = await buildQuote(tenantId, customer.id, { addressId: input.addressId, deliveryMethodId: input.deliveryMethodId });
   if (q.issues.length) throw Errors.conflict(`Some items need attention: ${q.issues.map((i) => `${i.productName} (${i.issue})`).join(", ")}`);
   if (!q.method) throw Errors.validation("Choose a delivery option");
@@ -288,8 +295,8 @@ export async function applyVerifiedOrderPayment(tenantId: string, paymentId: str
 }
 
 /** Job: cancel unpaid orders whose reservation window has passed and release their stock. */
-export async function expireUnpaidOrders(now = new Date()) {
-  const due = await db.order.findMany({ where: { status: "PENDING_PAYMENT", reservationExpiresAt: { lt: now } }, take: 200 });
+export async function expireUnpaidOrders(now = new Date(), scope: { tenantId?: string; take?: number } = {}) {
+  const due = await db.order.findMany({ where: { status: "PENDING_PAYMENT", reservationExpiresAt: { lt: now }, ...(scope.tenantId ? { tenantId: scope.tenantId } : {}) }, take: scope.take ?? 200 });
   for (const o of due) {
     // Re-verify any pending payment first: a customer who just paid must not be cancelled.
     const pending = await db.payment.findMany({ where: { orderId: o.id, status: "PENDING" } });
