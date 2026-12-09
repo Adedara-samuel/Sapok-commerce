@@ -1,7 +1,50 @@
 # Deploying SAPOK COMMERCE
 
 This guide covers a production deployment on `sapoktech.xyz`. Adjust the hostnames to suit your setup.
-The go-live checklist is at the end.
+**Deploying to Vercel? Start with the next section.** The go-live checklist is at the end.
+
+## 0. Vercel quick start
+
+The repository is ready for Vercel (`vercel.json`, serverless-safe rate limits and demo sandboxes, cron
+endpoint, error logging). Do these in order:
+
+1. **Database: Neon** (Vercel → Storage → Neon, or neon.tech). Pick the region nearest the app region
+   (`vercel.json` uses `lhr1`, London, the closest Vercel region to Nigeria; choose Neon `eu-west-2`). You get two URLs:
+   - **Pooled** URL → Vercel env `DATABASE_URL`, with `&pgbouncer=true&connection_limit=1` appended.
+   - **Direct** URL → used only for migrations (step 4), never in Vercel's runtime env.
+2. **Redis: Upstash** (Vercel → Storage → Upstash Redis). It adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`
+   to the project. **Required**: without it, login rate limits don't hold across instances and demo
+   visitors randomly lose their sandbox.
+3. **Import the repo** in Vercel (framework: Next.js; install and build commands come from `vercel.json`).
+   Set the environment variables from section 3 for **Production** (and Preview if you use previews), including:
+   `ROOT_DOMAIN`, `APP_HOSTS`, `APP_URL`, `STORE_PROTOCOL=https`, `ENCRYPTION_KEY`, `CRON_SECRET`,
+   Paystack, Cloudinary and email settings. Preview URLs (`*.vercel.app`) are recognised as the app automatically.
+4. **Migrate and seed once**, from your machine, against the **direct** URL:
+   ```bash
+   DATABASE_URL="<neon direct url>" pnpm db:deploy
+   DATABASE_URL="<neon direct url>" SEED_SUPER_ADMIN_EMAIL=you@yourdomain pnpm db:seed
+   ```
+   After that, the **Database migrations** GitHub workflow applies new migrations on every push to `main`
+   (add the `DIRECT_DATABASE_URL` repository secret).
+5. **Domains** (Vercel → Project → Domains): add `commerce.sapoktech.xyz`, `sapoktech.xyz` and
+   **`*.sapoktech.xyz`**. Vercel issues wildcard certificates only when the domain uses **Vercel's
+   nameservers**, so move the domain's nameservers to Vercel (or keep your DNS and proxy the wildcard
+   through Cloudflare, section 2).
+6. **Background jobs.** `vercel.json` schedules `/api/jobs/run` daily (the most Vercel Hobby allows) and Vercel
+   sends `CRON_SECRET` automatically. For the recommended 5–10 minute cadence on any plan, enable the
+   **Background jobs** GitHub workflow (repository secrets `APP_URL` and `CRON_SECRET`), or on Vercel Pro change
+   the schedule in `vercel.json` to `*/5 * * * *`. Checkout also releases a store's expired stock holds on its own.
+7. **Alerts.** Server errors are logged as JSON lines (Vercel → Logs; filter `server.unhandled_error`). Set
+   `ERROR_WEBHOOK_URL` to a Slack/Discord/Better Stack incoming webhook to be alerted on each error.
+8. **CI.** The **CI** workflow runs the type check, unit tests, integration tests (disposable Postgres) and a
+   production build on every push and pull request. Protect `main` so it must pass.
+9. **Check it:** Admin → Settings shows which integrations are configured; then work through section 8.
+
+Vercel-specific notes:
+- Uploads go straight to Cloudinary (the serverless filesystem is never written).
+- Email uses SMTP; port 587 works on Vercel. Prefer a transactional provider (Resend, Postmark, SES,
+  Brevo) over Gmail, which caps daily sends and often lands in spam.
+- Payment webhooks have a 30 s limit and jobs 60 s (`maxDuration` in the route files).
 
 ## 1. Hosts and DNS
 
@@ -10,7 +53,7 @@ The go-live checklist is at the end.
 | `commerce.sapoktech.xyz` | App host: marketing site, `/admin`, `/vendor`, `/api/*` | A/AAAA or CNAME to the app |
 | `demo.sapoktech.xyz` (optional) | Live demo; `/demo` on the app host also works | Same target |
 | `*.sapoktech.xyz` | Every vendor storefront (`<store>.sapoktech.xyz`) | **Wildcard** record to the same target |
-| Vendor custom domains | Storefronts on a vendor's own domain | The vendor adds a CNAME to your app. The proxy already resolves any host listed in the `TenantDomain` table, but there is no screen to add or verify domains yet: insert the row by hand after checking DNS, and issue its certificate |
+| Vendor custom domains | Not yet available (shown as "coming soon" on plans) | The proxy already resolves hosts listed in `TenantDomain`, but there is no screen to add or verify domains, and on Vercel each domain must also be added to the project |
 
 One app instance serves every host. `src/proxy.ts` reads the `Host` header and routes the request.
 That means your load balancer or reverse proxy must **pass the original Host header through**, and it must not
@@ -45,9 +88,11 @@ file. The Docker image excludes `.env*` from its build context, so secrets are s
 | `CLOUDINARY_*` | For uploads. Without them, vendors can still paste https image URLs |
 | `SMTP_*`, `EMAIL_FROM`, `NOTIFY_EMAIL` | Transactional email. Without them, emails are recorded as `SKIPPED` and not sent |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional shopper Google sign-in (section 5) |
-| `JOBS_SECRET` | Long random string for the scheduler (section 6) |
+| `CRON_SECRET` / `JOBS_SECRET` | Long random strings for the scheduler (section 6). Vercel Cron sends `CRON_SECRET` |
 | `DEMO_ENABLED` | `true` or `false` |
-| `REDIS_URL` | Reserved. Rate limits are currently kept in each instance's memory, so with several instances they apply per instance |
+| `KV_REST_API_URL` / `KV_REST_API_TOKEN` | Upstash Redis REST credentials. Shared rate limits and demo sandboxes. **Required with more than one instance (always on Vercel)** |
+| `DEMO_KV_REST_API_URL` / `DEMO_KV_REST_API_TOKEN` | Optional separate Redis just for demo sandboxes |
+| `ERROR_WEBHOOK_URL` | Optional incoming webhook for instant error alerts |
 
 Never set `TEST_DATABASE_URL` in production.
 
@@ -88,8 +133,10 @@ re-verifies with Paystack, and each payment is confirmed at most once.
 Call the jobs endpoint every 5 minutes from any scheduler (cron, GitHub Actions, a hosted cron service):
 
 ```bash
-curl -fsS -X POST -H "Authorization: Bearer $JOBS_SECRET" https://commerce.sapoktech.xyz/api/jobs/run
+curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://commerce.sapoktech.xyz/api/jobs/run
 ```
+
+On Vercel: see section 0, step 6 (Vercel Cron plus the included GitHub Actions workflow).
 
 It cancels expired unpaid orders and releases their stock, moves licenses into grace or expiry, sends renewal
 reminders, reconciles pending subscription payments and charges renewals. The jobs are idempotent, so a
@@ -106,8 +153,8 @@ docker run -d --env-file /secure/path/sapok.env -p 3000:3000 sapok-commerce
 ```
 
 On start, the container runs `prisma migrate deploy` and then `next start`. To run several replicas,
-run migrations as a separate release step instead. Note that rate limits are per replica until a shared
-(Redis) store is added in `src/server/rate-limit.ts`.
+run migrations as a separate release step instead, and set the `KV_*` variables so rate limits and demo
+sandboxes are shared between replicas.
 
 **Without Docker:** `pnpm install --frozen-lockfile && pnpm build && pnpm db:deploy && pnpm start`.
 
@@ -141,7 +188,9 @@ are set by the app.
 - [ ] Google OAuth redirect URI registered and consent screen published (if enabled)
 
 **Operations**
-- [ ] Scheduler calls `/api/jobs/run` every 5 minutes and returns 200
+- [ ] Scheduler calls `/api/jobs/run` every 5–10 minutes and returns 200 (Vercel: GitHub "Background jobs" workflow green)
+- [ ] Redis (KV) configured: Admin → Settings shows "Redis (KV)" as connected
+- [ ] CI workflow passing on `main`; branch protection requires it
 - [ ] Uptime monitoring on the app host and one store host
 - [ ] Error logging and alerting connected to your log platform
 - [ ] `pnpm test` and `pnpm test:integration` pass on the release commit
