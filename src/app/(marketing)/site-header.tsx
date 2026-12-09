@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OjaLogo } from "@/components/app/brand";
@@ -17,6 +18,7 @@ const LINKS = [
 
 export function SiteHeader({ demoEnabled }: { demoEnabled: boolean }) {
   const [open, setOpen] = React.useState(false);
+  const pathname = usePathname();
   const [scrolled, setScrolled] = React.useState(false);
   React.useEffect(() => {
     const on = () => setScrolled(window.scrollY > 8);
@@ -38,9 +40,9 @@ export function SiteHeader({ demoEnabled }: { demoEnabled: boolean }) {
         </Link>
         <nav className="hidden flex-1 items-center gap-1 md:flex" aria-label="Main">
           {LINKS.map((l) => (
-            <a key={l.href} href={l.href} className="rounded-lg px-3 py-2 text-sm font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink">
+            <Link key={l.href} href={l.href} aria-current={pathname === l.href ? "page" : undefined} className={cn("rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-surface-2 hover:text-ink", pathname === l.href ? "bg-brand-soft text-brand" : "text-ink-2")}>
               {l.label}
-            </a>
+            </Link>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1.5 md:ml-0">
