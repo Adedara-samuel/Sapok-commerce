@@ -18,9 +18,9 @@ export function OjaMark({ className }: { className?: string }) {
           <stop offset="1" stopColor="#f97316" />
         </linearGradient>
       </defs>
-      <path d="M28.5 40C27 19 73 19 71.5 40" fill="none" stroke="url(#oja-g)" strokeWidth="8.5" strokeLinecap="round" />
-      <circle cx="50" cy="62" r="28" fill="none" stroke="url(#oja-g)" strokeWidth="12.5" />
-      <circle cx="83" cy="20" r="9" fill="url(#oja-coin)" />
+      <path d="M24.5 58C20 2 80 2 75.5 58" fill="none" stroke="url(#oja-g)" strokeWidth="8.5" strokeLinecap="round" />
+      <circle cx="50" cy="64" r="26" fill="none" stroke="url(#oja-g)" strokeWidth="12" />
+      <circle cx="85" cy="15" r="8.5" fill="url(#oja-coin)" />
     </svg>
   );
 }
