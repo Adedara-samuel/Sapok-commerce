@@ -16,7 +16,7 @@ export default function PricingPage() {
         title={<>Fair plans, <span className="bg-gradient-to-r from-brand to-accent bg-clip-text text-transparent">zero commission</span></>}
         text="One flat subscription. Every naira your customers pay goes into your own Paystack account. Paystack's standard fees apply to customer payments."
       />
-      <MarketingSections show={["pricing", "faq", "cta"]} />
+      <MarketingSections show={["pricing", "faq", "cta"]} bare={["pricing"]} />
     </>
   );
 }

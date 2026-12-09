@@ -171,8 +171,10 @@ const STEPS = [
 export type SectionKey = "hero" | "trust" | "templates" | "features" | "featuresTeaser" | "nigeria" | "steps" | "pricing" | "pricingTeaser" | "faq" | "cta";
 
 /** The marketing site's sections; each page picks the ones it shows. */
-export async function MarketingSections({ show }: { show: SectionKey[] }) {
+/** are hides a section's own heading where the page's intro already says the same thing. */
+export async function MarketingSections({ show, bare = [] }: { show: SectionKey[]; bare?: SectionKey[] }) {
   const has = (k: SectionKey) => show.includes(k);
+  const titled = (k: SectionKey) => !bare.includes(k);
   const demoEnabled = env().DEMO_ENABLED === "true";
   const plans = await listPlans({ activeOnly: true }).catch(() => []);
   const highlightKeys = ["products.max", "staff.max", "templates.premium", "storefront.advancedCustomization", "discounts", "analytics.advanced", "reviews", "auth.google", "support.priority"] as const;
@@ -420,11 +422,13 @@ export async function MarketingSections({ show }: { show: SectionKey[] }) {
       {/* ── Pricing ────────────────────────────────────────────── */}
       <section id="pricing" className="scroll-mt-24 border-t border-line bg-surface py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          {titled("pricing") && (
           <div className="mx-auto max-w-2xl text-center">
             <Eyebrow>Pricing</Eyebrow>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Simple plans that grow with you</h2>
             <p className="mt-3 text-ink-2">A flat subscription with no commission on your sales. Paystack&apos;s standard fees apply to customer payments.</p>
           </div>
+          )}
           {promo && (
             <div className="relative mx-auto mt-10 max-w-5xl overflow-hidden rounded-3xl bg-gradient-to-r from-[#7c2d12] via-[#c2410c] to-[#ea580c] p-6 text-white shadow-lg sm:p-7">
               <div className="mk-drift pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-[#fcd34d] opacity-30 blur-3xl" aria-hidden />
@@ -535,7 +539,8 @@ export async function MarketingSections({ show }: { show: SectionKey[] }) {
       {(has("faq")) && (<>
       {/* ── FAQ ────────────────────────────────────────────────── */}
       <section id="faq" className="scroll-mt-24 py-24">
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.6fr]">
+        <div className={titled("faq") ? "mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.6fr]" : "mx-auto max-w-3xl px-4 sm:px-6"}>
+          {titled("faq") && (
           <div>
             <Eyebrow>FAQ</Eyebrow>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Questions, answered</h2>
@@ -543,6 +548,7 @@ export async function MarketingSections({ show }: { show: SectionKey[] }) {
               Something else? <Link href="/book-demo" className="font-medium text-brand hover:underline">Book a demo</Link> and ask us directly.
             </p>
           </div>
+          )}
           <Faq />
         </div>
       </section>

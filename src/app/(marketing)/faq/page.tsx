@@ -11,7 +11,7 @@ export default function FaqPage() {
   return (
     <>
       <PageIntro eyebrow="FAQ" title="Questions, answered" text="Everything people usually ask before opening their Oja. Can't find yours? Book a demo and ask us directly." />
-      <MarketingSections show={["faq", "cta"]} />
+      <MarketingSections show={["faq", "cta"]} bare={["faq"]} />
     </>
   );
 }
