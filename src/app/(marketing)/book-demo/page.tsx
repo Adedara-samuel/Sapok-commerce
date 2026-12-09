@@ -4,7 +4,7 @@ import { db } from "@/server/db";
 import { Card, CardBody } from "@/components/ui/primitives";
 import { BookDemoForm } from "./form";
 
-export const metadata = { title: "Book a demo", description: "See Oja in action. Book a free 30-minute demo with the SAPOK TECH team." };
+export const metadata = { title: "Book a demo", description: "See Oja in action. Book a 30-minute demo with the SAPOK TECH team." };
 
 export default async function BookDemoPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
   const { plan } = await searchParams;

@@ -220,7 +220,7 @@ export async function MarketingSections({ show, bare = [] }: { show: SectionKey[
             <div className="mt-9 flex flex-wrap gap-3">
               <Button asChild size="lg" className="h-12 px-6 text-[15px] shadow-md">
                 <Link href="/book-demo">
-                  Book a free demo <ArrowRight />
+                  Book a demo <ArrowRight />
                 </Link>
               </Button>
               {demoEnabled && (
@@ -562,11 +562,11 @@ export async function MarketingSections({ show, bare = [] }: { show: SectionKey[
           <div className="mk-drift pointer-events-none absolute -right-20 -top-20 size-80 rounded-full bg-[#5eead4] opacity-30 blur-3xl" aria-hidden />
           <div className="relative">
             <h2 className="mx-auto max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-5xl">Your store could be live this week.</h2>
-            <p className="mx-auto mt-4 max-w-xl text-white/75">Book a free 30-minute demo. We&apos;ll walk you through Oja and get your store ready soon after.</p>
+            <p className="mx-auto mt-4 max-w-xl text-white/75">Book a 30-minute demo. We&apos;ll walk you through Oja and get your store ready soon after.</p>
             <div className="mt-9 flex flex-wrap justify-center gap-3">
               <Button asChild size="lg" className="h-12 bg-white px-6 text-[15px] text-[#06352b] hover:bg-white/90">
                 <Link href="/book-demo">
-                  Book a free demo <ArrowRight />
+                  Book a demo <ArrowRight />
                 </Link>
               </Button>
               {demoEnabled && (

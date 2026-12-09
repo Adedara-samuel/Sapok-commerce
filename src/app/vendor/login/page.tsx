@@ -14,7 +14,7 @@ export default async function VendorLoginPage({ searchParams }: { searchParams: 
     <AuthLayout
       title="Welcome back to your Oja"
       description="Sign in to manage your products, orders and storefront."
-      footer={<>New to Oja? <a href="/book-demo" className="font-medium text-brand hover:underline">Book a free demo</a> and we&apos;ll set up your store.</>}
+      footer={<>New to Oja? <a href="/book-demo" className="font-medium text-brand hover:underline">Book a demo</a> and we&apos;ll set up your store.</>}
     >
       {reset && (
         <Notice tone="success" className="mb-4">
