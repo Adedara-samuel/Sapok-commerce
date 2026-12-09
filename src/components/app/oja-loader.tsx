@@ -26,10 +26,10 @@ export function OjaLoaderMark({ className }: { className?: string }) {
 }
 
 /** Thin indeterminate progress bar pinned to the top of the viewport. */
-export function TopProgress({ className, color = "var(--brand)" }: { className?: string; color?: string }) {
+export function TopProgress({ className, color = "var(--brand)", tail = "#f97316" }: { className?: string; color?: string; tail?: string }) {
   return (
     <div className={cn("pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px] overflow-hidden", className)} aria-hidden>
-      <div className="oja-progress h-full w-1/3 rounded-full" style={{ background: `linear-gradient(90deg, transparent, ${color}, #f97316)` }} />
+      <div className="oja-progress h-full w-1/3 rounded-full" style={{ background: `linear-gradient(90deg, transparent, ${color}, ${tail})` }} />
     </div>
   );
 }
