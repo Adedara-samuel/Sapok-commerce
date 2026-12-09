@@ -32,9 +32,18 @@ async function setPassCookie(token: string) {
   (await cookies()).set(DEMO_PASS_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: env().NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 90 });
 }
 
+/**
+ * The demo is priced in US dollars and charged in naira (Paystack collects NGN):
+ * naira amount = dollars × the admin-set rate, rounded to whole naira.
+ */
+export function demoNairaMinor(usdCents: number, usdToNgnRate: number) {
+  return Math.round((usdCents / 100) * usdToNgnRate) * 100;
+}
+
 export async function demoOffer() {
   const s = await getPlatformSettings();
-  return { required: s.demoPaywallEnabled && s.demoAccessFeeMinor > 0, feeMinor: s.demoAccessFeeMinor, currency: s.defaultCurrency, days: s.demoAccessDays };
+  const feeMinor = demoNairaMinor(s.demoAccessFeeUsdCents, s.usdToNgnRate);
+  return { required: s.demoPaywallEnabled && feeMinor > 0, feeMinor, currency: "NGN", usdCents: s.demoAccessFeeUsdCents, days: s.demoAccessDays };
 }
 
 /** The visitor's demo pass, if valid. */

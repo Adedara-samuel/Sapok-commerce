@@ -22,7 +22,12 @@ export const platformSettingsSchema = z.object({
   maintenanceMode: z.boolean().default(false),
   maintenanceMessage: z.string().max(240).default("We're performing scheduled maintenance and will be back shortly."),
   demoPaywallEnabled: z.boolean().default(true),
+  /** Legacy naira fee; the demo is now priced in US dollars (below) and charged in naira. */
   demoAccessFeeMinor: z.number().int().min(0).max(100_000_000).default(5_000_00),
+  /** Demo price in US cents (300 = $3). Paystack charges the naira equivalent at usdToNgnRate. */
+  demoAccessFeeUsdCents: z.number().int().min(0).max(100_000).default(300),
+  /** Naira per US dollar used to convert the demo price. Update it when the market moves. */
+  usdToNgnRate: z.number().min(1).max(100_000).default(1390),
   demoAccessDays: z.number().int().min(1).max(90).default(7),
   notifyEmail: z.boolean().default(true),
   notifyWhatsapp: z.boolean().default(false),
