@@ -24,6 +24,7 @@ export const ENTITLEMENTS = [
   { key: "storefront.advancedCustomization", label: "Advanced customization", kind: "feature", description: "Section reordering, typography and layout controls", default: { enabled: false } },
   { key: "analytics.advanced", label: "Advanced analytics", kind: "feature", description: "Product, customer and trend reports", default: { enabled: false } },
   { key: "reviews", label: "Product reviews", kind: "feature", description: "Verified-buyer ratings and reviews on your storefront", default: { enabled: false } },
+  { key: "notifications.whatsapp", label: "WhatsApp order updates", kind: "feature", description: "Automatic WhatsApp messages to shoppers when orders are paid, dispatched and delivered", default: { enabled: false } },
   { key: "auth.google", label: "Sign in with Google", kind: "feature", description: "Shoppers can create an account and sign in with Google in one tap", default: { enabled: false } },
   { key: "discounts", label: "Discounts & coupons", kind: "feature", description: "Coupon codes and promotions", default: { enabled: false } },
   // Not yet self-serve: there is no domain-connection screen, so it is labelled as coming soon and kept off the pricing highlights.

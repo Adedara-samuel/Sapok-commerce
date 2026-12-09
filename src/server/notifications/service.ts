@@ -114,20 +114,4 @@ export async function notifyInApp(opts: { audience: string; tenantId?: string | 
   });
 }
 
-/**
- * WhatsApp integration boundary. No provider is wired yet; calls are recorded as
- * SKIPPED so the integration can be added behind this function later.
- */
-export async function notifyWhatsapp(opts: { to: string; body: string; tenantId?: string | null; templateKey: string }) {
-  await db.notification.create({
-    data: {
-      tenantId: opts.tenantId ?? null,
-      channel: "WHATSAPP",
-      templateKey: opts.templateKey,
-      recipient: opts.to,
-      body: opts.body,
-      status: "SKIPPED",
-      error: integrations().whatsapp ? "WhatsApp adapter not implemented for the configured provider" : "WhatsApp provider not configured",
-    },
-  });
-}
+/** WhatsApp messages: see ./whatsapp.ts (Meta WhatsApp Cloud API, approved templates, opt-in only). */
