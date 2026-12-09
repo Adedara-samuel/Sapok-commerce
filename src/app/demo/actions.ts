@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { runAction } from "@/server/http";
 import { Errors } from "@/server/errors";
 import { currentDemoPass, startDemoPurchase } from "@/server/marketing/demo-pass";
-import { getDemoState, logActivity, resetDemoState, startDemoSession } from "@/server/demo/state";
+import { demoAction, getDemoState, logActivity, resetDemoState, startDemoSession } from "@/server/demo/state";
 import { DEMO_IDENTITIES, DEMO_PASSWORD, type DemoRole } from "@/server/demo/fixtures";
 
 async function gated() {
@@ -21,7 +21,7 @@ export async function unlockDemoAction(input: { name: string; email: string }) {
 
 /** Sign in as one of the three demo identities (credentials are public demo values). */
 export async function demoSignInAction(role: DemoRole, credentials?: { email: string; password: string }) {
-  const res = await runAction(async () => {
+  const res = await demoAction(async () => {
     await gated();
     // The SAPOK admin console is never part of the public demo.
     if (role !== "vendor" && role !== "customer") throw Errors.forbidden("This role isn't available in the demo");
@@ -39,19 +39,21 @@ export async function demoSignInAction(role: DemoRole, credentials?: { email: st
 }
 
 export async function demoSignOutAction() {
-  const s = await getDemoState();
-  if (s) {
-    s.role = null;
-    s.shopperSignedIn = false;
-  }
+  await demoAction(async () => {
+    const s = await getDemoState();
+    if (s) {
+      s.role = null;
+      s.shopperSignedIn = false;
+    }
+  });
   redirect("/demo");
 }
 
 export async function demoResetAction() {
-  return runAction(async () => {
+  return demoAction(async () => {
     await gated();
     const s = await getDemoState();
     if (!s) throw Errors.notFound("Demo session");
-    resetDemoState(s);
+    await resetDemoState(s);
   }, "Demo data reset to the original sample store");
 }
