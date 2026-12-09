@@ -9,6 +9,7 @@ import { releaseReservedStock, restockOrder } from "../inventory/service";
 import { notify, notifyInApp } from "../notifications/service";
 import { storeGateway } from "../payments/gateways";
 import { canTransition, ORDER_STATUS_LABEL, REASON_REQUIRED, type OrderStatusKey } from "@/lib/order-status";
+import { queueWhatsapp, sendOrderWhatsapp } from "../notifications/whatsapp";
 import { formatMoney } from "@/lib/money";
 
 export const transitionInput = z.object({
@@ -135,9 +136,12 @@ export async function transitionOrder(ctx: VendorCtx, raw: z.input<typeof transi
   const storeName = store?.name ?? ctx.tenant.businessName;
   if (to === "DISPATCHED") {
     const rider = input.riderId ? await db.deliveryRider.findUnique({ where: { id: input.riderId } }) : null;
-    await notify({ template: "order_dispatched", to: order.customer.email, tenantId, brand: storeName, vars: { name: order.customer.name, orderNumber: order.orderNumber, storeName, riderInfo: rider ? `Your rider is ${rider.name} (${rider.phone}).` : input.trackingRef ? `Tracking reference: ${input.trackingRef}.` : "" } });
+    const riderInfo = rider ? `Your rider is ${rider.name} (${rider.phone}).` : input.trackingRef ? `Tracking reference: ${input.trackingRef}.` : "";
+    await notify({ template: "order_dispatched", to: order.customer.email, tenantId, brand: storeName, vars: { name: order.customer.name, orderNumber: order.orderNumber, storeName, riderInfo } });
+    await queueWhatsapp(() => sendOrderWhatsapp(order.id, "dispatched", { riderInfo }));
   } else if (to === "DELIVERED") {
     await notify({ template: "order_delivered", to: order.customer.email, tenantId, brand: storeName, vars: { name: order.customer.name, orderNumber: order.orderNumber, storeName } });
+    await queueWhatsapp(() => sendOrderWhatsapp(order.id, "delivered"));
   } else if (["CANCELLED", "REJECTED", "READY_FOR_PICKUP", "PROCESSING"].includes(to)) {
     await notify({ template: "order_status", to: order.customer.email, tenantId, brand: storeName, vars: { name: order.customer.name, orderNumber: order.orderNumber, storeName, status: ORDER_STATUS_LABEL[to].toLowerCase(), note: input.note ?? "" } });
   }

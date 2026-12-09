@@ -11,6 +11,8 @@ import { reserveStock, commitReservedStock, releaseReservedStock } from "../inve
 import { notify, notifyInApp } from "../notifications/service";
 import { getCart, loadCartLines, toPricingCoupon } from "./cart";
 import { matchDeliveryZone, priceCart } from "@/lib/pricing";
+import { queueWhatsapp, sendOrderWhatsapp, whatsappOptInAvailable } from "../notifications/whatsapp";
+import { toWhatsappNumber } from "@/lib/phone";
 import { formatMoney } from "@/lib/money";
 import type { DeliveryOption } from "@/lib/storefront/types";
 
@@ -34,6 +36,8 @@ export const checkoutInput = z.object({
   addressId: z.string().uuid().nullable().optional(),
   deliveryMethodId: z.string().uuid(),
   note: z.string().trim().max(500).optional().or(z.literal("")),
+  /** Shopper ticked "Send me order updates on WhatsApp" (sent to the delivery phone). */
+  whatsappOptIn: z.boolean().optional(),
 });
 
 export async function deliveryOptions(tenantId: string, dest: { state: string; city?: string | null } | null, afterDiscountMinor: number): Promise<DeliveryOption[]> {
@@ -136,6 +140,9 @@ export async function placeOrder(
   if (q.coupon && q.pricing.couponError) throw Errors.validation(q.pricing.couponError);
   if (q.pricing.totalMinor <= 0) throw Errors.validation("Order total must be greater than zero");
 
+  // WhatsApp updates: only with the shopper's explicit consent and a valid delivery phone.
+  const whatsappPhone = input.whatsappOptIn && (await whatsappOptInAvailable(tenantId)) ? toWhatsappNumber(q.address?.phone) : null;
+
   const reference = `ORD-${Date.now().toString(36).toUpperCase()}-${randomToken(6).toUpperCase().replace(/[^A-Z0-9]/g, "")}`;
   const tenant = await db.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { slug: true } });
 
@@ -165,6 +172,8 @@ export async function placeOrder(
             ? ({ recipient: q.address.recipient, phone: q.address.phone, line1: q.address.line1, line2: q.address.line2, area: q.address.area, city: q.address.city, state: q.address.state, landmark: q.address.landmark, instructions: q.address.instructions } as Prisma.InputJsonValue)
             : undefined,
           customerNote: input.note || null,
+          whatsappOptIn: Boolean(whatsappPhone),
+          whatsappPhone,
           trackingToken: randomToken(18),
           reservationExpiresAt: new Date(Date.now() + RESERVATION_MINUTES * 60_000),
           items: {
@@ -218,6 +227,9 @@ export async function retryOrderPayment(tenantId: string, customer: { id: string
   if (order.status !== "PENDING_PAYMENT") throw Errors.conflict("This order no longer needs payment");
   if (order.reservationExpiresAt && order.reservationExpiresAt < new Date()) throw Errors.conflict("This order expired. Please add the items to your cart again.");
   const gateway = opts.gateway ?? (await storeGateway(tenantId));
+  // WhatsApp updates: only with the shopper's explicit consent and a valid delivery phone.
+  const whatsappPhone = input.whatsappOptIn && (await whatsappOptInAvailable(tenantId)) ? toWhatsappNumber(q.address?.phone) : null;
+
   const reference = `ORD-${Date.now().toString(36).toUpperCase()}-${randomToken(6).toUpperCase().replace(/[^A-Z0-9]/g, "")}`;
   await db.payment.create({ data: { tenantId, orderId: order.id, provider: gateway.provider, reference, amountMinor: order.totalMinor, currency: order.currency, status: "PENDING" } });
   const init = await gateway.initialize({ email: customer.email, amountMinor: order.totalMinor, currency: order.currency, reference, callbackUrl: opts.callbackUrl(reference), metadata: { scope: "store_order", tenantId, orderId: order.id } });
@@ -290,6 +302,7 @@ export async function applyVerifiedOrderPayment(tenantId: string, paymentId: str
     await notify({ template: "new_order_vendor", to: order.tenant.store?.contactEmail ?? order.tenant.businessEmail, tenantId, vars: { orderNumber: order.orderNumber, customerName: order.customer.name, total, itemCount: order.items.reduce((s, i) => s + i.quantity, 0) } });
     await notifyInApp({ audience: `vendor:${tenantId}`, tenantId, title: `New order ${order.orderNumber}`, body: `${order.customer.name} · ${total}`, templateKey: "new_order" });
     await notifyInApp({ audience: `customer:${order.customerId}`, tenantId, title: `Order ${order.orderNumber} confirmed`, body: `Payment of ${total} received.`, templateKey: "order_confirmation" });
+    await queueWhatsapp(() => sendOrderWhatsapp(order.id, "confirmed"));
   }
   return { status: result.status, orderId: result.orderId, alreadyProcessed: result.alreadyProcessed };
 }

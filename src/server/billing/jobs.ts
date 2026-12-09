@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "../db";
 import { env } from "../env";
 import { randomToken } from "../crypto";
+import { sendRenewalWhatsapp } from "../notifications/whatsapp";
 import { notify } from "../notifications/service";
 import { getEffectiveLicense } from "../licensing/service";
 import { getPlatformSettings } from "../platform/settings";
@@ -89,6 +90,7 @@ export async function sendRenewalReminders(now = new Date()) {
         vars: { ownerName: l.tenant.ownerName, planName: plan?.name ?? "current", storeName: l.tenant.businessName, periodEnd: formatDate(l.expiresAt), days },
         cta: { label: "Renew now", url: `${env().APP_URL}/vendor/billing` },
       });
+      await sendRenewalWhatsapp({ tenantId: l.tenantId, phone: l.tenant.phone, ownerName: l.tenant.ownerName, planName: plan?.name ?? "current", storeName: l.tenant.businessName, renewsOn: l.expiresAt });
       sent++;
     }
   }
