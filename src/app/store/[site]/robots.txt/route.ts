@@ -1,3 +1,6 @@
+/** Per-store and data-driven: rendered on request, never at build time. */
+export const dynamic = "force-dynamic";
+
 import { headers } from "next/headers";
 import { loadStore } from "@/server/storefront/context";
 

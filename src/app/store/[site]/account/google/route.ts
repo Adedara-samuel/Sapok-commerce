@@ -1,3 +1,6 @@
+/** Per-store and data-driven: rendered on request, never at build time. */
+export const dynamic = "force-dynamic";
+
 import { NextResponse } from "next/server";
 import { completeGoogleHandoff } from "@/server/auth/google";
 import { storefrontUrl } from "@/server/storefront/site";
