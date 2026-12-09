@@ -10,7 +10,7 @@ export default function AdminForgotPasswordPage() {
     <AuthLayout
       title="Reset your password"
       description="Enter your staff email and we'll send you a secure reset link."
-      suffix="Admin"
+      suffix="HQ"
       footer={<Link href="/admin/login" className="font-medium text-brand hover:underline">Back to sign in</Link>}
     >
       <RequestResetForm action={adminRequestResetAction} />

@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Sign in · SAPOK Admin", robots: { i
 export default async function AdminLoginPage() {
   if (await getPlatformUser()) redirect("/admin");
   return (
-    <AuthLayout title="SAPOK TECH staff sign in" description="Platform administration for Oja." suffix="Admin">
+    <AuthLayout title="SAPOK TECH staff sign in" description="Platform administration for Oja." suffix="HQ">
       <LoginForm action={adminLoginAction} redirectTo="/admin" forgotHref="/admin/forgot-password" />
     </AuthLayout>
   );

@@ -14,7 +14,7 @@ export default async function AdminResetPasswordPage({ searchParams }: { searchP
   return (
     <AuthLayout
       title="Choose a new password"
-      suffix="Admin"
+      suffix="HQ"
       footer={<Link href="/admin/login" className="font-medium text-brand hover:underline">Back to sign in</Link>}
     >
       {valid ? (
