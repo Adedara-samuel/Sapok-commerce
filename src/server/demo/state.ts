@@ -1,6 +1,10 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { randomBytes } from "node:crypto";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { kvAvailable, kvPipeline } from "../kv";
+import { runAction } from "../http";
 import type { ThemeConfig } from "@/lib/themes/schema";
 import type { OrderStatusKey } from "@/lib/order-status";
 import {
@@ -19,8 +23,8 @@ import {
 } from "./fixtures";
 
 /**
- * Isolated, in-memory demo state, one copy per visitor session. Lives only in
- * this server process (never the database) and expires after inactivity.
+ * Isolated demo state, one copy per visitor session: in memory locally, in
+ * Redis (KV) in production. Never in the database; expires after inactivity.
  * This module must never import src/server/db; a test enforces it.
  */
 export const DEMO_COOKIE = "sc_demo";
@@ -53,17 +57,68 @@ export type DemoState = {
   seq: number;
 };
 
+/*
+ * Storage. Locally: this process's memory. In production on serverless hosts
+ * (Vercel), each request may run on a different instance, so the sandbox is
+ * kept in Redis (KV) instead: never in the database. Each visitor's state is
+ * one key with a sliding 6-hour expiry.
+ */
 type Store = Map<string, DemoState>;
 const g = globalThis as unknown as { __sapokDemo?: Store };
-const store: Store = (g.__sapokDemo ??= new Map());
+const memory: Store = (g.__sapokDemo ??= new Map());
+const useKv = () => kvAvailable("demo");
+const kvKey = (id: string) => `demo:${id}`;
 
 function sweep() {
+  if (useKv()) return; // Redis expires keys itself
   const now = Date.now();
-  for (const [k, s] of store) if (now - s.lastSeen > TTL_MS) store.delete(k);
-  if (store.size > MAX_SESSIONS) {
-    const oldest = [...store.values()].sort((a, b) => a.lastSeen - b.lastSeen).slice(0, store.size - MAX_SESSIONS);
-    for (const s of oldest) store.delete(s.id);
+  for (const [k, s] of memory) if (now - s.lastSeen > TTL_MS) memory.delete(k);
+  if (memory.size > MAX_SESSIONS) {
+    const oldest = [...memory.values()].sort((a, b) => a.lastSeen - b.lastSeen).slice(0, memory.size - MAX_SESSIONS);
+    for (const s of oldest) memory.delete(s.id);
   }
+}
+
+/** States loaded while a demo action runs; saved when it finishes (see demoAction). */
+const actionScope = new AsyncLocalStorage<Map<string, DemoState>>();
+
+async function load(id: string): Promise<DemoState | null> {
+  const scoped = actionScope.getStore()?.get(id);
+  if (scoped) return scoped;
+  let s: DemoState | null;
+  if (useKv()) {
+    const [raw] = (await kvPipeline([["GET", kvKey(id)]], "demo")) as [string | null];
+    s = raw ? (JSON.parse(raw) as DemoState) : null;
+  } else {
+    s = memory.get(id) ?? null;
+  }
+  if (s) actionScope.getStore()?.set(id, s);
+  return s;
+}
+
+/** Persists a visitor's sandbox (no-op cost in memory mode: the object is already stored). */
+export async function saveDemoState(s: DemoState) {
+  s.lastSeen = Date.now();
+  if (useKv()) await kvPipeline([["SET", kvKey(s.id), JSON.stringify(s), "EX", TTL_MS / 1000]], "demo");
+  else memory.set(s.id, s);
+}
+
+/** Page reads within one render share a single load. */
+const loadForRender = cache(load);
+
+/**
+ * Wraps a demo Server Action: runs it, then saves every sandbox it changed.
+ * Use it instead of runAction in every demo action file.
+ */
+export function demoAction<T>(fn: () => Promise<T>, successMessage?: string) {
+  return runAction(() =>
+    actionScope.run(new Map(), async () => {
+      const result = await fn();
+      for (const s of actionScope.getStore()!.values()) await saveDemoState(s);
+      return result;
+    }),
+    successMessage,
+  );
 }
 
 const daysAgo = (d: number, hour = 11) => {
@@ -166,10 +221,8 @@ export async function getDemoState(): Promise<DemoState | null> {
   sweep();
   const id = await demoSessionId();
   if (!id) return null;
-  const s = store.get(id);
-  if (!s) return null;
-  s.lastSeen = Date.now();
-  return s;
+  // Inside a demo action: the action's own copy (saved when it ends). Otherwise one load per render.
+  return actionScope.getStore() ? load(id) : loadForRender(id);
 }
 
 /** Create (or reuse) a session. Only callable where cookies can be written (route handlers / actions). */
@@ -177,18 +230,22 @@ export async function startDemoSession() {
   sweep();
   const jar = await cookies();
   let id = await demoSessionId();
-  if (!id || !store.has(id)) {
+  let s = id ? await load(id) : null;
+  if (!id || !s) {
     id = token(24);
-    store.set(id, fresh(id));
+    s = fresh(id);
+    actionScope.getStore()?.set(id, s);
+    await saveDemoState(s);
   }
   jar.set(DEMO_COOKIE, id, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: TTL_MS / 1000 });
-  return store.get(id)!;
+  return s;
 }
 
-export function resetDemoState(s: DemoState) {
+export async function resetDemoState(s: DemoState) {
   const next = fresh(s.id);
   next.role = s.role;
-  store.set(s.id, next);
+  actionScope.getStore()?.set(s.id, next);
+  await saveDemoState(next);
   return next;
 }
 
