@@ -4,6 +4,9 @@ import { confirmSubscriptionPayment } from "@/server/billing/subscriptions";
 import { confirmDemoPass } from "@/server/marketing/demo-pass";
 
 /** Paystack webhook for SAPOK TECH subscription payments (platform account). */
+/** Paystack retries webhooks that time out; give verification and fulfilment room. */
+export const maxDuration = 30;
+
 export async function POST(req: Request) {
   let gateway;
   try {
