@@ -29,6 +29,9 @@ import { formatMoney } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import { Faq } from "./faq";
 
+/** Plans and prices come from the database: refresh the cached page every 5 minutes (not frozen at build time). */
+export const revalidate = 300;
+
 export const metadata = {
   title: { absolute: "SAPOK COMMERCE · Beautiful online stores for growing businesses" },
   description: "Your own branded online store with products, orders, delivery and payments straight into your own Paystack account. Modern and classic templates for every industry. Set up for you by SAPOK TECH.",
