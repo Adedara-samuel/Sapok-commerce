@@ -44,7 +44,7 @@ export async function adminResetPasswordAction(input: { token: string; password:
 export async function checkSubdomainAction(label: string, city?: string) {
   return runAction(async () => {
     const a = await actor();
-    enforceRateLimit(`subcheck:${a.id}`, LIMITS.subdomainCheck.limit, LIMITS.subdomainCheck.window);
+    await enforceRateLimit(`subcheck:${a.id}`, LIMITS.subdomainCheck.limit, LIMITS.subdomainCheck.window);
     return checkSubdomainAvailability(label, { city });
   });
 }

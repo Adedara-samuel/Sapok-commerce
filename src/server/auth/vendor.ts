@@ -77,7 +77,7 @@ export function vendorActor(ctx: VendorCtx) {
 
 export async function vendorLogin(email: string, password: string) {
   const meta = await requestMeta();
-  enforceRateLimit(`login:vendor:${meta.ip}`, LIMITS.login.limit, LIMITS.login.window);
+  await enforceRateLimit(`login:vendor:${meta.ip}`, LIMITS.login.limit, LIMITS.login.window);
   const user = await db.vendorUser.findUnique({ where: { email: email.toLowerCase().trim() }, include: { tenant: true } });
   if (user?.lockedUntil && user.lockedUntil > new Date()) throw Errors.rateLimited("Account temporarily locked. Try again later.");
   const ok = await verifyPassword(user?.passwordHash, password);

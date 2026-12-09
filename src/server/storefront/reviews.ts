@@ -57,7 +57,7 @@ export async function reviewEligibility(tenantId: string, customerId: string | n
 
 export async function submitReview(tenantId: string, customer: { id: string; name: string }, productId: string, raw: z.input<typeof reviewInput>) {
   await requireFeature(tenantId, "reviews");
-  enforceRateLimit(`review:${customer.id}`, 10, 60 * 60);
+  await enforceRateLimit(`review:${customer.id}`, 10, 60 * 60);
   const input = reviewInput.parse(raw);
   const product = await db.product.findFirst({ where: { id: productId, tenantId, deletedAt: null }, select: { id: true } });
   if (!product) throw Errors.notFound("Product");

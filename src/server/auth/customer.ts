@@ -42,7 +42,7 @@ export async function registerCustomer(
   input: { name: string; email: string; phone?: string | null; password: string; marketingOptIn?: boolean },
 ) {
   const meta = await requestMeta();
-  enforceRateLimit(`register:customer:${meta.ip}`, LIMITS.register.limit, LIMITS.register.window);
+  await enforceRateLimit(`register:customer:${meta.ip}`, LIMITS.register.limit, LIMITS.register.window);
   const email = input.email.toLowerCase().trim();
   const existing = await db.customer.findUnique({ where: { email } });
   if (existing) throw Errors.conflict("An account with this email already exists. Please sign in instead.");
@@ -56,7 +56,7 @@ export async function registerCustomer(
 
 export async function loginCustomer(tenantId: string, emailRaw: string, password: string) {
   const meta = await requestMeta();
-  enforceRateLimit(`login:customer:${meta.ip}`, LIMITS.login.limit, LIMITS.login.window);
+  await enforceRateLimit(`login:customer:${meta.ip}`, LIMITS.login.limit, LIMITS.login.window);
   const customer = await db.customer.findUnique({ where: { email: emailRaw.toLowerCase().trim() } });
   if (customer?.lockedUntil && customer.lockedUntil > new Date()) throw Errors.rateLimited("Account temporarily locked. Try again later.");
   const ok = await verifyPassword(customer?.passwordHash, password);

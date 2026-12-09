@@ -58,7 +58,7 @@ export async function allowedReturnBases(site: string) {
 export async function googleAuthUrl(input: { site: string; next: string; from: string }) {
   if (!integrations().google) throw Errors.integration("Google sign-in isn't configured");
   const meta = await requestMeta();
-  enforceRateLimit(`google:start:${meta.ip}`, 30, 600);
+  await enforceRateLimit(`google:start:${meta.ip}`, 30, 600);
   const site = z.string().min(1).max(253).parse(input.site).toLowerCase();
   const bases = await allowedReturnBases(site);
   if (!bases.length) throw Errors.notFound("Store");

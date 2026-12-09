@@ -27,7 +27,7 @@ export const demoRequestInput = z.object({
 
 export async function submitDemoRequest(raw: z.input<typeof demoRequestInput>) {
   const meta = await requestMeta();
-  enforceRateLimit(`demo-request:${meta.ip}`, 5, 60 * 60);
+  await enforceRateLimit(`demo-request:${meta.ip}`, 5, 60 * 60);
   const input = demoRequestInput.parse(raw);
   if (input.website) return; // bot: accept silently, store nothing
   if (input.preferredDate) {

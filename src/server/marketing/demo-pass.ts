@@ -49,7 +49,7 @@ export async function currentDemoPass() {
 export async function startDemoPurchase(raw: z.input<typeof purchaseInput>, gateway?: PaymentGateway) {
   const input = purchaseInput.parse(raw);
   const meta = await requestMeta();
-  enforceRateLimit(`demo-pass:${meta.ip}`, 8, 60 * 60);
+  await enforceRateLimit(`demo-pass:${meta.ip}`, 8, 60 * 60);
   const offer = await demoOffer();
   const token = randomToken(32);
   const reference = `DEMO-${Date.now().toString(36).toUpperCase()}-${randomToken(6).toUpperCase().replace(/[^A-Z0-9]/g, "")}`;

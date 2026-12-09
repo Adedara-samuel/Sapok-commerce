@@ -26,7 +26,7 @@ const acceptInput = z.object({ token: z.string().min(20).max(200), password: pas
 export async function acceptVendorInvitation(raw: z.input<typeof acceptInput>) {
   const input = acceptInput.parse(raw);
   const meta = await requestMeta();
-  enforceRateLimit(`accept:${meta.ip}`, LIMITS.passwordReset.limit, LIMITS.passwordReset.window);
+  await enforceRateLimit(`accept:${meta.ip}`, LIMITS.passwordReset.limit, LIMITS.passwordReset.window);
   const purpose = (await peekToken(input.token, "VENDOR_INVITATION")) ? "VENDOR_INVITATION" : "STAFF_INVITATION";
   const passwordHash = await hashPassword(input.password);
   const user = await db.$transaction(async (tx) => {
@@ -51,7 +51,7 @@ const emailSchema = z.string().trim().toLowerCase().email().max(200);
 export async function requestVendorPasswordReset(emailRaw: string) {
   const email = emailSchema.parse(emailRaw);
   const meta = await requestMeta();
-  enforceRateLimit(`reset:vendor:${meta.ip}`, LIMITS.passwordReset.limit, LIMITS.passwordReset.window);
+  await enforceRateLimit(`reset:vendor:${meta.ip}`, LIMITS.passwordReset.limit, LIMITS.passwordReset.window);
   const user = await db.vendorUser.findUnique({ where: { email }, include: { tenant: true } });
   if (!user || user.status !== "ACTIVE" || user.tenant.deletedAt) return;
   const { token } = await issueToken({ purpose: "PASSWORD_RESET", realm: "VENDOR", subjectId: user.id, tenantId: user.tenantId });
@@ -67,7 +67,7 @@ export async function requestVendorPasswordReset(emailRaw: string) {
 export async function requestPlatformPasswordReset(emailRaw: string) {
   const email = emailSchema.parse(emailRaw);
   const meta = await requestMeta();
-  enforceRateLimit(`reset:platform:${meta.ip}`, LIMITS.passwordReset.limit, LIMITS.passwordReset.window);
+  await enforceRateLimit(`reset:platform:${meta.ip}`, LIMITS.passwordReset.limit, LIMITS.passwordReset.window);
   const user = await db.platformUser.findUnique({ where: { email } });
   if (!user || !user.isActive) return;
   const { token } = await issueToken({ purpose: "PASSWORD_RESET", realm: "PLATFORM", subjectId: user.id });
@@ -84,7 +84,7 @@ const resetInput = z.object({ token: z.string().min(20).max(200), password: pass
 export async function resetPassword(realm: "VENDOR" | "PLATFORM" | "CUSTOMER", raw: z.input<typeof resetInput>) {
   const input = resetInput.parse(raw);
   const meta = await requestMeta();
-  enforceRateLimit(`reset-apply:${meta.ip}`, LIMITS.passwordReset.limit, LIMITS.passwordReset.window);
+  await enforceRateLimit(`reset-apply:${meta.ip}`, LIMITS.passwordReset.limit, LIMITS.passwordReset.window);
   const passwordHash = await hashPassword(input.password);
   const subjectId = await db.$transaction(async (tx) => {
     const row = await consumeToken(tx, input.token, "PASSWORD_RESET");
@@ -120,7 +120,7 @@ export async function resetPassword(realm: "VENDOR" | "PLATFORM" | "CUSTOMER", r
 export async function requestCustomerPasswordReset(tenantId: string, storeName: string, resetBaseUrl: string, emailRaw: string) {
   const email = emailSchema.parse(emailRaw);
   const meta = await requestMeta();
-  enforceRateLimit(`reset:customer:${meta.ip}`, LIMITS.passwordReset.limit, LIMITS.passwordReset.window);
+  await enforceRateLimit(`reset:customer:${meta.ip}`, LIMITS.passwordReset.limit, LIMITS.passwordReset.window);
   const customer = await db.customer.findUnique({ where: { email }, include: { memberships: { where: { tenantId } } } });
   if (!customer || customer.memberships.length === 0 || customer.memberships[0].isBlocked) return;
   const { token } = await issueToken({ purpose: "PASSWORD_RESET", realm: "CUSTOMER", subjectId: customer.id, tenantId });
