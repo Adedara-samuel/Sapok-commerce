@@ -3,37 +3,108 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { Check, Eye, EyeOff, Lock, Mail, ShieldCheck, ShoppingBag, Star, Wallet } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { ActionResult } from "@/server/http";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 import { Notice } from "@/components/ui/primitives";
-import { OjaLogo } from "./brand";
+import { OjaLogo, OjaMark, OjaWordmark } from "./brand";
 import { ThemeToggle } from "./shell";
 
-export function AuthLayout({ title, description, children, footer, suffix }: { title: string; description?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode; suffix?: string }) {
+/** Illustrative "market moments" floating on the brand panel (decorative; not real data). */
+const MOMENTS = [
+  { icon: ShoppingBag, title: "New order", text: "2 items · Lekki, Lagos", tone: "bg-white text-ink", pos: "left-[8%] top-[18%]", delay: "0s" },
+  { icon: Wallet, title: "Payment received", text: "Straight to your Paystack", tone: "bg-white text-ink", pos: "right-[6%] top-[42%]", delay: "1.2s" },
+  { icon: Star, title: "★★★★★ review", text: "“Fast delivery, lovely quality”", tone: "bg-white text-ink", pos: "left-[14%] bottom-[16%]", delay: "2.4s" },
+];
+
+function BrandPanel({ admin }: { admin: boolean }) {
   return (
-    <div className="relative flex min-h-dvh flex-col bg-canvas">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-72 opacity-70 [background:radial-gradient(60%_100%_at_50%_0%,var(--brand-glow),transparent)]"
-      />
-      <header className="relative flex h-16 items-center justify-between px-5 sm:px-8">
-        <Link href="/">
-          <OjaLogo suffix={suffix} />
-        </Link>
-        <ThemeToggle />
-      </header>
-      <main className="relative flex flex-1 items-start justify-center px-4 pb-16 pt-6 sm:items-center sm:pt-0">
-        <div className="w-full max-w-[400px]">
-          <div className="rounded-xl border border-line bg-surface p-6 shadow-md sm:p-8">
-            <h1 className="font-display text-xl font-semibold tracking-tight text-ink">{title}</h1>
-            {description && <p className="mt-1.5 text-sm text-muted">{description}</p>}
-            <div className="mt-6">{children}</div>
-          </div>
-          {footer && <div className="mt-5 text-center text-sm text-muted">{footer}</div>}
+    <aside className="relative hidden overflow-hidden bg-[#06221c] text-white lg:flex lg:flex-col lg:justify-between lg:p-12" aria-hidden>
+      <div className="oja-orb absolute -right-40 -top-40 size-[34rem] rounded-full bg-[radial-gradient(circle,#14b8a6_0%,transparent_65%)] opacity-60" />
+      <div className="oja-orb absolute -bottom-48 -left-32 size-[30rem] rounded-full bg-[radial-gradient(circle,#f97316_0%,transparent_68%)] opacity-35 [animation-delay:-6s]" />
+      <div className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:22px_22px]" />
+
+      <div className="relative flex items-center gap-2.5">
+        <span className="grid size-10 place-items-center rounded-xl bg-white">
+          <OjaMark className="size-7" />
+        </span>
+        <OjaWordmark className="h-[26px] text-white" />
+        <span className="mt-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-teal-200/80">{admin ? "HQ" : "by SAPOK"}</span>
+      </div>
+
+      {!admin && (
+        <div className="relative h-[46%]">
+          {MOMENTS.map((m) => (
+            <div key={m.title} className={cn("oja-float absolute flex items-center gap-3 rounded-2xl px-4 py-3 shadow-2xl shadow-black/30", m.tone, m.pos)} style={{ animationDelay: m.delay }}>
+              <span className="grid size-9 place-items-center rounded-xl bg-brand-soft text-brand">
+                <m.icon className="size-4.5" />
+              </span>
+              <span>
+                <span className="block text-sm font-semibold">{m.title}</span>
+                <span className="block text-xs text-muted">{m.text}</span>
+              </span>
+            </div>
+          ))}
         </div>
-      </main>
+      )}
+
+      <div className="relative max-w-md">
+        <h2 className="font-display text-4xl font-bold leading-[1.08] tracking-tight">
+          {admin ? (
+            <>Oja HQ.<br /><span className="text-teal-300">Staff only.</span></>
+          ) : (
+            <>Your market,<br /><span className="bg-gradient-to-r from-teal-300 to-amber-300 bg-clip-text text-transparent">open all day.</span></>
+          )}
+        </h2>
+        <p className="mt-4 text-[15px] leading-relaxed text-teal-50/75">
+          {admin ? "Platform administration for SAPOK TECH staff. Every action here is recorded in the audit log." : "Sell online with your own beautiful store. Payments go straight to your account, deliveries stay on track and customers keep coming back."}
+        </p>
+        {!admin && (
+          <ul className="mt-6 grid gap-2.5 text-sm text-teal-50/85">
+            {["Payments into your own Paystack", "Delivery zones, riders and tracking", "30+ templates, from classic to marketplace"].map((t) => (
+              <li key={t} className="flex items-center gap-2.5">
+                <span className="grid size-5 place-items-center rounded-full bg-teal-400/20 text-teal-300">
+                  <Check className="size-3" strokeWidth={3} />
+                </span>
+                {t}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+export function AuthLayout({ title, description, children, footer, suffix }: { title: string; description?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode; suffix?: string }) {
+  const admin = suffix === "HQ";
+  return (
+    <div className="grid min-h-dvh bg-canvas lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+      <BrandPanel admin={admin} />
+      <div className="relative flex min-h-dvh flex-col">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-64 opacity-60 [background:radial-gradient(60%_100%_at_50%_0%,var(--brand-glow),transparent)] lg:opacity-25" />
+        <header className="relative flex h-16 items-center justify-between px-5 sm:px-8">
+          <Link href="/" className="lg:invisible" aria-label="Oja home">
+            <OjaLogo suffix={suffix} />
+          </Link>
+          <ThemeToggle />
+        </header>
+        <main className="relative flex flex-1 items-start justify-center px-4 pb-16 pt-4 sm:items-center sm:pt-0">
+          <div className="oja-rise w-full max-w-[420px]">
+            <div className="rounded-2xl border border-line bg-surface p-6 shadow-lg sm:p-8">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-ink">{title}</h1>
+              {description && <p className="mt-1.5 text-sm text-muted">{description}</p>}
+              <div className="mt-6">{children}</div>
+            </div>
+            {footer && <div className="mt-5 text-center text-sm text-muted">{footer}</div>}
+            <p className="mt-8 flex items-center justify-center gap-1.5 text-xs text-faint">
+              <ShieldCheck className="size-3.5" /> Protected sign-in · Oja by SAPOK TECH
+            </p>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
