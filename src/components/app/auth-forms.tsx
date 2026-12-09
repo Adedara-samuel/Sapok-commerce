@@ -10,13 +10,14 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 import { Notice } from "@/components/ui/primitives";
 import { OjaLogo, OjaMark, OjaWordmark } from "./brand";
+import { MarketScene } from "./market-scene";
 import { ThemeToggle } from "./shell";
 
 /** Illustrative "market moments" floating on the brand panel (decorative; not real data). */
 const MOMENTS = [
-  { icon: ShoppingBag, title: "New order", text: "2 items · Lekki, Lagos", tone: "bg-white text-[#0e1512]", pos: "left-[8%] top-[18%]", delay: "0s" },
-  { icon: Wallet, title: "Payment received", text: "Straight to your Paystack", tone: "bg-white text-[#0e1512]", pos: "right-[6%] top-[42%]", delay: "1.2s" },
-  { icon: Star, title: "★★★★★ review", text: "“Fast delivery, lovely quality”", tone: "bg-white text-[#0e1512]", pos: "left-[14%] bottom-[16%]", delay: "2.4s" },
+  { icon: ShoppingBag, title: "New order", text: "2 items · Lekki, Lagos", tone: "bg-white text-[#0e1512]", pos: "left-[2%] -top-[4%]", delay: "0s" },
+  { icon: Wallet, title: "Payment received", text: "Straight to your Paystack", tone: "bg-white text-[#0e1512]", pos: "right-[2%] top-[38%]", delay: "1.2s" },
+  { icon: Star, title: "★★★★★ review", text: "“Fast delivery, lovely quality”", tone: "bg-white text-[#0e1512]", pos: "left-[6%] -bottom-[6%]", delay: "2.4s" },
 ];
 
 function BrandPanel({ admin }: { admin: boolean }) {
@@ -36,6 +37,7 @@ function BrandPanel({ admin }: { admin: boolean }) {
 
       {!admin && (
         <div className="relative h-[46%]">
+          <MarketScene className="absolute left-1/2 top-1/2 h-full max-h-[380px] w-auto -translate-x-1/2 -translate-y-1/2 opacity-95" />
           {MOMENTS.map((m) => (
             <div key={m.title} className={cn("oja-float absolute flex items-center gap-3 rounded-2xl px-4 py-3 shadow-2xl shadow-black/30", m.tone, m.pos)} style={{ animationDelay: m.delay }}>
               <span className="grid size-9 place-items-center rounded-xl bg-[#e3f5f0] text-[#0a8f74]">
