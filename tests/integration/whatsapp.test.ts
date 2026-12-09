@@ -8,6 +8,7 @@ import { makeCustomer, makeOrder, makeProduct, makeTenant } from "./fixtures";
  * Meta Cloud API (no network). env() is read lazily, so the WhatsApp settings
  * are stubbed before the service module is imported.
  */
+vi.stubEnv("WHATSAPP_UPDATES_LIVE", "1");
 vi.stubEnv("WHATSAPP_PROVIDER", "meta");
 vi.stubEnv("WHATSAPP_API_TOKEN", "test-token");
 vi.stubEnv("WHATSAPP_PHONE_NUMBER_ID", "1234567890");

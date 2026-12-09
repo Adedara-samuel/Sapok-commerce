@@ -85,6 +85,7 @@ export default async function StoreSettingsPage({ searchParams }: { searchParams
             <CardBody>{editable ? <OnlineToggle isOnline={store.isOnline} message={s(store.offlineMessage)} /> : <p className="text-sm text-muted">{store.isOnline ? "Online" : "Offline"}</p>}</CardBody>
           </Card>
           <WhatsappCard
+            comingSoon={!integrations().whatsappLive}
             enabled={store.whatsappUpdates}
             planIncludes={ents["notifications.whatsapp"].enabled}
             platformReady={integrations().whatsapp && platform.notifyWhatsapp}

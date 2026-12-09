@@ -151,6 +151,7 @@ export async function getPaymentConfigSafe(tenantId: string) {
 
 /** Vendor switch for WhatsApp order updates to shoppers. */
 export async function setWhatsappUpdates(ctx: VendorCtx, enabled: boolean) {
+  if (enabled && !integrations().whatsappLive) throw Errors.validation("WhatsApp order updates are coming soon");
   if (enabled) await requireFeature(ctx.tenant.id, "notifications.whatsapp");
   await db.store.update({ where: { tenantId: ctx.tenant.id }, data: { whatsappUpdates: enabled } });
   await audit({ actor: actorOf(ctx), action: enabled ? "store.whatsapp_on" : "store.whatsapp_off", entityType: "Store", entityId: ctx.tenant.id, summary: enabled ? "Turned on WhatsApp order updates" : "Turned off WhatsApp order updates" });

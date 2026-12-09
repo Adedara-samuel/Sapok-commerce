@@ -46,6 +46,8 @@ const schema = z.object({
   WHATSAPP_APP_SECRET: z.string().optional().default(""),
   /** Any random string; typed into Meta when subscribing the webhook */
   WHATSAPP_VERIFY_TOKEN: z.string().optional().default(""),
+  /** WhatsApp order updates are "coming soon" until this is "1": no messages, no checkout opt-in. */
+  WHATSAPP_UPDATES_LIVE: z.string().optional().default(""),
   JOBS_SECRET: z.string().optional().default(""),
   /** Vercel Cron sends this as a Bearer token to /api/jobs/run */
   CRON_SECRET: z.string().optional().default(""),
@@ -74,7 +76,9 @@ export function integrations() {
     paystackPlatform: Boolean(e.PAYSTACK_SECRET_KEY),
     cloudinary: Boolean(e.CLOUDINARY_CLOUD_NAME && e.CLOUDINARY_API_KEY && e.CLOUDINARY_API_SECRET),
     email: Boolean(e.SMTP_HOST),
-    whatsapp: e.WHATSAPP_PROVIDER === "meta" && Boolean(e.WHATSAPP_API_TOKEN && e.WHATSAPP_PHONE_NUMBER_ID),
+    /** Launch switch: false = WhatsApp updates shown as "coming soon" everywhere. */
+    whatsappLive: e.WHATSAPP_UPDATES_LIVE === "1",
+    whatsapp: e.WHATSAPP_UPDATES_LIVE === "1" && e.WHATSAPP_PROVIDER === "meta" && Boolean(e.WHATSAPP_API_TOKEN && e.WHATSAPP_PHONE_NUMBER_ID),
     redis: kvConfigured(),
     jobs: Boolean(e.CRON_SECRET || e.JOBS_SECRET),
     encryption: Boolean(e.ENCRYPTION_KEY),

@@ -25,9 +25,23 @@ const STATUS = {
 /** Masks the middle of a number: 234803•••4567 (shoppers' numbers aren't shown in full). */
 const mask = (n: string) => (n.length > 7 ? `${n.slice(0, 6)}•••${n.slice(-4)}` : n);
 
-export function WhatsappCard({ enabled, planIncludes, platformReady, canEdit, canBill, log }: { enabled: boolean; planIncludes: boolean; platformReady: boolean; canEdit: boolean; canBill: boolean; log: WaLogRow[] }) {
+export function WhatsappCard({ comingSoon, enabled, planIncludes, platformReady, canEdit, canBill, log }: { comingSoon: boolean; enabled: boolean; planIncludes: boolean; platformReady: boolean; canEdit: boolean; canBill: boolean; log: WaLogRow[] }) {
   const { run, pending } = useAction(setWhatsappUpdatesAction);
   const on = enabled && planIncludes;
+  if (comingSoon) {
+    return (
+      <Card>
+        <CardHeader
+          title="WhatsApp order updates"
+          description="Shoppers will get WhatsApp messages when their order is paid, dispatched and delivered."
+          actions={<Badge tone="info">Coming soon</Badge>}
+        />
+        <CardBody className="text-sm">
+          <p className="text-muted">We&apos;re putting the finishing touches on Oja&apos;s WhatsApp updates. They&apos;ll arrive on the Business plan and up. We&apos;ll let you know when they&apos;re ready.</p>
+        </CardBody>
+      </Card>
+    );
+  }
   return (
     <Card>
       <CardHeader
