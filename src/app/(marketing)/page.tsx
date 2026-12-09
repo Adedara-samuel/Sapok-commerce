@@ -27,7 +27,27 @@ import { ENTITLEMENTS, formatLimit, resolveEntitlements } from "@/lib/entitlemen
 import { INTERVAL_SHORT } from "@/lib/licensing";
 import { formatMoney } from "@/lib/money";
 import { Button } from "@/components/ui/button";
+import { MarketScene } from "@/components/app/market-scene";
 import { Faq } from "./faq";
+import { PromoCountdown, RotatingWord } from "./motion";
+
+type PlanList = Awaited<ReturnType<typeof listPlans>>;
+
+/**
+ * The live launch promo, derived from real plan prices (promo price + end date
+ * set in Admin → Plans), so the site never advertises a discount checkout won't honour.
+ */
+function launchPromo(plans: PlanList, now = new Date()) {
+  const live = plans
+    .filter((p) => !p.isCustom)
+    .flatMap((p) => p.prices)
+    .filter((x) => x.isActive && x.promoAmountMinor != null && x.promoAmountMinor < x.amountMinor && x.promoEndsAt && x.promoEndsAt > now);
+  if (!live.length) return null;
+  const percent = Math.max(...live.map((x) => Math.round((1 - x.promoAmountMinor! / x.amountMinor) * 100)));
+  const endsAt = new Date(Math.min(...live.map((x) => x.promoEndsAt!.getTime())));
+  const endsLabel = endsAt.toLocaleDateString("en-NG", { day: "numeric", month: "long", timeZone: "Africa/Lagos" });
+  return { percent, endsAt, endsLabel };
+}
 
 /** Plans and prices come from the database: refresh the cached page every 5 minutes (not frozen at build time). */
 export const revalidate = 300;
@@ -159,26 +179,42 @@ export default async function HomePage() {
   const plans = await listPlans({ activeOnly: true }).catch(() => []);
   const highlightKeys = ["products.max", "staff.max", "templates.premium", "storefront.advancedCustomization", "discounts", "analytics.advanced", "reviews", "auth.google", "support.priority"] as const;
   const marquee = [...TEMPLATES, ...TEMPLATES];
+  const promo = launchPromo(plans);
 
   return (
     <>
       {/* ── Hero ───────────────────────────────────────────────── */}
       <section className="relative -mt-[68px] overflow-hidden pt-[68px]">
         <div className="mk-grid pointer-events-none absolute inset-0 -z-10 opacity-60" aria-hidden />
-        <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 pb-24 pt-14 sm:px-6 md:pt-20 lg:grid-cols-[1.05fr_1fr]">
+        <div className="mk-drift pointer-events-none absolute -right-40 top-10 -z-10 size-[36rem] rounded-full opacity-40 blur-3xl" style={{ background: "var(--brand-glow)" }} aria-hidden />
+        <div className="mk-drift pointer-events-none absolute -left-40 bottom-0 -z-10 size-[28rem] rounded-full opacity-20 blur-3xl" style={{ background: "var(--accent)", animationDelay: "-7s" }} aria-hidden />
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-12 sm:px-6 md:pt-16 lg:grid-cols-[1.02fr_1fr]">
           <div className="mk-rise">
-            <a href={demoEnabled ? "/demo" : "/book-demo"} className="group inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 py-1 pl-1 pr-3 text-xs font-medium text-ink-2 shadow-sm backdrop-blur hover:border-line-strong">
-              <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-brand-ink">New</span>
-              {demoEnabled ? "Explore a live sample store" : "Built by SAPOK TECH in Lagos"}
-              <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-            </a>
-            <h1 className="mt-6 font-display text-[42px] font-bold leading-[1.04] tracking-tight text-ink sm:text-6xl lg:text-[64px]">
-              Sell online,
+            {promo ? (
+              <a href="#pricing" className="group inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent-soft py-1 pl-1 pr-3 text-xs font-medium text-ink-2 shadow-sm hover:border-accent/50">
+                <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-white">Launch promo</span>
+                {promo.percent}% off every plan until {promo.endsLabel}
+                <ArrowRight className="size-3.5 text-accent transition-transform group-hover:translate-x-0.5" />
+              </a>
+            ) : (
+              <a href={demoEnabled ? "/demo" : "/book-demo"} className="group inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 py-1 pl-1 pr-3 text-xs font-medium text-ink-2 shadow-sm backdrop-blur hover:border-line-strong">
+                <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-brand-ink">New</span>
+                {demoEnabled ? "Explore a live sample store" : "Built by SAPOK TECH in Lagos"}
+                <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+              </a>
+            )}
+            <h1 className="mt-6 font-display text-[44px] font-bold leading-[1.02] tracking-tight text-ink sm:text-6xl lg:text-[68px]">
+              Open your{" "}
+              <RotatingWord words={["fashion", "grocery", "gadget", "beauty", "furniture", "food"]} className="bg-gradient-to-r from-brand to-accent bg-clip-text pb-1 text-transparent" />
               <br />
-              <span className="bg-gradient-to-r from-brand via-[#2bc4a0] to-[#2563eb] bg-clip-text text-transparent">beautifully.</span>
+              market online.
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-2">
-              A professional online store for your business, with products, orders, delivery and payments straight into your own Paystack account. We set it up; you start selling.
+            <p className="mt-5 flex items-center gap-2 text-sm text-muted">
+              <span className="rounded-md bg-brand-soft px-1.5 py-0.5 font-display text-[13px] font-bold text-brand">Ọjà</span>
+              means &ldquo;market&rdquo;. Every business deserves one online.
+            </p>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-2">
+              Your own beautiful store with products, orders, delivery and reviews, and payments straight into your own Paystack account. We set it up; you start selling.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Button asChild size="lg" className="h-12 px-6 text-[15px] shadow-md">
@@ -203,10 +239,32 @@ export default async function HomePage() {
               ))}
             </ul>
           </div>
-          <div className="mk-rise" style={{ animationDelay: "120ms" }}>
-            <HeroVisual />
+          <div className="mk-rise relative" style={{ animationDelay: "120ms" }}>
+            <MarketScene className="mx-auto w-full max-w-[580px] drop-shadow-sm lg:mr-0" />
           </div>
         </div>
+      </section>
+
+      {/* ── Trust strip ────────────────────────────────────────── */}
+      <section className="border-y border-line bg-surface">
+        <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-4 px-4 py-6 text-sm sm:px-6 md:grid-cols-4">
+          {[
+            { icon: CreditCard, t: "Paid to your own Paystack", d: "No commission on sales" },
+            { icon: Truck, t: "All 36 states + FCT", d: "Zones, fees and riders" },
+            { icon: LayoutTemplate, t: `${TEMPLATES.length} templates`, d: "Classic to marketplace" },
+            { icon: ShieldCheck, t: "Verified payments", d: "Checked before every order" },
+          ].map((x) => (
+            <li key={x.t} className="flex items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
+                <x.icon className="size-5" aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-semibold text-ink">{x.t}</span>
+                <span className="block text-xs text-muted">{x.d}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* ── Template marquee ───────────────────────────────────── */}
@@ -336,6 +394,21 @@ export default async function HomePage() {
             <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Simple plans that grow with you</h2>
             <p className="mt-3 text-ink-2">A flat subscription with no commission on your sales. Paystack&apos;s standard fees apply to customer payments.</p>
           </div>
+          {promo && (
+            <div className="relative mx-auto mt-10 max-w-5xl overflow-hidden rounded-3xl bg-gradient-to-r from-[#7c2d12] via-[#c2410c] to-[#ea580c] p-6 text-white shadow-lg sm:p-7">
+              <div className="mk-drift pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-[#fcd34d] opacity-30 blur-3xl" aria-hidden />
+              <div className="relative flex flex-col items-start justify-between gap-5 md:flex-row md:items-center">
+                <div>
+                  <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] ring-1 ring-white/20">
+                    <Sparkles className="size-3.5" /> Launch promo
+                  </div>
+                  <h3 className="mt-3 font-display text-2xl font-bold tracking-tight sm:text-3xl">{promo.percent}% off every plan</h3>
+                  <p className="mt-1 text-sm text-white/80">For early sellers who join before {promo.endsLabel}. Launch prices apply to every payment made while the promo runs.</p>
+                </div>
+                <PromoCountdown endsAt={promo.endsAt.toISOString()} />
+              </div>
+            </div>
+          )}
           {plans.length === 0 ? (
             <p className="mt-10 text-center text-sm text-muted">
               Plans are being updated. <Link href="/book-demo" className="font-medium text-brand hover:underline">Book a demo</Link> for current pricing.
