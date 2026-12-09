@@ -12,6 +12,9 @@ import { Card, CardBody, Notice } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { RolePicker, UnlockForm } from "./entry";
 
+/** Depends on the visitor's demo pass and live settings: always render per request, never at build time. */
+export const dynamic = "force-dynamic";
+
 export const metadata = { title: "Live demo · Oja", description: "Explore Oja as a store owner and as a shopper." };
 
 export default async function DemoEntryPage() {
