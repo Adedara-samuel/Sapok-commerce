@@ -66,18 +66,18 @@ function HeroVisual() {
   return (
     <div className="relative mx-auto w-full max-w-[600px] lg:mr-0" aria-hidden>
       <div className="mk-drift absolute -right-10 -top-10 -z-10 size-72 rounded-full opacity-50 blur-3xl" style={{ background: "var(--brand-glow)" }} />
-      <div className="mk-drift absolute -bottom-12 -left-8 -z-10 size-64 rounded-full opacity-30 blur-3xl" style={{ background: "#7aa2ff", animationDelay: "-6s" }} />
+      <div className="mk-drift absolute -bottom-12 -left-8 -z-10 size-64 rounded-full opacity-30 blur-3xl" style={{ background: "var(--accent)", animationDelay: "-6s" }} />
 
       <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-lg">
         <div className="flex items-center gap-1.5 border-b border-line bg-surface-2 px-4 py-2.5">
           <span className="size-2.5 rounded-full bg-[#ff5f57]" />
           <span className="size-2.5 rounded-full bg-[#febc2e]" />
           <span className="size-2.5 rounded-full bg-[#28c840]" />
-          <span className="ml-3 flex-1 truncate rounded-md bg-surface px-2.5 py-0.5 font-mono text-[11px] text-muted">yourstore.sapoktech.xyz</span>
+          <span className="ml-3 flex-1 truncate rounded-md bg-surface px-2.5 py-0.5 font-mono text-[11px] text-muted">oja · your dashboard</span>
         </div>
         <div className="grid grid-cols-[112px_1fr]">
           <div className="hidden border-r border-line p-3 sm:block">
-            {["Dashboard", "Orders", "Products", "Inventory", "Customers", "Delivery", "Store editor"].map((l, i) => (
+            {["Your Oja", "Orders", "Products", "Inventory", "Customers", "Oja Dispatch", "Oja Studio"].map((l, i) => (
               <div key={l} className={`mb-1 rounded-md px-2 py-1.5 text-[11px] font-medium ${i === 0 ? "bg-brand-soft text-brand" : "text-muted"}`}>
                 {l}
               </div>
@@ -131,7 +131,7 @@ function HeroVisual() {
       </div>
 
       {/* Floating cards */}
-      <div className="mk-float absolute -left-14 -top-7 hidden w-56 rounded-xl border border-line bg-surface p-3 shadow-lg sm:block">
+      <div className="mk-float absolute -left-6 -top-7 hidden w-56 rounded-xl border border-line bg-surface p-3 shadow-lg sm:block">
         <div className="flex items-center gap-2.5">
           <span className="grid size-8 place-items-center rounded-lg bg-success-soft text-success">
             <Bell className="size-4" />
@@ -299,7 +299,7 @@ export default async function HomePage() {
                     <div className="truncate text-sm font-semibold text-ink">{t.name}</div>
                     <div className="truncate text-xs text-muted">{t.industry}</div>
                   </div>
-                  {t.premium && <span className="rounded-full bg-progress-soft px-2 py-0.5 text-[10px] font-semibold text-progress">Premium</span>}
+                  {t.premium && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-accent">Premium</span>}
                 </div>
               </li>
             ))}
@@ -310,9 +310,18 @@ export default async function HomePage() {
       {/* ── Bento features ─────────────────────────────────────── */}
       <section id="features" className="scroll-mt-24 py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <Eyebrow>Everything in one place</Eyebrow>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl">Run your whole online business from one dashboard</h2>
+          <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
+            <div>
+              <Eyebrow>Everything in one place</Eyebrow>
+              <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl">Run your whole Oja from one dashboard</h2>
+              <p className="mt-4 max-w-lg text-ink-2">Orders, stock, delivery, payments, reviews and your storefront design, built for how Nigerian businesses actually sell.</p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                {["Oja Pay", "Oja Studio", "Oja Dispatch", "Oja Deals", "Oja Insights"].map((n) => (
+                  <span key={n} className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink-2 shadow-sm">{n}</span>
+                ))}
+              </div>
+            </div>
+            <HeroVisual />
           </div>
           <div className="mt-14 grid auto-rows-[minmax(180px,auto)] gap-4 md:grid-cols-4">
             {BENTO.map((f) => (
@@ -421,22 +430,42 @@ export default async function HomePage() {
                 const annual = p.prices.find((x) => x.interval === "ANNUAL" && x.isActive);
                 const shown = monthly ?? p.prices.find((x) => x.isActive);
                 const popular = plans.length >= 3 && idx === 1;
+                const onPromo = Boolean(shown && !p.isCustom && effectivePrice(shown) < shown.amountMinor);
+                const savePct = shown && onPromo ? Math.round((1 - effectivePrice(shown) / shown.amountMinor) * 100) : 0;
                 return (
                   <div key={p.id} className={`relative flex flex-col rounded-3xl border p-7 ${popular ? "border-transparent bg-gradient-to-b from-[#0b2a22] to-[#07130f] text-white shadow-xl ring-1 ring-[#2bc4a0]/40 lg:-my-3 lg:py-10" : "border-line bg-canvas"}`}>
                     {popular && <span className="absolute -top-3 left-7 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-brand-ink shadow">Most popular</span>}
+                    {onPromo && <span className="absolute -top-3 right-7 rounded-full bg-accent px-3 py-1 text-xs font-bold text-white shadow">Save {savePct}%</span>}
                     <h3 className={`font-display text-xl font-semibold ${popular ? "" : "text-ink"}`}>{p.name}</h3>
                     {p.description && <p className={`mt-1 text-sm ${popular ? "text-white/70" : "text-muted"}`}>{p.description}</p>}
                     <div className="mt-6">
                       {p.isCustom || !shown ? (
                         <div className="font-display text-4xl font-bold">Custom</div>
                       ) : (
-                        <div className="flex items-baseline gap-1">
-                          <span className="font-display text-4xl font-bold">{formatMoney(effectivePrice(shown), p.currency)}</span>
-                          <span className={`text-sm ${popular ? "text-white/60" : "text-muted"}`}>{INTERVAL_SHORT[shown.interval]}</span>
-                        </div>
+                        <>
+                          {onPromo && (
+                            <div className="mb-1 flex items-center gap-2 text-sm">
+                              <s className={popular ? "text-white/50" : "text-faint"}>{formatMoney(shown.amountMinor, p.currency)}</s>
+                              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${popular ? "bg-white/10 text-[#fdba74]" : "bg-accent-soft text-accent"}`}>Launch price</span>
+                            </div>
+                          )}
+                          <div className="flex items-baseline gap-1">
+                            <span className="font-display text-4xl font-bold">{formatMoney(effectivePrice(shown), p.currency)}</span>
+                            <span className={`text-sm ${popular ? "text-white/60" : "text-muted"}`}>{INTERVAL_SHORT[shown.interval]}</span>
+                          </div>
+                        </>
                       )}
                       <div className={`mt-1 h-5 text-xs ${popular ? "text-white/60" : "text-muted"}`}>
-                        {annual && !p.isCustom ? `or ${formatMoney(effectivePrice(annual), p.currency)} billed yearly` : p.setupFeeMinor > 0 ? `+ ${formatMoney(p.setupFeeMinor, p.currency)} one-time setup` : ""}
+                        {annual && !p.isCustom ? (
+                          <>
+                            or {formatMoney(effectivePrice(annual), p.currency)} billed yearly
+                            {effectivePrice(annual) < annual.amountMinor && <s className="ml-1 opacity-70">{formatMoney(annual.amountMinor, p.currency)}</s>}
+                          </>
+                        ) : p.setupFeeMinor > 0 ? (
+                          `+ ${formatMoney(p.setupFeeMinor, p.currency)} one-time setup`
+                        ) : (
+                          ""
+                        )}
                       </div>
                     </div>
                     <ul className="mt-7 flex flex-1 flex-col gap-3 text-sm">
