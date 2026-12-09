@@ -13,6 +13,8 @@ export const RESERVED_SUBDOMAINS = new Set([
   "payment", "payments", "checkout", "invoice", "invoices", "secure", "security", "root", "system",
   "sapok", "sapoktech", "sapok-tech", "sapok-commerce", "sapok-pay", "sapok-ai", "official", "ns1",
   "ns2", "dns", "mx", "webmail", "portal", "console", "internal", "localhost", "null", "undefined",
+  // Subdomains already used by other SAPOK TECH sites (an explicit DNS record wins over the store wildcard).
+  "oja", "ivf",
 ]);
 
 export const SUBDOMAIN_MIN = 3;
