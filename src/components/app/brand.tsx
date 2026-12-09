@@ -1,29 +1,36 @@
 import { cn } from "@/lib/utils";
 
-/** SAPOK mark, inline so it inherits sizing and needs no request. */
-export function SapokMark({ className }: { className?: string }) {
+/**
+ * Oja mark: a rounded "O" that is also a market bag (handle on top), with a
+ * warm coin at its centre. Inline SVG so it inherits sizing and needs no request.
+ */
+export function OjaMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 100 100" className={cn("size-7", className)} aria-hidden>
       <defs>
-        <linearGradient id="sapok-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#5eead4" />
+        <linearGradient id="oja-g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#2dd4bf" />
           <stop offset="1" stopColor="#00a37e" />
         </linearGradient>
+        <linearGradient id="oja-coin" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fbbf24" />
+          <stop offset="1" stopColor="#f97316" />
+        </linearGradient>
       </defs>
-      <path
-        fill="url(#sapok-g)"
-        d="M84 10C64 11 38 14 27 25C15 37 20 51 36 57L56 64C63 67 63 73 56 77C46 83 30 86 14 89C30 92 54 93 69 87C85 81 89 66 79 56C72 49 62 46 52 42L45 39C38 36 38 31 45 28C55 22 68 16 84 10Z"
-      />
+      <path d="M35 38V30a15 15 0 0 1 30 0v8" fill="none" stroke="url(#oja-g)" strokeWidth="9" strokeLinecap="round" />
+      <circle cx="50" cy="62" r="27" fill="none" stroke="url(#oja-g)" strokeWidth="13" />
+      <circle cx="50" cy="62" r="8" fill="url(#oja-coin)" />
     </svg>
   );
 }
 
-export function SapokLogo({ className, suffix }: { className?: string; suffix?: string }) {
+export function OjaLogo({ className, suffix, byline = true }: { className?: string; suffix?: string; byline?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
-      <SapokMark />
-      <span className="whitespace-nowrap font-display text-[15px] font-bold leading-none tracking-tight text-ink">
-        SAPOK <span className="font-semibold text-brand">Commerce</span>
+      <OjaMark />
+      <span className="flex items-baseline gap-1.5 whitespace-nowrap leading-none">
+        <span className="font-display text-[21px] font-extrabold lowercase tracking-tight text-ink">oja</span>
+        {byline && <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">by SAPOK</span>}
       </span>
       {suffix && (
         <span className="rounded-full bg-brand-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wider text-brand">
