@@ -8,6 +8,7 @@ import { getCustomer } from "../auth/customer";
 import { getVendorContext } from "../auth/vendor";
 import { storePaymentsReady } from "../payments/gateways";
 import { getTenantEntitlements } from "../entitlements/service";
+import { whatsappUpdatesEnabled } from "../notifications/whatsapp";
 import { integrations, storeUrl } from "../env";
 import { storefrontOpen } from "@/lib/licensing";
 import { themeConfigSchema, type ThemeConfig } from "@/lib/themes/schema";
@@ -88,7 +89,7 @@ export const loadStore = cache(async (siteRaw: string): Promise<StoreLoad> => {
   const theme = store.activeThemeId ? await db.storeTheme.findFirst({ where: { id: store.activeThemeId, tenantId: tenant.id } }) : null;
   const themeConfig = parseTheme(opts.previewDraft ? theme?.draftConfig : (theme?.publishedConfig ?? theme?.draftConfig), theme?.templateKey ?? "commons");
 
-  const [customer, paymentsReady, ents] = await Promise.all([getCustomer(tenant.id), storePaymentsReady(tenant.id), getTenantEntitlements(tenant.id)]);
+  const [customer, paymentsReady, ents, whatsappUpdates] = await Promise.all([getCustomer(tenant.id), storePaymentsReady(tenant.id), getTenantEntitlements(tenant.id), whatsappUpdatesEnabled(tenant.id)]);
   const basePath = onStoreHost ? "" : `/store/${resolved.slug}`;
 
   return {
@@ -105,7 +106,7 @@ export const loadStore = cache(async (siteRaw: string): Promise<StoreLoad> => {
       theme: themeConfig,
       customer: customer ? { id: customer.id, name: customer.name, email: customer.email } : null,
       paymentsReady,
-      features: { reviews: ents.reviews.enabled, googleSignIn: integrations().google && ents["auth.google"].enabled },
+      features: { reviews: ents.reviews.enabled, googleSignIn: integrations().google && ents["auth.google"].enabled, whatsappUpdates },
     },
   };
 });

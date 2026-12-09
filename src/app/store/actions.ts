@@ -135,7 +135,7 @@ export async function quoteAction(site: string, input: { addressId: string | nul
   });
 }
 
-export async function placeOrderAction(site: string, input: { addressId: string | null; deliveryMethodId: string; note: string }) {
+export async function placeOrderAction(site: string, input: { addressId: string | null; deliveryMethodId: string; note: string; whatsappOptIn?: boolean }) {
   return runAction(async () => {
     const { tenant } = await storeForAction(site);
     const c = await requireCustomer(tenant.id);

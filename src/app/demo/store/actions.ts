@@ -143,7 +143,7 @@ export async function quoteAction(_site: string, input: { addressId: string | nu
     };
   });
 }
-export async function placeOrderAction(_site: string, input: { addressId: string | null; deliveryMethodId: string; note: string }) {
+export async function placeOrderAction(_site: string, input: { addressId: string | null; deliveryMethodId: string; note: string; whatsappOptIn?: boolean }) {
   return demoAction(async () => demoPlaceOrder(await shopper(), input));
 }
 export async function retryPaymentAction(_site: string, orderNumber: string) {
