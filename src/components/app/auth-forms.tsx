@@ -14,9 +14,9 @@ import { ThemeToggle } from "./shell";
 
 /** Illustrative "market moments" floating on the brand panel (decorative; not real data). */
 const MOMENTS = [
-  { icon: ShoppingBag, title: "New order", text: "2 items · Lekki, Lagos", tone: "bg-white text-ink", pos: "left-[8%] top-[18%]", delay: "0s" },
-  { icon: Wallet, title: "Payment received", text: "Straight to your Paystack", tone: "bg-white text-ink", pos: "right-[6%] top-[42%]", delay: "1.2s" },
-  { icon: Star, title: "★★★★★ review", text: "“Fast delivery, lovely quality”", tone: "bg-white text-ink", pos: "left-[14%] bottom-[16%]", delay: "2.4s" },
+  { icon: ShoppingBag, title: "New order", text: "2 items · Lekki, Lagos", tone: "bg-white text-[#0e1512]", pos: "left-[8%] top-[18%]", delay: "0s" },
+  { icon: Wallet, title: "Payment received", text: "Straight to your Paystack", tone: "bg-white text-[#0e1512]", pos: "right-[6%] top-[42%]", delay: "1.2s" },
+  { icon: Star, title: "★★★★★ review", text: "“Fast delivery, lovely quality”", tone: "bg-white text-[#0e1512]", pos: "left-[14%] bottom-[16%]", delay: "2.4s" },
 ];
 
 function BrandPanel({ admin }: { admin: boolean }) {
@@ -38,12 +38,12 @@ function BrandPanel({ admin }: { admin: boolean }) {
         <div className="relative h-[46%]">
           {MOMENTS.map((m) => (
             <div key={m.title} className={cn("oja-float absolute flex items-center gap-3 rounded-2xl px-4 py-3 shadow-2xl shadow-black/30", m.tone, m.pos)} style={{ animationDelay: m.delay }}>
-              <span className="grid size-9 place-items-center rounded-xl bg-brand-soft text-brand">
+              <span className="grid size-9 place-items-center rounded-xl bg-[#e3f5f0] text-[#0a8f74]">
                 <m.icon className="size-4.5" />
               </span>
               <span>
                 <span className="block text-sm font-semibold">{m.title}</span>
-                <span className="block text-xs text-muted">{m.text}</span>
+                <span className="block text-xs text-[#6a7570]">{m.text}</span>
               </span>
             </div>
           ))}
