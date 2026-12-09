@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(New-Item -ItemType Directory -Force .github/workflows | Out-Null; \"ok\")",
+      "PowerShell(pnpm exec tsc --noEmit 2>&1 | Select-Object -First 15; \"TSC: $LASTEXITCODE\")"
+    ]
+  }
+}

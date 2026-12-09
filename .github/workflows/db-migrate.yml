@@ -1,0 +1,38 @@
+name: Database migrations
+
+# Applies pending Prisma migrations to the production database when main
+# changes. Uses the DIRECT (non-pooled) connection string: migrations must not
+# run through a transaction pooler.
+#
+# Repository → Settings → Secrets and variables → Actions:
+#   DIRECT_DATABASE_URL   e.g. Neon "direct connection" URL with ?sslmode=require
+# Optional: protect the "production" environment with required reviewers.
+on:
+  push:
+    branches: [main]
+    paths: ["prisma/migrations/**", "prisma/schema.prisma"]
+  workflow_dispatch:
+
+concurrency:
+  group: db-migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: prisma migrate deploy
+        env:
+          DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "DIRECT_DATABASE_URL secret not set"; exit 1; fi
+          pnpm exec prisma migrate deploy

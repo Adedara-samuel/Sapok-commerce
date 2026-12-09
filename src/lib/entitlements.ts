@@ -26,7 +26,8 @@ export const ENTITLEMENTS = [
   { key: "reviews", label: "Product reviews", kind: "feature", description: "Verified-buyer ratings and reviews on your storefront", default: { enabled: false } },
   { key: "auth.google", label: "Sign in with Google", kind: "feature", description: "Shoppers can create an account and sign in with Google in one tap", default: { enabled: false } },
   { key: "discounts", label: "Discounts & coupons", kind: "feature", description: "Coupon codes and promotions", default: { enabled: false } },
-  { key: "domains.custom", label: "Custom domains", kind: "feature", description: "Connect your own domain", default: { enabled: false } },
+  // Not yet self-serve: there is no domain-connection screen, so it is labelled as coming soon and kept off the pricing highlights.
+  { key: "domains.custom", label: "Custom domains (coming soon)", kind: "feature", description: "Connect your own domain (coming soon)", default: { enabled: false } },
   { key: "reports.export", label: "Report exports", kind: "feature", description: "CSV export of orders, products and customers", default: { enabled: true } },
   { key: "permissions.granular", label: "Granular permissions", kind: "feature", description: "Custom roles with per-permission control", default: { enabled: false } },
   { key: "support.priority", label: "Priority support", kind: "feature", description: "Faster response from SAPOK support", default: { enabled: false } },

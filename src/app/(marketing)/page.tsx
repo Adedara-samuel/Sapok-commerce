@@ -154,7 +154,7 @@ const STEPS = [
 export default async function HomePage() {
   const demoEnabled = env().DEMO_ENABLED === "true";
   const plans = await listPlans({ activeOnly: true }).catch(() => []);
-  const highlightKeys = ["products.max", "staff.max", "templates.premium", "storefront.advancedCustomization", "discounts", "analytics.advanced", "domains.custom", "support.priority"] as const;
+  const highlightKeys = ["products.max", "staff.max", "templates.premium", "storefront.advancedCustomization", "discounts", "analytics.advanced", "reviews", "auth.google", "support.priority"] as const;
   const marquee = [...TEMPLATES, ...TEMPLATES];
 
   return (
