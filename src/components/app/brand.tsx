@@ -1,8 +1,9 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Oja mark: a rounded "O" that is also a market bag (handle on top), with a
- * warm coin at its centre. Inline SVG so it inherits sizing and needs no request.
+ * Oja mark: a rounded "O" that is also a market basket (wide handle on its
+ * shoulders), with a warm coin dropping in: the same coin that dots the j in
+ * the wordmark. Inline SVG so it inherits sizing and needs no request.
  */
 export function OjaMark({ className }: { className?: string }) {
   return (
@@ -17,9 +18,9 @@ export function OjaMark({ className }: { className?: string }) {
           <stop offset="1" stopColor="#f97316" />
         </linearGradient>
       </defs>
-      <path d="M35 38V30a15 15 0 0 1 30 0v8" fill="none" stroke="url(#oja-g)" strokeWidth="9" strokeLinecap="round" />
-      <circle cx="50" cy="62" r="27" fill="none" stroke="url(#oja-g)" strokeWidth="13" />
-      <circle cx="50" cy="62" r="8" fill="url(#oja-coin)" />
+      <path d="M28.5 40C27 19 73 19 71.5 40" fill="none" stroke="url(#oja-g)" strokeWidth="8.5" strokeLinecap="round" />
+      <circle cx="50" cy="62" r="28" fill="none" stroke="url(#oja-g)" strokeWidth="12.5" />
+      <circle cx="83" cy="20" r="9" fill="url(#oja-coin)" />
     </svg>
   );
 }
