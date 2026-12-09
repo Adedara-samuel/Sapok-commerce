@@ -64,6 +64,7 @@ export default async function StoreLayout({ params, children }: Params & { child
         storeName={ctx.store.name}
         customer={ctx.customer}
         paymentsReady={ctx.paymentsReady}
+        whatsappUpdates={ctx.features.whatsappUpdates}
         googleStartUrl={googleStartUrl}
         actions={storeActions}
       >

@@ -18,13 +18,14 @@ type Quote = {
 };
 
 export function CheckoutView({ addresses: initialAddresses }: { addresses: AddressData[] }) {
-  const { actions, site, cart, currency, href, customer, paymentsReady, isDemo } = useStore();
+  const { actions, site, cart, currency, href, customer, paymentsReady, isDemo, whatsappUpdates } = useStore();
   const router = useRouter();
   const [addresses, setAddresses] = React.useState(initialAddresses);
   const [addressId, setAddressId] = React.useState<string | null>(initialAddresses.find((a) => a.isDefault)?.id ?? initialAddresses[0]?.id ?? null);
   const [adding, setAdding] = React.useState(initialAddresses.length === 0);
   const [methodId, setMethodId] = React.useState<string | null>(null);
   const [note, setNote] = React.useState("");
+  const [whatsappOptIn, setWhatsappOptIn] = React.useState(false);
   const [quote, setQuote] = React.useState<Quote | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [placing, setPlacing] = React.useState(false);
@@ -68,7 +69,7 @@ export function CheckoutView({ addresses: initialAddresses }: { addresses: Addre
   const place = async () => {
     if (!methodId) return;
     setPlacing(true);
-    const r = await actions.placeOrder(site, { addressId: method?.type === "DELIVERY" ? addressId : null, deliveryMethodId: methodId, note });
+    const r = await actions.placeOrder(site, { addressId: method?.type === "DELIVERY" ? addressId : null, deliveryMethodId: methodId, note, whatsappOptIn: whatsappUpdates && method?.type === "DELIVERY" && whatsappOptIn });
     if (!r.ok) {
       setPlacing(false);
       toast.error(r.error);
@@ -177,6 +178,25 @@ export function CheckoutView({ addresses: initialAddresses }: { addresses: Addre
             <textarea className="sf-input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Anything the store should know about your order" />
           </label>
         </section>
+
+        {whatsappUpdates && method?.type === "DELIVERY" && (
+          <section>
+            {/* Explicit, unticked-by-default consent: WhatsApp requires opt-in before a business messages someone. */}
+            <label className="flex cursor-pointer items-start gap-3 border p-4 sf-border sf-radius">
+              <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-[var(--s-primary)]" checked={whatsappOptIn} onChange={(e) => setWhatsappOptIn(e.target.checked)} />
+              <span className="text-sm">
+                <span className="flex items-center gap-1.5 font-medium">
+                  <svg viewBox="0 0 24 24" className="size-4 shrink-0" aria-hidden>
+                    <path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z" />
+                    <path fill="#fff" d="M17.3 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1a8.1 8.1 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.1 1.1 0 0 0-.8.4 3.4 3.4 0 0 0-1 2.5 5.9 5.9 0 0 0 1.2 3.1 13.5 13.5 0 0 0 5.2 4.6c1.9.8 2.7.9 3.6.8a3.1 3.1 0 0 0 2-1.4 2.5 2.5 0 0 0 .2-1.4c-.1-.1-.3-.2-.6-.3Z" />
+                  </svg>
+                  Send me order updates on WhatsApp
+                </span>
+                <span className="sf-muted mt-0.5 block text-xs">To the phone number on your delivery address: payment confirmed, out for delivery and delivered. Reply STOP any time to opt out.</span>
+              </span>
+            </label>
+          </section>
+        )}
       </div>
 
       <aside className="h-fit border p-6 sf-border sf-radius sf-surface lg:sticky lg:top-24">

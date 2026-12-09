@@ -1,4 +1,5 @@
 import "server-only";
+import { requireFeature } from "../entitlements/service";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { db } from "../db";
@@ -146,4 +147,11 @@ export async function getPaymentConfigSafe(tenantId: string) {
   return c
     ? { isEnabled: c.isEnabled, publicKey: c.publicKey, hasSecret: Boolean(c.secretKeyEnc), secretKeyLast4: c.secretKeyLast4, isTestMode: c.isTestMode, verifiedAt: c.verifiedAt }
     : null;
+}
+
+/** Vendor switch for WhatsApp order updates to shoppers. */
+export async function setWhatsappUpdates(ctx: VendorCtx, enabled: boolean) {
+  if (enabled) await requireFeature(ctx.tenant.id, "notifications.whatsapp");
+  await db.store.update({ where: { tenantId: ctx.tenant.id }, data: { whatsappUpdates: enabled } });
+  await audit({ actor: actorOf(ctx), action: enabled ? "store.whatsapp_on" : "store.whatsapp_off", entityType: "Store", entityId: ctx.tenant.id, summary: enabled ? "Turned on WhatsApp order updates" : "Turned off WhatsApp order updates" });
 }

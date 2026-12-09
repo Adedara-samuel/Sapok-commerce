@@ -42,6 +42,8 @@ type Ctx = {
   storeName: string;
   customer: { id: string; name: string; email: string } | null;
   paymentsReady: boolean;
+  /** The store sends WhatsApp order updates (offer the opt-in at checkout) */
+  whatsappUpdates: boolean;
   /** "Continue with Google" start URL (without ?next); null when Google sign-in isn't available */
   googleStartUrl: string | null;
   /** Demo only: show a simulated Google sign-in that never contacts Google */
@@ -75,9 +77,10 @@ export function StoreProvider({
   paymentsReady,
   googleStartUrl = null,
   googleDemo = false,
+  whatsappUpdates = false,
   actions,
   children,
-}: Omit<Ctx, "href" | "cart" | "setCart" | "cartOpen" | "setCartOpen" | "addToCart" | "refreshCart" | "isDraft" | "isDemo" | "googleStartUrl" | "googleDemo"> & { isDraft?: boolean; isDemo?: boolean; googleStartUrl?: string | null; googleDemo?: boolean; children: React.ReactNode }) {
+}: Omit<Ctx, "href" | "cart" | "setCart" | "cartOpen" | "setCartOpen" | "addToCart" | "refreshCart" | "isDraft" | "isDemo" | "googleStartUrl" | "googleDemo" | "whatsappUpdates"> & { isDraft?: boolean; isDemo?: boolean; googleStartUrl?: string | null; googleDemo?: boolean; whatsappUpdates?: boolean; children: React.ReactNode }) {
   const [cart, setCart] = React.useState<CartView | null>(null);
   const [cartOpen, setCartOpen] = React.useState(false);
 
@@ -114,6 +117,7 @@ export function StoreProvider({
     storeName,
     customer,
     paymentsReady,
+    whatsappUpdates,
     // The demo never gets a real Google URL, only the simulated flow.
     googleStartUrl: isDemo ? null : googleStartUrl,
     googleDemo: isDemo && googleDemo,

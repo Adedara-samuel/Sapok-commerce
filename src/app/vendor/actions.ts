@@ -25,7 +25,7 @@ import { setCustomerBlocked, setCustomerNote } from "@/server/customers/service"
 import { deleteMethod, deleteZone, saveMethod, saveRider, saveZone, type methodInput, type riderInput, type zoneInput } from "@/server/delivery/service";
 import { deleteCoupon, saveCoupon, type couponInput } from "@/server/discounts/service";
 import { inviteStaff, removeStaff, saveRole, updateStaff, type inviteInput, type roleInput } from "@/server/staff/service";
-import { savePaymentConfig, savePolicies, saveStoreSettings, setStoreOnline, type paymentConfigInput, type policiesInput, type storeSettingsInput } from "@/server/store/settings";
+import { savePaymentConfig, savePolicies, saveStoreSettings, setStoreOnline, setWhatsappUpdates, type paymentConfigInput, type policiesInput, type storeSettingsInput } from "@/server/store/settings";
 import { applyTemplate, discardDraft, publishDraft, restoreVersion, saveDraft } from "@/server/store/themes";
 import { startSubscriptionCheckout } from "@/server/billing/subscriptions";
 import { signUpload } from "@/server/media/cloudinary";
@@ -261,4 +261,8 @@ export async function closeTicketAction(ticketId: string) {
     const ctx = await requireVendor();
     await setTicketStatus(ticketId, "CLOSED", vendorActor(ctx), ctx.tenant.id);
   }, "Ticket closed");
+}
+
+export async function setWhatsappUpdatesAction(enabled: boolean) {
+  return write("store.manage", (ctx) => setWhatsappUpdates(ctx, enabled), enabled ? "WhatsApp order updates are on" : "WhatsApp order updates are off");
 }
