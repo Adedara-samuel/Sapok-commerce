@@ -3,6 +3,7 @@ import nodemailer from "nodemailer";
 import { db } from "../db";
 import { env, integrations } from "../env";
 import { TEMPLATES, type TemplateKey } from "./templates";
+import { BRAND } from "@/lib/brand";
 
 /**
  * Centralised notifications. Every message is recorded in the Notification table.
@@ -41,7 +42,12 @@ function layoutHtml(subject: string, bodyText: string, brand: string, cta?: { la
   const button = cta
     ? `<p style="margin:24px 0"><a href="${escapeHtml(cta.url)}" style="background:#0b7a63;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600">${escapeHtml(cta.label)}</a></p><p style="font-size:12px;color:#6b7280">Or paste this link into your browser:<br>${escapeHtml(cta.url)}</p>`
     : "";
-  return `<!doctype html><html><body style="margin:0;background:#f4f6f5;font-family:Inter,Segoe UI,Arial,sans-serif;color:#111827"><div style="max-width:560px;margin:32px auto;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:32px"><div style="font-weight:700;letter-spacing:.04em;margin-bottom:24px">${escapeHtml(brand)}</div><h1 style="font-size:20px;margin:0 0 16px">${escapeHtml(subject)}</h1>${paragraphs}${button}<hr style="border:none;border-top:1px solid #e5e7eb;margin:28px 0 12px"><div style="font-size:12px;color:#6b7280">Powered by Oja · a SAPOK TECH product</div></div></body></html>`;
+  // Oja's own emails carry the logo (PNG: email clients block SVG); vendor emails show the store's name.
+  const isPlatform = brand === BRAND.full;
+  const header = isPlatform
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:24px"><tr><td style="vertical-align:middle"><img src="${escapeHtml(env().APP_URL)}/apple-icon.png" width="36" height="36" alt="" style="display:block;border-radius:9px"></td><td style="vertical-align:middle;padding-left:10px"><span style="font-size:22px;font-weight:800;letter-spacing:-.02em;color:#0e1512">oja</span> <span style="font-size:10px;font-weight:700;letter-spacing:.16em;color:#6a7570">BY SAPOK</span></td></tr></table>`
+    : `<div style="font-weight:700;letter-spacing:.04em;margin-bottom:24px">${escapeHtml(brand)}</div>`;
+  return `<!doctype html><html><body style="margin:0;background:#f4f6f5;font-family:'Plus Jakarta Sans',Segoe UI,Arial,sans-serif;color:#111827"><div style="max-width:560px;margin:32px auto;background:#fff;border:1px solid #e5e7eb;border-top:4px solid #0a8f74;border-radius:12px;padding:32px">${header}<h1 style="font-size:20px;margin:0 0 16px">${escapeHtml(subject)}</h1>${paragraphs}${button}<hr style="border:none;border-top:1px solid #e5e7eb;margin:28px 0 12px"><div style="font-size:12px;color:#6b7280">Powered by <strong style="color:#0a8f74">Oja</strong> · a SAPOK TECH product</div></div></body></html>`;
 }
 
 export async function notify(opts: {
