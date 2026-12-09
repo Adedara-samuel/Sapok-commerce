@@ -255,11 +255,35 @@
   0% { opacity: 0; transform: translateY(12px) scale(0.96); }
   100% { opacity: 1; transform: none; }
 }
+@keyframes oja-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-1.2deg); }
+}
+@keyframes oja-coin {
+  0% { opacity: 0; transform: translate(0, 30px) scale(0.6); }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(40px, -120px) scale(1); }
+}
+@keyframes oja-word {
+  0% { opacity: 0; transform: translateY(0.45em); filter: blur(4px); }
+  12%, 88% { opacity: 1; transform: none; filter: none; }
+  100% { opacity: 0; transform: translateY(-0.45em); filter: blur(4px); }
+}
+@keyframes oja-shine {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.oja-sway { animation: oja-sway 6s ease-in-out infinite; transform-box: view-box; }
+.oja-coin { animation: oja-coin 4.2s ease-out infinite; transform-box: fill-box; }
+.oja-pop { animation: oja-pop-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-box: fill-box; transform-origin: bottom; }
+.oja-float-slow { animation: oja-float 8s ease-in-out infinite; }
 .oja-orb { animation: oja-orb 14s ease-in-out infinite; }
 .oja-float { animation: oja-pop-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both, oja-float 6s ease-in-out 0.7s infinite; }
 .oja-rise { animation: oja-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @media (prefers-reduced-motion: reduce) {
-  .oja-orb, .oja-float, .oja-rise { animation: none; }
+  .oja-orb, .oja-float, .oja-rise, .oja-sway, .oja-coin, .oja-pop, .oja-float-slow, .oja-word, .oja-shine { animation: none; }
+  .oja-coin { opacity: 0; }
 }
 /* Room for the marketplace header's fixed mobile tab bar so it never covers the footer. */
 @media (max-width: 1023px) {
