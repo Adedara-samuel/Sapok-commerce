@@ -9,7 +9,8 @@
       <stop offset="1" stop-color="#f97316"/>
     </linearGradient>
   </defs>
-  <path d="M24.5 58C20 2 80 2 75.5 58" fill="none" stroke="url(#g)" stroke-width="8.5" stroke-linecap="round"/>
-  <circle cx="50" cy="64" r="26" fill="none" stroke="url(#g)" stroke-width="12"/>
-  <circle cx="85" cy="15" r="8.5" fill="url(#c)"/>
+  <path d="M37 38v-7a13 13 0 0 1 26 0v7" fill="none" stroke="url(#g)" stroke-width="7.5" stroke-linecap="round"/>
+  <path d="M22 38h56a4 4 0 0 1 4 4l-3 40a10 10 0 0 1-10 9H31a10 10 0 0 1-10-9l-3-40a4 4 0 0 1 4-4z" fill="url(#g)"/>
+  <circle cx="50" cy="64" r="12" fill="none" stroke="#ffffff" stroke-width="7"/>
+  <circle cx="84" cy="17" r="8.5" fill="url(#c)"/>
 </svg>
