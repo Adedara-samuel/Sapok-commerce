@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { classifyHost } from "@/lib/hosts";
+import { classifyHost, platformHosts } from "@/lib/hosts";
 
 /**
  * Hostname-based routing (wildcard DNS *.ROOT_DOMAIN points at this app).
@@ -19,7 +19,7 @@ export function proxy(req: NextRequest) {
   const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "";
   const kind = classifyHost(host, {
     rootDomain: process.env.ROOT_DOMAIN ?? "localhost:3000",
-    appHosts: (process.env.APP_HOSTS ?? "localhost:3000").split(","),
+    appHosts: [...(process.env.APP_HOSTS ?? "localhost:3000").split(","), ...platformHosts()],
     demoHost: process.env.DEMO_HOST,
   });
 

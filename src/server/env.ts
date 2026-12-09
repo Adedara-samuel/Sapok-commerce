@@ -1,5 +1,7 @@
 import "server-only";
 import { z } from "zod";
+import { platformHosts } from "@/lib/hosts";
+import { kvConfigured } from "./kv";
 
 /**
  * Validated server environment. Secrets live only here (never NEXT_PUBLIC_*).
@@ -34,6 +36,8 @@ const schema = z.object({
   WHATSAPP_PROVIDER: z.string().optional().default(""),
   WHATSAPP_API_TOKEN: z.string().optional().default(""),
   JOBS_SECRET: z.string().optional().default(""),
+  /** Vercel Cron sends this as a Bearer token to /api/jobs/run */
+  CRON_SECRET: z.string().optional().default(""),
   /** Google OAuth client for shopper sign-in on storefronts */
   GOOGLE_CLIENT_ID: z.string().optional().default(""),
   GOOGLE_CLIENT_SECRET: z.string().optional().default(""),
@@ -50,10 +54,7 @@ export function env(): Env {
 }
 
 export function appHosts(): string[] {
-  return env()
-    .APP_HOSTS.split(",")
-    .map((h) => h.trim().toLowerCase())
-    .filter(Boolean);
+  return [...env().APP_HOSTS.split(","), ...platformHosts()].map((h) => h.trim().toLowerCase()).filter(Boolean);
 }
 
 export function integrations() {
@@ -63,7 +64,8 @@ export function integrations() {
     cloudinary: Boolean(e.CLOUDINARY_CLOUD_NAME && e.CLOUDINARY_API_KEY && e.CLOUDINARY_API_SECRET),
     email: Boolean(e.SMTP_HOST),
     whatsapp: Boolean(e.WHATSAPP_PROVIDER && e.WHATSAPP_API_TOKEN),
-    redis: Boolean(e.REDIS_URL),
+    redis: kvConfigured(),
+    jobs: Boolean(e.CRON_SECRET || e.JOBS_SECRET),
     encryption: Boolean(e.ENCRYPTION_KEY),
     google: Boolean(e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET && e.ENCRYPTION_KEY),
   };

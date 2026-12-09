@@ -12,6 +12,15 @@ export type HostKind =
   | { kind: "subdomain"; label: string }
   | { kind: "custom"; hostname: string };
 
+/**
+ * Hosts Vercel assigns to this deployment (preview and production *.vercel.app
+ * URLs). They serve the app, never a storefront, so previews work without
+ * listing every generated URL in APP_HOSTS. Empty outside Vercel.
+ */
+export function platformHosts(e: Record<string, string | undefined> = process.env): string[] {
+  return [e.VERCEL_URL, e.VERCEL_BRANCH_URL, e.VERCEL_PROJECT_PRODUCTION_URL].filter((h): h is string => Boolean(h));
+}
+
 export function normalizeHost(host: string | null | undefined) {
   return (host ?? "").trim().toLowerCase().replace(/\.$/, "");
 }
