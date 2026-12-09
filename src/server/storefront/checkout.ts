@@ -227,9 +227,6 @@ export async function retryOrderPayment(tenantId: string, customer: { id: string
   if (order.status !== "PENDING_PAYMENT") throw Errors.conflict("This order no longer needs payment");
   if (order.reservationExpiresAt && order.reservationExpiresAt < new Date()) throw Errors.conflict("This order expired. Please add the items to your cart again.");
   const gateway = opts.gateway ?? (await storeGateway(tenantId));
-  // WhatsApp updates: only with the shopper's explicit consent and a valid delivery phone.
-  const whatsappPhone = input.whatsappOptIn && (await whatsappOptInAvailable(tenantId)) ? toWhatsappNumber(q.address?.phone) : null;
-
   const reference = `ORD-${Date.now().toString(36).toUpperCase()}-${randomToken(6).toUpperCase().replace(/[^A-Z0-9]/g, "")}`;
   await db.payment.create({ data: { tenantId, orderId: order.id, provider: gateway.provider, reference, amountMinor: order.totalMinor, currency: order.currency, status: "PENDING" } });
   const init = await gateway.initialize({ email: customer.email, amountMinor: order.totalMinor, currency: order.currency, reference, callbackUrl: opts.callbackUrl(reference), metadata: { scope: "store_order", tenantId, orderId: order.id } });
