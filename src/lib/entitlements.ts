@@ -60,6 +60,8 @@ export function withinLimit(v: EntitlementValue, current: number, adding = 1) {
 
 export function formatLimit(v: EntitlementValue, unit = "") {
   if (!v.enabled) return "Not included";
-  if (v.limit == null || v.limit === UNLIMITED) return "Unlimited";
-  return `${v.limit.toLocaleString()}${unit ? ` ${unit}` : ""}`;
+  if (v.limit == null || v.limit === UNLIMITED) return unit ? `Unlimited ${unit}` : "Unlimited";
+  // "1 seat", "1 product": singular units for a limit of one.
+  const u = v.limit === 1 && unit.endsWith("s") && unit !== "MB" ? unit.slice(0, -1) : unit;
+  return `${v.limit.toLocaleString()}${u ? ` ${u}` : ""}`;
 }
