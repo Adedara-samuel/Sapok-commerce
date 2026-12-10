@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Switch } from "@/components/ui/form";
 import { Badge, Card, CardBody, CardHeader } from "@/components/ui/primitives";
 import { useAction } from "@/components/app/use-action";
-import { setWhatsappUpdatesAction } from "../../actions";
+import { useVendorKit } from "@/components/app/vendor-kit";
 
 export type WaLogRow = { id: string; recipient: string; template: string; status: "QUEUED" | "SENT" | "FAILED" | "SKIPPED"; error: string | null; at: string; read: boolean };
 
@@ -26,7 +26,8 @@ const STATUS = {
 const mask = (n: string) => (n.length > 7 ? `${n.slice(0, 6)}•••${n.slice(-4)}` : n);
 
 export function WhatsappCard({ comingSoon, enabled, planIncludes, platformReady, canEdit, canBill, log }: { comingSoon: boolean; enabled: boolean; planIncludes: boolean; platformReady: boolean; canEdit: boolean; canBill: boolean; log: WaLogRow[] }) {
-  const { run, pending } = useAction(setWhatsappUpdatesAction);
+  const { actions, base } = useVendorKit();
+  const { run, pending } = useAction(actions.setWhatsappUpdatesAction);
   const on = enabled && planIncludes;
   if (comingSoon) {
     return (
@@ -54,7 +55,7 @@ export function WhatsappCard({ comingSoon, enabled, planIncludes, platformReady,
           <p className="text-muted">
             Included from the Business plan.{" "}
             {canBill && (
-              <Link href="/vendor/billing" className="font-medium text-brand hover:underline">
+              <Link href={`${base}/billing`} className="font-medium text-brand hover:underline">
                 See plans
               </Link>
             )}

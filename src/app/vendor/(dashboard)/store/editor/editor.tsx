@@ -14,7 +14,7 @@ import { Field, Input, Select, Switch } from "@/components/ui/form";
 import { ColorField } from "@/components/ui/color-field";
 import { useAction } from "@/components/app/use-action";
 import { cn, formatDateTime } from "@/lib/utils";
-import { discardDraftAction, publishDraftAction, restoreVersionAction, saveDraftAction, signUploadAction } from "../../../actions";
+import { useVendorActions } from "@/components/app/vendor-kit";
 import { SectionForm } from "./section-forms";
 
 type Version = { id: string; version: number; createdAt: string };
@@ -64,6 +64,7 @@ export function StoreEditor({
   categories: { slug: string; name: string }[];
   canPublish: boolean;
 }) {
+  const { discardDraftAction, publishDraftAction, restoreVersionAction, saveDraftAction, signUploadAction } = useVendorActions();
   const [cfg, setCfg] = React.useState<ThemeConfig>(initial);
   const [saved, setSaved] = React.useState<string>(JSON.stringify(initial));
   const [tab, setTab] = React.useState<"sections" | "style" | "layout" | "history">("sections");
@@ -72,7 +73,7 @@ export function StoreEditor({
   const [frameKey, setFrameKey] = React.useState(0);
   const dirty = JSON.stringify(cfg) !== saved;
   const hasUnpublished = published ? JSON.stringify(published) !== saved : true;
-  const sign = React.useCallback(() => signUploadAction("store"), []);
+  const sign = React.useCallback(() => signUploadAction("store"), [signUploadAction]);
   const dndId = React.useId(); // stable across server and client (avoids hydration mismatch)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
 

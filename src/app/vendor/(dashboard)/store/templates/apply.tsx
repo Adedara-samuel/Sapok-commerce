@@ -7,17 +7,18 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/overlay";
 import { Checkbox } from "@/components/ui/form";
 import { useAction } from "@/components/app/use-action";
-import { applyTemplateAction } from "../../../actions";
+import { useVendorKit } from "@/components/app/vendor-kit";
 
 export function ApplyTemplate({ templateKey, name, locked, hasSaved, canBill }: { templateKey: string; name: string; locked: boolean; hasSaved: boolean; canBill: boolean }) {
   const router = useRouter();
+  const { actions, base } = useVendorKit();
   const [open, setOpen] = React.useState(false);
   const [keep, setKeep] = React.useState(hasSaved);
-  const { run, pending } = useAction(applyTemplateAction, { onSuccess: () => setOpen(false) });
+  const { run, pending } = useAction(actions.applyTemplateAction, { onSuccess: () => setOpen(false) });
 
   if (locked)
     return (
-      <Button variant="secondary" size="sm" className="w-full" onClick={() => canBill && router.push("/vendor/billing")} disabled={!canBill}>
+      <Button variant="secondary" size="sm" className="w-full" onClick={() => canBill && router.push(`${base}/billing`)} disabled={!canBill}>
         <Lock /> {canBill ? "Upgrade to use" : "Premium template"}
       </Button>
     );

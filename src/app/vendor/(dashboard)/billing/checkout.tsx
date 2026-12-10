@@ -4,7 +4,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { startCheckoutAction } from "../../actions";
+import { useVendorActions } from "@/components/app/vendor-kit";
 
 type Interval = "MONTHLY" | "QUARTERLY" | "ANNUAL";
 
@@ -23,6 +23,7 @@ export function IntervalToggle({ intervals, value, onChange }: { intervals: Inte
 
 export function PayButton({ planId, interval, label, variant = "primary", disabled }: { planId: string; interval: Interval; label: string; variant?: "primary" | "secondary"; disabled?: boolean }) {
   const [pending, start] = React.useTransition();
+  const { startCheckoutAction } = useVendorActions();
   return (
     <Button
       variant={variant}

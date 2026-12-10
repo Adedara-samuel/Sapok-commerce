@@ -9,7 +9,7 @@ import { Checkbox, Field, Input, Select } from "@/components/ui/form";
 import { Notice } from "@/components/ui/primitives";
 import { useAction } from "@/components/app/use-action";
 import { VENDOR_PERMISSIONS, type VendorPermission } from "@/lib/permissions";
-import { inviteStaffAction, removeStaffAction, saveRoleAction, updateStaffAction } from "../../actions";
+import { useVendorActions } from "@/components/app/vendor-kit";
 
 type Role = { id: string; name: string; key: string };
 
@@ -19,7 +19,7 @@ export function InviteDialog({ roles, atLimit }: { roles: Role[]; atLimit: boole
   const [f, setF] = React.useState({ name: "", email: "", roleId: assignable[0]?.id ?? "" });
   const [link, setLink] = React.useState<string | null>(null);
   const [copied, setCopied] = React.useState(false);
-  const { run, pending, fields } = useAction(inviteStaffAction, {
+  const { run, pending, fields } = useAction(useVendorActions().inviteStaffAction, {
     success: false,
     onSuccess: (r) => {
       if (r.delivered) {
@@ -95,6 +95,7 @@ export function InviteDialog({ roles, atLimit }: { roles: Role[]; atLimit: boole
 export function MemberMenu({ userId, name, roleId, status, roles }: { userId: string; name: string; roleId: string; status: string; roles: Role[] }) {
   const [roleOpen, setRoleOpen] = React.useState(false);
   const [newRole, setNewRole] = React.useState(roleId);
+  const { updateStaffAction, removeStaffAction } = useVendorActions();
   const update = useAction(updateStaffAction, { onSuccess: () => setRoleOpen(false) });
   const remove = useAction(removeStaffAction);
   return (
@@ -156,7 +157,7 @@ export function RoleDialog({ role, allowed }: { role?: { id: string; name: strin
   const [open, setOpen] = React.useState(false);
   const [name, setName] = React.useState(role?.name ?? "");
   const [perms, setPerms] = React.useState<string[]>(role?.permissions ?? ["dashboard.view"]);
-  const { run, pending, fields } = useAction(saveRoleAction, { onSuccess: () => setOpen(false) });
+  const { run, pending, fields } = useAction(useVendorActions().saveRoleAction, { onSuccess: () => setOpen(false) });
   const keys = (Object.keys(VENDOR_PERMISSIONS) as VendorPermission[]).filter((k) => k !== "billing.manage");
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (o) { setName(role?.name ?? ""); setPerms(role?.permissions ?? ["dashboard.view"]); } }}>

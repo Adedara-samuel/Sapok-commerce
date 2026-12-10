@@ -3,10 +3,10 @@
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/overlay";
 import { useAction } from "@/components/app/use-action";
-import { closeTicketAction } from "../../../actions";
+import { useVendorActions } from "@/components/app/vendor-kit";
 
 export function CloseTicket({ id }: { id: string }) {
-  const { run } = useAction(closeTicketAction);
+  const { run } = useAction(useVendorActions().closeTicketAction);
   return (
     <ConfirmDialog
       trigger={<Button variant="secondary">Mark as solved</Button>}
