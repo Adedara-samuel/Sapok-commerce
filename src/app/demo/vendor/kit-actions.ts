@@ -10,6 +10,8 @@ import type { inviteInput, roleInput } from "@/server/staff/service";
 import type { paymentConfigInput, policiesInput, storeSettingsInput } from "@/server/store/settings";
 import type { refundInput, transitionInput } from "@/server/orders/service";
 import { Errors } from "@/server/errors";
+import { enforceRateLimit } from "@/server/rate-limit";
+import { signUpload } from "@/server/media/cloudinary";
 import { currentDemoPass } from "@/server/marketing/demo-pass";
 import { demoAction, getDemoState, logActivity, token, type DemoState } from "@/server/demo/state";
 import { demoTransition, logStock } from "@/server/demo/commerce";
@@ -191,9 +193,13 @@ export async function importProductsAction(rows: Record<string, string>[]) {
   });
 }
 
-export async function signUploadAction(_area: "products" | "store" | "proof"): Promise<import("@/server/http").ActionResult<{ uploadUrl: string; apiKey: string; timestamp: number; signature: string; folder: string; allowedFormats: string; maxBytes: number }>> {
-  void _area;
-  return { ok: false, error: "Uploads are turned off in the demo. Use “Add from URL” with any https image link. Your real store uploads images directly." };
+/** Real image uploads, into a separate demo folder in Cloudinary (never the database), limited per visitor. */
+export async function signUploadAction(area: "products" | "store" | "proof") {
+  return demoAction(async () => {
+    const s = await owner();
+    await enforceRateLimit(`demo-upload:${s.id}`, 40, 60 * 60);
+    return signUpload({ demoSession: s.id, area: area === "products" ? "products" : "store" });
+  });
 }
 
 /* ── Categories, brands, collections ─────────────────────────────────── */

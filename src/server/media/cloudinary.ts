@@ -8,11 +8,13 @@ import { Errors } from "../errors";
  * Cloudinary with a short-lived signature; the API secret never leaves the server.
  * Uploads are confined to a per-tenant folder and image formats only.
  */
-export function signUpload(scope: { tenantId?: string; area: "products" | "store" | "platform" | "proof" }) {
+export function signUpload(scope: { tenantId?: string; demoSession?: string; area: "products" | "store" | "platform" | "proof" }) {
   if (!integrations().cloudinary) throw Errors.integration("Image uploads are not configured (Cloudinary). Paste an https image URL instead.");
   const e = env();
   const timestamp = Math.floor(Date.now() / 1000);
-  const folder = [e.CLOUDINARY_UPLOAD_FOLDER, scope.tenantId ? `t_${scope.tenantId}` : "platform", scope.area].join("/");
+  // Live-demo uploads go to their own folder, never mixed with real stores' media.
+  const owner = scope.demoSession ? `demo/${scope.demoSession.slice(0, 16)}` : scope.tenantId ? `t_${scope.tenantId}` : "platform";
+  const folder = [e.CLOUDINARY_UPLOAD_FOLDER, owner, scope.area].join("/");
   const params: Record<string, string | number> = { allowed_formats: "jpg,jpeg,png,webp,avif", folder, timestamp };
   const toSign = Object.keys(params)
     .sort()
