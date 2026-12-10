@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { NewTicketForm, ReplyBox } from "@/components/app/support";
 import { useVendorKit } from "@/components/app/vendor-kit";
 
@@ -12,6 +11,5 @@ export function KitNewTicketForm() {
 
 export function KitReplyBox({ ticketId, disabled }: { ticketId: string; disabled?: string }) {
   const { actions } = useVendorKit();
-  useRouter();
   return <ReplyBox ticketId={ticketId} reply={actions.replyTicketAction} disabled={disabled} />;
 }
