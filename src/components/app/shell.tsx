@@ -61,6 +61,7 @@ const ADMIN_NAV: NavGroup[] = [
     label: "Operations",
     items: [
       { href: "/demo-requests", label: "Demo requests", icon: CalendarCheck },
+      { href: "/demo-access", label: "Demo access", icon: KeyRound },
       { href: "/support", label: "Support", icon: LifeBuoy },
       { href: "/audit", label: "Audit log", icon: FileClock },
       { href: "/settings", label: "Settings", icon: Settings },
