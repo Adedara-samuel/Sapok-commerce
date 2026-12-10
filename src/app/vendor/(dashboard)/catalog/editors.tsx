@@ -7,15 +7,7 @@ import { ConfirmDialog, Dialog, DialogClose, DialogContent, DialogTrigger } from
 import { Field, Input, Select, Switch, Textarea } from "@/components/ui/form";
 import { ImageUploader } from "@/components/app/image-uploader";
 import { useAction } from "@/components/app/use-action";
-import {
-  deleteBrandAction,
-  deleteCategoryAction,
-  deleteCollectionAction,
-  saveBrandAction,
-  saveCategoryAction,
-  saveCollectionAction,
-  signUploadAction,
-} from "../../actions";
+import { useVendorActions } from "@/components/app/vendor-kit";
 
 /** Used as a Radix trigger child (asChild): it must pass the injected props (onClick, ref, aria-*) to the button. */
 function Trigger({ edit, label, ...props }: { edit: boolean; label: string } & React.ComponentProps<typeof Button>) {
@@ -33,6 +25,7 @@ function Trigger({ edit, label, ...props }: { edit: boolean; label: string } & R
 export type CategoryRow = { id: string; name: string; parentId: string | null; description: string | null; imageUrl: string | null; sortOrder: number; isActive: boolean };
 
 export function CategoryDialog({ category, all }: { category?: CategoryRow; all: { id: string; name: string }[] }) {
+  const { saveCategoryAction, signUploadAction } = useVendorActions();
   const [open, setOpen] = React.useState(false);
   const init = () => ({ name: category?.name ?? "", parentId: category?.parentId ?? "", description: category?.description ?? "", imageUrl: category?.imageUrl ?? "", sortOrder: category?.sortOrder ?? 0, isActive: category?.isActive ?? true });
   const [f, setF] = React.useState(init);

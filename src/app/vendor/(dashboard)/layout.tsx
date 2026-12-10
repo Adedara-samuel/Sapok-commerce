@@ -7,6 +7,8 @@ import { AppShell } from "@/components/app/shell";
 import { LICENSE_LABEL } from "@/lib/licensing";
 import { formatDate } from "@/lib/utils";
 import { vendorLogoutAction } from "../actions";
+import { VendorKitProvider } from "@/components/app/vendor-kit";
+import { realVendorKit } from "../real-kit";
 
 export const metadata: Metadata = { title: { default: "Dashboard", template: "%s · Oja" }, robots: { index: false } };
 
@@ -60,7 +62,7 @@ export default async function VendorLayout({ children }: { children: React.React
       signOut={vendorLogoutAction}
       banner={banner}
     >
-      {children}
+      <VendorKitProvider kit={realVendorKit}>{children}</VendorKitProvider>
     </AppShell>
   );
 }

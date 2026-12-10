@@ -11,7 +11,7 @@ import { ImageUploader } from "@/components/app/image-uploader";
 import { useAction } from "@/components/app/use-action";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { saveProductAction, signUploadAction } from "../../actions";
+import { useVendorKit } from "@/components/app/vendor-kit";
 import { blankVariant, type ProductDraft, type VariantDraft } from "./product-draft";
 
 function cartesian(options: { name: string; values: string[] }[]) {
@@ -73,12 +73,13 @@ export function ProductForm({
   storeProductBase: string | null;
 }) {
   const router = useRouter();
+  const { actions: { saveProductAction, signUploadAction }, base } = useVendorKit();
   const [p, setP] = React.useState(initial);
   const [dirty, setDirty] = React.useState(false);
   const { run, pending, fields } = useAction(saveProductAction, {
     onSuccess: (d) => {
       setDirty(false);
-      if (!initial.id) router.replace(`/vendor/products/${d.id}`);
+      if (!initial.id) router.replace(`${base}/products/${d.id}`);
     },
   });
   const upd = (patch: Partial<ProductDraft>) => {
@@ -275,7 +276,7 @@ export function ProductForm({
             )}
             {hasOptions && p.id && (
               <p className="text-xs text-muted">
-                Change stock for existing variants on the <Link href="/vendor/inventory" className="font-medium text-brand hover:underline">Inventory</Link> page so every change is recorded.
+                Change stock for existing variants on the <Link href={`${base}/inventory`} className="font-medium text-brand hover:underline">Inventory</Link> page so every change is recorded.
               </p>
             )}
           </CardBody>
@@ -365,7 +366,7 @@ export function ProductForm({
                 <option value="SERVICE">Service</option>
               </Select>
             </Field>
-            <Field label="Category" htmlFor="p-cat" aside={<Link href="/vendor/catalog" className="text-xs font-medium text-brand hover:underline">Manage</Link>}>
+            <Field label="Category" htmlFor="p-cat" aside={<Link href={`${base}/catalog`} className="text-xs font-medium text-brand hover:underline">Manage</Link>}>
               <Select id="p-cat" value={p.categoryId ?? ""} onChange={(e) => upd({ categoryId: e.target.value || null })}>
                 <option value="">No category</option>
                 {categories.map((c) => (
@@ -410,6 +411,7 @@ export function ProductForm({
 }
 
 function VariantFields({ v, i, currency, isPhysical, onChange, expanded }: { v: VariantDraft; i: number; currency: string; isPhysical: boolean; onChange: (p: Partial<VariantDraft>) => void; expanded?: boolean }) {
+  const { base } = useVendorKit();
   const margin = v.priceMinor && v.costMinor ? Math.round(((v.priceMinor - v.costMinor) / v.priceMinor) * 100) : null;
   return (
     <div className={cn("grid gap-4", expanded && "sm:grid-cols-3")}>
@@ -433,7 +435,7 @@ function VariantFields({ v, i, currency, isPhysical, onChange, expanded }: { v: 
                 {v.trackInventory ? (
                   <>
                     <span className="tabular font-medium">{v.onHand ?? 0}</span>
-                    <Link href="/vendor/inventory" className="ml-3 text-[13px] font-medium text-brand hover:underline">Adjust</Link>
+                    <Link href={`${base}/inventory`} className="ml-3 text-[13px] font-medium text-brand hover:underline">Adjust</Link>
                   </>
                 ) : (
                   <span className="text-muted">Not tracked</span>

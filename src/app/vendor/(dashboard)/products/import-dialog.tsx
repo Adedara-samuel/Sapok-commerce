@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/overlay";
 import { Notice } from "@/components/ui/primitives";
 import { useAction } from "@/components/app/use-action";
-import { importProductsAction } from "../../actions";
+import { useVendorActions } from "@/components/app/vendor-kit";
 
 const TEMPLATE = "name,sku,price,compare_at_price,stock,category,status,description,image_url\nAnkara Wrap Dress,DRS-001,25000,32000,12,Dresses,active,Hand-finished cotton wrap dress,https://\n";
 
 export function ImportDialog() {
+  const { importProductsAction } = useVendorActions();
   const [open, setOpen] = React.useState(false);
   const [rows, setRows] = React.useState<Record<string, string>[] | null>(null);
   const [fileName, setFileName] = React.useState("");

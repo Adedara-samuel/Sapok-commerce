@@ -12,7 +12,7 @@ import { useAction } from "@/components/app/use-action";
 import { formatMoney } from "@/lib/money";
 import { PRODUCT_STATUS, statusOf } from "@/lib/status";
 import { formatDate } from "@/lib/utils";
-import { bulkProductsAction } from "../../actions";
+import { useVendorKit } from "@/components/app/vendor-kit";
 
 export type ProductRow = {
   id: string;
@@ -32,6 +32,7 @@ export type ProductRow = {
 };
 
 export function ProductsTable({ rows, currency, canManage }: { rows: ProductRow[]; currency: string; canManage: boolean }) {
+  const { actions: { bulkProductsAction }, base } = useVendorKit();
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
   const [priceOpen, setPriceOpen] = React.useState(false);
   const [pct, setPct] = React.useState("10");
@@ -119,7 +120,7 @@ export function ProductsTable({ rows, currency, canManage }: { rows: ProductRow[
                   </TD>
                 )}
                 <TD>
-                  <Link href={`/vendor/products/${p.id}`} className="flex items-center gap-3">
+                  <Link href={`${base}/products/${p.id}`} className="flex items-center gap-3">
                     {p.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={p.image} alt="" className="size-10 shrink-0 rounded-md border border-line object-cover" />
