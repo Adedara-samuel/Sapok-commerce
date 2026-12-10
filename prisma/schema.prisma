@@ -1300,6 +1300,13 @@ model DemoPass {
   paidAt      DateTime?
   expiresAt   DateTime?
   ipAddress   String?
+  /// PAYSTACK = paid online; MANUAL = paid another way (e.g. bank transfer) and granted by an admin
+  method      String            @default("PAYSTACK")
+  /// Uploaded proof of payment for MANUAL passes
+  receiptUrl  String?
+  /// Name of the admin who granted a MANUAL pass
+  grantedBy   String?
+  note        String?
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
 

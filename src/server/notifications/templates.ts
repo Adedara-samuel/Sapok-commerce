@@ -36,6 +36,10 @@ export const TEMPLATES = {
     subject: "Your Oja live demo is unlocked",
     body: "Hello {{name}},\n\nThanks for your payment of {{amount}}. Your access to the Oja live demo is active until {{until}}.\n\nExplore the demo as a store owner, a SAPOK administrator and a shopper. When you're ready for your own store, reply to this email or book a demo with our team.\n\nPayment reference: {{reference}}",
   },
+  demo_pass_granted: {
+    subject: "Your Oja live demo is ready",
+    body: "Hello {{name}},\n\nThanks for your payment. Your access to the Oja live demo is active until {{until}}.\n\nOpen the demo with the button below. The link is personal to you, so please don't share it. You can use it on your phone and your computer.\n\nExplore the demo as a store owner, a SAPOK administrator and a shopper. When you're ready for your own store, reply to this email.\n\nReference: {{reference}}",
+  },
   subscription_payment: {
     subject: "Payment received — {{planName}}",
     body: "Hello {{ownerName}},\n\nWe received your payment of {{amount}} for the {{planName}} plan ({{interval}}). Your license is active until {{periodEnd}}.\n\nReceipt: {{receiptNumber}}",

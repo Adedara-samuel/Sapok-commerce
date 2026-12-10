@@ -12,6 +12,8 @@ import { adminAdjustLicense } from "@/server/billing/subscriptions";
 import { savePlatformSettings, type PlatformSettings } from "@/server/platform/settings";
 import { replyTicket, setTicketStatus } from "@/server/support/service";
 import { updateDemoRequest } from "@/server/marketing/demo-requests";
+import { grantManualDemoPass, manualPassInput, reissueDemoLink, revokeDemoPass } from "@/server/marketing/demo-pass";
+import { signUpload } from "@/server/media/cloudinary";
 import { enforceRateLimit, LIMITS } from "@/server/rate-limit";
 import type { z } from "zod";
 
@@ -111,6 +113,38 @@ export async function saveSettingsAction(input: Partial<PlatformSettings>) {
 
 export async function updateDemoRequestAction(id: string, input: { status?: "NEW" | "CONTACTED" | "SCHEDULED" | "CONVERTED" | "CLOSED"; notes?: string }) {
   return runAction(async () => updateDemoRequest(id, input, await actor(["SUPER_ADMIN", "PLATFORM_ADMIN", "SUPPORT"])), "Demo request updated");
+}
+
+/* Demo access paid outside Paystack (bank transfer etc.): checked against an uploaded receipt */
+
+const DEMO_GRANTERS = ["SUPER_ADMIN", "PLATFORM_ADMIN", "FINANCE"] as const;
+
+export async function signReceiptUploadAction() {
+  return runAction(async () => {
+    await actor([...DEMO_GRANTERS]);
+    return signUpload({ area: "proof" });
+  });
+}
+
+export async function grantDemoPassAction(input: z.input<typeof manualPassInput>) {
+  return runAction(async () => {
+    const a = await actor([...DEMO_GRANTERS]);
+    return grantManualDemoPass(input, { type: "platform_user", id: a.id, name: a.name });
+  }, "Demo access granted");
+}
+
+export async function reissueDemoLinkAction(id: string) {
+  return runAction(async () => {
+    const a = await actor([...DEMO_GRANTERS]);
+    return reissueDemoLink(id, { type: "platform_user", id: a.id, name: a.name });
+  }, "New link created. The old one no longer works.");
+}
+
+export async function revokeDemoPassAction(id: string) {
+  return runAction(async () => {
+    const a = await actor([...DEMO_GRANTERS]);
+    await revokeDemoPass(id, { type: "platform_user", id: a.id, name: a.name });
+  }, "Demo access ended");
 }
 
 /* Support */

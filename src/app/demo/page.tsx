@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { CheckCircle2, Clock, FlaskConical } from "lucide-react";
 import { env, integrations } from "@/server/env";
 import { currentDemoPass } from "@/server/marketing/demo-pass";
+import { getPlatformSettings } from "@/server/platform/settings";
 import { DEMO_IDENTITIES, DEMO_PASSWORD } from "@/server/demo/fixtures";
 import { formatMoney } from "@/lib/money";
 import { formatDate } from "@/lib/utils";
@@ -17,9 +18,11 @@ export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Live demo · Oja", description: "Explore Oja as a store owner and as a shopper." };
 
-export default async function DemoEntryPage() {
+export default async function DemoEntryPage({ searchParams }: { searchParams: Promise<{ access?: string }> }) {
   if (env().DEMO_ENABLED !== "true") redirect("/");
-  const { offer, active, pending, pass } = await currentDemoPass();
+  const [{ offer, active, pending, pass }, sp, settings] = await Promise.all([currentDemoPass(), searchParams, getPlatformSettings()]);
+  const supportEmail = settings.supportEmail;
+  const linkExpired = sp.access === "expired" && !active;
   // "$3 (₦4,170)": priced in dollars, charged in naira by Paystack.
   const usd = `$${(offer.usdCents / 100).toFixed(offer.usdCents % 100 ? 2 : 0)}`;
   const price = `${usd} (${formatMoney(offer.feeMinor, offer.currency)})`;
@@ -59,6 +62,12 @@ export default async function DemoEntryPage() {
             <p className="mt-6 text-center text-xs text-muted">Demo accounts only work inside the demo. They can&apos;t access real stores or real SAPOK systems.</p>
           </section>
         ) : (
+          <>
+          {linkExpired && (
+            <Notice tone="warning" title="This demo link has expired or is no longer valid" className="mx-auto mt-8 max-w-4xl">
+              If you&apos;ve paid, email <a href={`mailto:${supportEmail}`} className="font-medium underline">{supportEmail}</a> and we&apos;ll send you a new link.
+            </Notice>
+          )}
           <section className="mx-auto mt-10 grid max-w-4xl gap-6 md:grid-cols-[1fr_380px]">
             <Card>
               <CardBody className="flex flex-col gap-4 p-6">
@@ -76,7 +85,10 @@ export default async function DemoEntryPage() {
                     </li>
                   ))}
                 </ul>
-                <p className="text-xs text-muted">Prefer a walkthrough with our team? <Link href="/book-demo" className="font-medium text-brand hover:underline">Book a free guided demo</Link>.</p>
+                <p className="text-xs text-muted">Prefer a walkthrough with our team? <Link href="/book-demo" className="font-medium text-brand hover:underline">Book a guided demo</Link>.</p>
+                <p className="text-xs text-muted">
+                  Prefer to pay by bank transfer? Email <a href={`mailto:${supportEmail}`} className="font-medium text-brand hover:underline">{supportEmail}</a> and we&apos;ll send you a private access link once your payment is confirmed.
+                </p>
               </CardBody>
             </Card>
             <Card>
@@ -97,6 +109,7 @@ export default async function DemoEntryPage() {
               </CardBody>
             </Card>
           </section>
+          </>
         )}
       </main>
     </div>
