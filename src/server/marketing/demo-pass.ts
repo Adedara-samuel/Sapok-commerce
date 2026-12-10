@@ -43,7 +43,7 @@ export function demoNairaMinor(usdCents: number, usdToNgnRate: number) {
 export async function demoOffer() {
   const s = await getPlatformSettings();
   const feeMinor = demoNairaMinor(s.demoAccessFeeUsdCents, s.usdToNgnRate);
-  return { required: s.demoPaywallEnabled && feeMinor > 0, feeMinor, currency: "NGN", usdCents: s.demoAccessFeeUsdCents, days: s.demoAccessDays };
+  return { required: s.demoPaywallEnabled && feeMinor > 0, feeMinor, currency: "NGN", usdCents: s.demoAccessFeeUsdCents, days: s.demoAccessDays, supportEmail: s.supportEmail };
 }
 
 /** The visitor's demo pass, if valid. */
@@ -202,6 +202,7 @@ export async function revokeDemoPass(id: string, actor: AdminActor) {
 /** Opens the demo from a private access link: sets the pass cookie in this browser. */
 export async function redeemDemoLink(token: string) {
   if (!token || token.length > 128) return false;
+  await enforceRateLimit(`demo-link:${(await requestMeta()).ip}`, 30, 60 * 60);
   const pass = await db.demoPass.findUnique({ where: { tokenHash: sha256(token) } });
   if (!pass || pass.status !== "SUCCESS" || !pass.expiresAt || pass.expiresAt <= new Date()) return false;
   await setPassCookie(token);

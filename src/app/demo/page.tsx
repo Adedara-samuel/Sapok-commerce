@@ -2,9 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CheckCircle2, Clock, FlaskConical } from "lucide-react";
 import { env, integrations } from "@/server/env";
-import { currentDemoPass } from "@/server/marketing/demo-pass";
-import { getPlatformSettings } from "@/server/platform/settings";
-import { DEMO_IDENTITIES, DEMO_PASSWORD } from "@/server/demo/fixtures";
+import { currentDemoPass } from "@/server/marketing/demo-pass";import { DEMO_IDENTITIES, DEMO_PASSWORD } from "@/server/demo/fixtures";
 import { formatMoney } from "@/lib/money";
 import { formatDate } from "@/lib/utils";
 import { OjaLogo } from "@/components/app/brand";
@@ -20,8 +18,8 @@ export const metadata = { title: "Live demo · Oja", description: "Explore Oja a
 
 export default async function DemoEntryPage({ searchParams }: { searchParams: Promise<{ access?: string }> }) {
   if (env().DEMO_ENABLED !== "true") redirect("/");
-  const [{ offer, active, pending, pass }, sp, settings] = await Promise.all([currentDemoPass(), searchParams, getPlatformSettings()]);
-  const supportEmail = settings.supportEmail;
+  const [{ offer, active, pending, pass }, sp] = await Promise.all([currentDemoPass(), searchParams]);
+  const supportEmail = offer.supportEmail;
   const linkExpired = sp.access === "expired" && !active;
   // "$3 (₦4,170)": priced in dollars, charged in naira by Paystack.
   const usd = `$${(offer.usdCents / 100).toFixed(offer.usdCents % 100 ? 2 : 0)}`;
