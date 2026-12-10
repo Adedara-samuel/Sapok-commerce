@@ -1,13 +1,9 @@
 import { notFound } from "next/navigation";
-import { ExternalLink } from "lucide-react";
 import { requireVendor } from "@/server/auth/vendor";
 import { getProductForEdit } from "@/server/catalog/products";
 import { listBrands, listCategories, listCollections } from "@/server/catalog/taxonomy";
 import { primaryStoreUrl } from "@/server/tenancy/domains";
-import { PRODUCT_STATUS, statusOf } from "@/lib/status";
-import { Badge, Notice, PageHeader } from "@/components/ui/primitives";
-import { Button } from "@/components/ui/button";
-import { ProductForm } from "../product-form";
+import { EditProductView } from "../view";
 import type { ProductDraft } from "../product-draft";
 
 export const metadata = { title: "Edit product" };
@@ -53,40 +49,16 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
     seoDescription: p.seoDescription ?? "",
     collectionIds: p.collections.map((c) => c.collectionId),
   };
-  const st = statusOf(PRODUCT_STATUS, p.status);
-  const canEdit = ctx.permissions.includes("products.manage") && ctx.access === "full";
 
   return (
-    <>
-      <PageHeader
-        title={p.name}
-        meta={<Badge tone={st.tone}>{st.label}</Badge>}
-        back={{ href: "/vendor/products", label: "Products" }}
-        actions={
-          storeUrl && p.status === "ACTIVE" ? (
-            <Button variant="secondary" asChild>
-              <a href={`${storeUrl}/products/${p.slug}`} target="_blank" rel="noreferrer">
-                View in store <ExternalLink />
-              </a>
-            </Button>
-          ) : undefined
-        }
-      />
-      {!canEdit && (
-        <Notice tone="info" className="mb-6">
-          {ctx.access !== "full" ? "Your subscription is not active, so products are read-only." : "You can view this product but not edit it."}
-        </Notice>
-      )}
-      <fieldset disabled={!canEdit} className="min-w-0">
-        <ProductForm
-          initial={draft}
-          currency={ctx.tenant.currency}
-          categories={categories.map((c) => ({ id: c.id, name: c.name }))}
-          brands={brands.map((b) => ({ id: b.id, name: b.name }))}
-          collections={collections.map((c) => ({ id: c.id, name: c.name }))}
-          storeProductBase={storeUrl ? `${storeUrl}/products` : null}
-        />
-      </fieldset>
-    </>
+    <EditProductView
+      base="/vendor"
+      draft={draft}
+      currency={ctx.tenant.currency}
+      taxonomy={{ categories: categories.map((c) => ({ id: c.id, name: c.name })), brands: brands.map((b) => ({ id: b.id, name: b.name })), collections: collections.map((c) => ({ id: c.id, name: c.name })) }}
+      storeUrl={storeUrl}
+      canEdit={ctx.permissions.includes("products.manage") && ctx.access === "full"}
+      readOnlyReason={ctx.access !== "full" ? "Your subscription is not active, so products are read-only." : "You can view this product but not edit it."}
+    />
   );
 }
