@@ -191,6 +191,7 @@ export function demoSettlePayment(s: DemoState, orderNumber: string, outcome: "s
         f.v.reserved = Math.max(0, f.v.reserved - it.quantity);
         f.v.onHand = Math.max(0, f.v.onHand - it.quantity);
         f.p.sold += it.quantity;
+        logStock(s, f.p, f.v, "SALE", -it.quantity, `${o.orderNumber} paid`);
       }
     }
     o.status = "CONFIRMED";
@@ -203,7 +204,15 @@ export function demoSettlePayment(s: DemoState, orderNumber: string, outcome: "s
   return o;
 }
 
-export function demoTransition(s: DemoState, orderId: string, to: OrderStatusKey, note: string | null, actor: string) {
+/** Records a stock change in the demo's stock history (newest first, capped). */
+export function logStock(s: DemoState, p: { name: string }, v: { id: string; title: string; onHand: number }, type: string, quantity: number, reason: string | null) {
+  s.stockMoves.unshift({ id: `sm-${token(6)}`, at: new Date().toISOString(), variantId: v.id, productName: p.name, variantTitle: v.title, type, quantity, onHandAfter: v.onHand, reason });
+  s.stockMoves.length = Math.min(s.stockMoves.length, 200);
+}
+
+export type DemoTransitionExtra = { riderId?: string | null; carrier?: string; trackingRef?: string; receivedBy?: string; restock?: boolean };
+
+export function demoTransition(s: DemoState, orderId: string, to: OrderStatusKey, note: string | null, actor: string, extra: DemoTransitionExtra = {}) {
   const o = s.orders.find((x) => x.id === orderId);
   if (!o) throw Errors.notFound("Order");
   if (!canTransition(o.status, to, o.fulfilment)) throw Errors.conflict(`An order that is ${ORDER_STATUS_LABEL[o.status].toLowerCase()} cannot be marked ${ORDER_STATUS_LABEL[to].toLowerCase()}`);
@@ -214,14 +223,24 @@ export function demoTransition(s: DemoState, orderId: string, to: OrderStatusKey
       const f = findVariant(s, it.variantId);
       if (f) f.v.reserved = Math.max(0, f.v.reserved - it.quantity);
     }
-  } else if (o.paid && ["CANCELLED", "REJECTED", "RETURNED"].includes(to)) {
+  } else if (o.paid && ["CANCELLED", "REJECTED", "RETURNED"].includes(to) && extra.restock !== false) {
     for (const it of o.items) {
       const f = findVariant(s, it.variantId);
-      if (f) f.v.onHand += it.quantity;
+      if (f) {
+        f.v.onHand += it.quantity;
+        logStock(s, f.p, f.v, "RETURN", it.quantity, `${o.orderNumber} ${ORDER_STATUS_LABEL[to].toLowerCase()}`);
+      }
     }
   }
   o.status = to;
-  if (to === "DISPATCHED" && !o.riderName) o.riderName = "Musa (demo rider)";
+  if (to === "DISPATCHED") {
+    const rider = extra.riderId ? s.riders.find((r) => r.id === extra.riderId) : null;
+    o.riderName = rider?.name ?? (extra.carrier ? null : (o.riderName ?? null));
+    o.riderPhone = rider?.phone ?? null;
+    o.carrier = rider ? "In-house rider" : extra.carrier?.trim() || null;
+    o.trackingRef = rider ? null : extra.trackingRef?.trim() || null;
+  }
+  if (to === "DELIVERED") o.receivedBy = extra.receivedBy?.trim() || null;
   o.history.push({ status: to, at: new Date().toISOString(), note, actor });
   logActivity(s, actor, "order.status_changed", `${o.orderNumber}: ${ORDER_STATUS_LABEL[from]} → ${ORDER_STATUS_LABEL[to]}`);
   return o;
