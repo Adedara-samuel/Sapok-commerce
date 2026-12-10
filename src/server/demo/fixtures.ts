@@ -77,7 +77,7 @@ export const DEMO_CATEGORIES = [
   { id: C.acc, name: "Accessories", slug: "accessories", imageUrl: img("1523275335684-37898b6baf30", 800) },
 ];
 
-export const DEMO_BRANDS = [
+export const DEMO_BRANDS: { id: string; name: string; slug: string; logoUrl: string | null }[] = [
   { id: "brand-sapok", name: "SAPOK Atelier", slug: "sapok-atelier", logoUrl: null },
   { id: "brand-lagos", name: "Lagos Line", slug: "lagos-line", logoUrl: null },
   { id: "brand-eko", name: "Eko Leather", slug: "eko-leather", logoUrl: null },
