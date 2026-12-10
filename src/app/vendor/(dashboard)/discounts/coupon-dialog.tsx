@@ -7,7 +7,7 @@ import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/
 import { Checkbox, Field, Input, MoneyInput, Select, Switch } from "@/components/ui/form";
 import { DateTimePicker } from "@/components/ui/date-time";
 import { useAction } from "@/components/app/use-action";
-import { saveCouponAction } from "../../actions";
+import { useVendorActions } from "@/components/app/vendor-kit";
 
 export type CouponDraft = {
   id: string | null;
@@ -54,7 +54,7 @@ function PickList({ items, selected, onChange, label }: { items: { id: string; n
 export function CouponDialog({ coupon, currency, products, categories }: { coupon: CouponDraft; currency: string; products: { id: string; name: string }[]; categories: { id: string; name: string }[] }) {
   const [open, setOpen] = React.useState(false);
   const [c, setC] = React.useState(coupon);
-  const { run, pending, fields } = useAction(saveCouponAction, { onSuccess: () => setOpen(false) });
+  const { run, pending, fields } = useAction(useVendorActions().saveCouponAction, { onSuccess: () => setOpen(false) });
   const upd = (p: Partial<CouponDraft>) => setC((x) => ({ ...x, ...p }));
 
   return (

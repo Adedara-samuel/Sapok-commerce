@@ -7,7 +7,7 @@ import { ConfirmDialog, Dialog, DialogClose, DialogContent, DialogTrigger } from
 import { Checkbox, Field, Input, MoneyInput, Select, Switch, Textarea } from "@/components/ui/form";
 import { useAction } from "@/components/app/use-action";
 import { NIGERIAN_STATES } from "@/lib/nigeria";
-import { deleteMethodAction, deleteZoneAction, saveMethodAction, saveRiderAction, saveZoneAction } from "../../actions";
+import { useVendorActions } from "@/components/app/vendor-kit";
 
 /** Used as a Radix trigger child (asChild): it must pass the injected props (onClick, ref, aria-*) to the button. */
 function EditTrigger({ edit, label, ...props }: { edit: boolean; label: string } & React.ComponentProps<typeof Button>) {
@@ -28,7 +28,7 @@ export function ZoneDialog({ zone, currency }: { zone: ZoneDraft; currency: stri
   const [open, setOpen] = React.useState(false);
   const [z, setZ] = React.useState(zone);
   const [cities, setCities] = React.useState(zone.cities.join(", "));
-  const { run, pending, fields } = useAction(saveZoneAction, { onSuccess: () => setOpen(false) });
+  const { run, pending, fields } = useAction(useVendorActions().saveZoneAction, { onSuccess: () => setOpen(false) });
   const nationwide = z.states.includes("*");
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (o) { setZ(zone); setCities(zone.cities.join(", ")); } }}>
@@ -108,7 +108,7 @@ export type MethodDraft = { id: string | null; name: string; type: "DELIVERY" | 
 export function MethodDialog({ method, currency }: { method: MethodDraft; currency: string }) {
   const [open, setOpen] = React.useState(false);
   const [m, setM] = React.useState(method);
-  const { run, pending, fields } = useAction(saveMethodAction, { onSuccess: () => setOpen(false) });
+  const { run, pending, fields } = useAction(useVendorActions().saveMethodAction, { onSuccess: () => setOpen(false) });
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (o) setM(method); }}>
       <DialogTrigger asChild>
@@ -162,7 +162,7 @@ export type RiderDraft = { id: string | null; name: string; phone: string; vehic
 export function RiderDialog({ rider }: { rider: RiderDraft }) {
   const [open, setOpen] = React.useState(false);
   const [r, setR] = React.useState(rider);
-  const { run, pending, fields } = useAction(saveRiderAction, { onSuccess: () => setOpen(false) });
+  const { run, pending, fields } = useAction(useVendorActions().saveRiderAction, { onSuccess: () => setOpen(false) });
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (o) setR(rider); }}>
       <DialogTrigger asChild>
@@ -198,6 +198,7 @@ export function RiderDialog({ rider }: { rider: RiderDraft }) {
 }
 
 export function DeleteDelivery({ kind, id, name }: { kind: "zone" | "method"; id: string; name: string }) {
+  const { deleteZoneAction, deleteMethodAction } = useVendorActions();
   const { run } = useAction(kind === "zone" ? deleteZoneAction : deleteMethodAction);
   return (
     <ConfirmDialog

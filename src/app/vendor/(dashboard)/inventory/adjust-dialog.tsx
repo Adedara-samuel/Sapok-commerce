@@ -6,7 +6,7 @@ import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/
 import { Field, Input, Select } from "@/components/ui/form";
 import { useAction } from "@/components/app/use-action";
 import { cn } from "@/lib/utils";
-import { adjustStockAction } from "../../actions";
+import { useVendorActions } from "@/components/app/vendor-kit";
 
 export function AdjustStockDialog({ variantId, label, onHand, reserved }: { variantId: string; label: string; onHand: number; reserved: number }) {
   const [open, setOpen] = React.useState(false);
@@ -14,7 +14,7 @@ export function AdjustStockDialog({ variantId, label, onHand, reserved }: { vari
   const [qty, setQty] = React.useState("");
   const [type, setType] = React.useState<"RESTOCK" | "ADJUSTMENT" | "DAMAGE">("RESTOCK");
   const [reason, setReason] = React.useState("");
-  const { run, pending } = useAction(adjustStockAction, { onSuccess: () => setOpen(false) });
+  const { run, pending } = useAction(useVendorActions().adjustStockAction, { onSuccess: () => setOpen(false) });
   const n = Math.trunc(Number(qty));
   const valid = qty.trim() !== "" && Number.isFinite(n) && (mode === "set" ? n >= 0 : n !== 0);
   const after = mode === "set" ? n : onHand + (type === "DAMAGE" ? -Math.abs(n) : n);

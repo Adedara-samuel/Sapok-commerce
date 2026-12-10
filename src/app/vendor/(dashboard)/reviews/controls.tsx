@@ -5,10 +5,10 @@ import { Eye, EyeOff, MessageSquareReply } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/form";
 import { useAction } from "@/components/app/use-action";
-import { replyToReviewAction, setReviewStatusAction } from "../../actions";
+import { useVendorActions } from "@/components/app/vendor-kit";
 
 export function ReviewVisibility({ reviewId, hidden, canManage }: { reviewId: string; hidden: boolean; canManage: boolean }) {
-  const { run, pending } = useAction(setReviewStatusAction);
+  const { run, pending } = useAction(useVendorActions().setReviewStatusAction);
   if (!canManage) return null;
   return hidden ? (
     <Button size="sm" variant="secondary" loading={pending} onClick={() => run(reviewId, "PUBLISHED")}>
@@ -24,7 +24,7 @@ export function ReviewVisibility({ reviewId, hidden, canManage }: { reviewId: st
 export function ReviewReply({ reviewId, reply, canManage }: { reviewId: string; reply: string | null; canManage: boolean }) {
   const [open, setOpen] = React.useState(false);
   const [value, setValue] = React.useState(reply ?? "");
-  const { run, pending } = useAction(replyToReviewAction);
+  const { run, pending } = useAction(useVendorActions().replyToReviewAction);
 
   if (!open) {
     return reply ? (

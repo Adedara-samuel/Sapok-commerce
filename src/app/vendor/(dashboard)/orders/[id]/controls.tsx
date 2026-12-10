@@ -9,7 +9,7 @@ import { Notice } from "@/components/ui/primitives";
 import { useAction } from "@/components/app/use-action";
 import { ACTION_LABEL, ORDER_STATUS_LABEL, REASON_REQUIRED, type OrderStatusKey } from "@/lib/order-status";
 import { formatMoney } from "@/lib/money";
-import { refundOrderAction, transitionOrderAction } from "../../../actions";
+import { useVendorActions } from "@/components/app/vendor-kit";
 
 type Rider = { id: string; name: string; phone: string };
 type Transitionable = Exclude<OrderStatusKey, "PENDING_PAYMENT">;
@@ -51,7 +51,7 @@ function TransitionDialog({ orderId, to, riders, paid, orderNumber, variant }: {
   const [trackingRef, setTrackingRef] = React.useState("");
   const [receivedBy, setReceivedBy] = React.useState("");
   const [restock, setRestock] = React.useState(true);
-  const { run, pending, fields } = useAction(transitionOrderAction, { onSuccess: () => setOpen(false) });
+  const { run, pending, fields } = useAction(useVendorActions().transitionOrderAction, { onSuccess: () => setOpen(false) });
   const needsReason = REASON_REQUIRED.includes(to);
   const label = ACTION_LABEL[to] ?? ORDER_STATUS_LABEL[to];
 
@@ -156,7 +156,7 @@ export function RefundDialog({ orderId, refundableMinor, currency, hasOnlinePaym
   const [reason, setReason] = React.useState("");
   const [restock, setRestock] = React.useState(false);
   const [method, setMethod] = React.useState<"gateway" | "manual">(hasOnlinePayment ? "gateway" : "manual");
-  const { run, pending, fields } = useAction(refundOrderAction, { onSuccess: () => setOpen(false) });
+  const { run, pending, fields } = useAction(useVendorActions().refundOrderAction, { onSuccess: () => setOpen(false) });
   const invalid = !amount || amount <= 0 || amount > refundableMinor || reason.trim().length < 3;
 
   return (

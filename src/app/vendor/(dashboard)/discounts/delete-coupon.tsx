@@ -4,10 +4,10 @@ import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/overlay";
 import { useAction } from "@/components/app/use-action";
-import { deleteCouponAction } from "../../actions";
+import { useVendorActions } from "@/components/app/vendor-kit";
 
 export function DeleteCoupon({ id, code }: { id: string; code: string }) {
-  const { run } = useAction(deleteCouponAction);
+  const { run } = useAction(useVendorActions().deleteCouponAction);
   return (
     <ConfirmDialog
       trigger={

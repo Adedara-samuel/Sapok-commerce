@@ -9,7 +9,7 @@ import { TimePicker } from "@/components/ui/date-time";
 import { ImageUploader } from "@/components/app/image-uploader";
 import { useAction } from "@/components/app/use-action";
 import { NIGERIAN_STATES, SUPPORTED_CURRENCIES, TIMEZONES } from "@/lib/nigeria";
-import { savePoliciesAction, saveStoreSettingsAction, setStoreOnlineAction, signUploadAction } from "../../actions";
+import { useVendorActions } from "@/components/app/vendor-kit";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
@@ -38,7 +38,7 @@ export type StoreSettingsDraft = {
 
 export function OnlineToggle({ isOnline, message }: { isOnline: boolean; message: string }) {
   const [msg, setMsg] = React.useState(message);
-  const { run, pending } = useAction(setStoreOnlineAction);
+  const { run, pending } = useAction(useVendorActions().setStoreOnlineAction);
   return (
     <div className="flex flex-col gap-3">
       <label className="flex items-center justify-between gap-4">
@@ -68,6 +68,7 @@ export function StoreSettingsForm({ initial }: { initial: StoreSettingsDraft }) 
     businessHours: DAYS.map((day) => initial.businessHours.find((h) => h.day === day) ?? { day, open: "09:00", close: "18:00", closed: day === "Sunday" }),
   }));
   const [hoursOn, setHoursOn] = React.useState(initial.businessHours.length > 0);
+  const { saveStoreSettingsAction, signUploadAction } = useVendorActions();
   const { run, pending, fields } = useAction(saveStoreSettingsAction);
   const set = <K extends keyof StoreSettingsDraft>(k: K, v: StoreSettingsDraft[K]) => setS((p) => ({ ...p, [k]: v }));
   const img = (k: "logoUrl" | "faviconUrl" | "bannerUrl") => ({ value: s[k] ? [{ url: s[k] }] : [], onChange: (v: { url: string }[]) => set(k, v[0]?.url ?? "") });
@@ -233,7 +234,7 @@ export type PoliciesDraft = { about: string; privacy: string; terms: string; shi
 
 export function PoliciesForm({ initial }: { initial: PoliciesDraft }) {
   const [p, setP] = React.useState(initial);
-  const { run, pending, fields } = useAction(savePoliciesAction);
+  const { run, pending, fields } = useAction(useVendorActions().savePoliciesAction);
   const docs: { k: keyof Omit<PoliciesDraft, "faq">; label: string; hint: string }[] = [
     { k: "shipping", label: "Delivery policy", hint: "Delivery areas, timelines and fees." },
     { k: "returns", label: "Returns & refunds", hint: "What can be returned, and how refunds work." },

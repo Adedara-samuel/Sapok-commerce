@@ -6,10 +6,10 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/overlay";
 import { Textarea } from "@/components/ui/form";
 import { useAction } from "@/components/app/use-action";
-import { setCustomerBlockedAction, setCustomerNoteAction } from "../../../actions";
+import { useVendorActions } from "@/components/app/vendor-kit";
 
 export function BlockButton({ customerId, blocked, name }: { customerId: string; blocked: boolean; name: string }) {
-  const { run } = useAction(setCustomerBlockedAction);
+  const { run } = useAction(useVendorActions().setCustomerBlockedAction);
   return blocked ? (
     <Button variant="secondary" onClick={() => run(customerId, false)}>
       <CircleCheck /> Unblock
@@ -33,7 +33,7 @@ export function BlockButton({ customerId, blocked, name }: { customerId: string;
 
 export function NoteEditor({ customerId, note }: { customerId: string; note: string }) {
   const [value, setValue] = React.useState(note);
-  const { run, pending } = useAction(setCustomerNoteAction);
+  const { run, pending } = useAction(useVendorActions().setCustomerNoteAction);
   return (
     <div className="flex flex-col gap-2">
       <Textarea value={value} onChange={(e) => setValue(e.target.value)} maxLength={2000} placeholder="Private notes about this customer (only your team sees these)" aria-label="Customer notes" className="min-h-[96px]" />

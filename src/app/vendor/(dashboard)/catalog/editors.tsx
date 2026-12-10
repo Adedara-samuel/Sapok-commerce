@@ -77,6 +77,7 @@ export function CategoryDialog({ category, all }: { category?: CategoryRow; all:
 }
 
 export function BrandDialog({ brand }: { brand?: { id: string; name: string; logoUrl: string | null } }) {
+  const { saveBrandAction, signUploadAction } = useVendorActions();
   const [open, setOpen] = React.useState(false);
   const [name, setName] = React.useState(brand?.name ?? "");
   const [logoUrl, setLogoUrl] = React.useState(brand?.logoUrl ?? "");
@@ -110,6 +111,7 @@ export function BrandDialog({ brand }: { brand?: { id: string; name: string; log
 }
 
 export function CollectionDialog({ collection }: { collection?: { id: string; name: string; description: string | null; imageUrl: string | null; isActive: boolean } }) {
+  const { saveCollectionAction, signUploadAction } = useVendorActions();
   const [open, setOpen] = React.useState(false);
   const init = () => ({ name: collection?.name ?? "", description: collection?.description ?? "", imageUrl: collection?.imageUrl ?? "", isActive: collection?.isActive ?? true });
   const [f, setF] = React.useState(init);
@@ -149,6 +151,7 @@ export function CollectionDialog({ collection }: { collection?: { id: string; na
 }
 
 export function DeleteButton({ kind, id, name, count }: { kind: "category" | "brand" | "collection"; id: string; name: string; count: number }) {
+  const { deleteCategoryAction, deleteBrandAction, deleteCollectionAction } = useVendorActions();
   const action = kind === "category" ? deleteCategoryAction : kind === "brand" ? deleteBrandAction : deleteCollectionAction;
   const { run } = useAction(action);
   return (

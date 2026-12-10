@@ -5,14 +5,14 @@ import { Check, Copy, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Switch } from "@/components/ui/form";
 import { useAction } from "@/components/app/use-action";
-import { savePaymentConfigAction } from "../../actions";
+import { useVendorActions } from "@/components/app/vendor-kit";
 import { PasswordInput } from "@/components/app/auth-forms";
 
 export function PaystackForm({ initial }: { initial: { publicKey: string; hasSecret: boolean; secretKeyLast4: string | null; isEnabled: boolean } }) {
   const [publicKey, setPublicKey] = React.useState(initial.publicKey);
   const [secretKey, setSecretKey] = React.useState("");
   const [isEnabled, setIsEnabled] = React.useState(initial.isEnabled || !initial.hasSecret);
-  const { run, pending, fields } = useAction(savePaymentConfigAction, { onSuccess: () => setSecretKey("") });
+  const { run, pending, fields } = useAction(useVendorActions().savePaymentConfigAction, { onSuccess: () => setSecretKey("") });
   const mode = publicKey.startsWith("pk_live_") ? "live" : publicKey.startsWith("pk_test_") ? "test" : null;
 
   return (
