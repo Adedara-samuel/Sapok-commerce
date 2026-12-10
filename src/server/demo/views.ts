@@ -30,7 +30,7 @@ export function demoOrderDetail(s: DemoState, o: DemoOrder): OrderDetail {
     fulfilment: o.fulfilment,
     shippingAddress: o.address ? { recipient: o.address.recipient, phone: o.address.phone, line1: o.address.line1, area: o.address.area, city: o.address.city, state: o.address.state } : null,
     timeline: o.history.filter((h, i, arr) => i === 0 || h.status !== arr[i - 1].status).map((h) => ({ status: h.status, at: h.at, note: h.note })),
-    shipment: o.riderName ? { carrier: "In-house rider", trackingRef: null, riderName: o.riderName, riderPhone: "+234 800 000 0001", notes: null, dispatchedAt: o.history.find((h) => h.status === "DISPATCHED")?.at ?? null, deliveredAt: o.history.find((h) => h.status === "DELIVERED")?.at ?? null } : null,
+    shipment: o.riderName ? { carrier: "In-house rider", trackingRef: null, riderName: o.riderName, riderPhone: o.riderPhone ?? "+234 800 000 0001", notes: null, dispatchedAt: o.history.find((h) => h.status === "DISPATCHED")?.at ?? null, deliveredAt: o.history.find((h) => h.status === "DELIVERED")?.at ?? null } : null,
     customerName: customer?.name ?? "Customer",
   };
 }

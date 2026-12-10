@@ -59,7 +59,7 @@ export function createDemoRepo(s: DemoState): StorefrontRepo {
 
   return {
     async categories(): Promise<CategoryData[]> {
-      return s.categories.map((c) => ({ ...c, parentId: null, productCount: live().filter((p) => p.categoryId === c.id).length }));
+      return s.categories.filter((c) => c.isActive !== false).map((c) => ({ id: c.id, name: c.name, slug: c.slug, imageUrl: c.imageUrl || null, parentId: null, productCount: live().filter((p) => p.categoryId === c.id).length }));
     },
     async brands(): Promise<BrandData[]> {
       return s.brands;

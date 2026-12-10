@@ -1,48 +1,47 @@
 import "server-only";
+import { headers } from "next/headers";
 import type { StoreContext } from "@/lib/storefront/types";
 import { requireDemo } from "../gate";
 import { createDemoRepo } from "@/server/demo/repo";
 import { DEMO_IDENTITIES } from "@/server/demo/fixtures";
 import type { DemoState } from "@/server/demo/state";
 
-export function demoStoreContext(s: DemoState): StoreContext {
+/**
+ * The demo storefront, built from the store owner's sandbox: their settings,
+ * policies and published design (or the editor's draft when previewing).
+ */
+export function demoStoreContext(s: DemoState, draft = false): StoreContext {
+  const st = s.settings;
+  const social = Object.fromEntries(Object.entries(st.socialLinks).filter(([, v]) => v));
   return {
     basePath: "/demo/store",
     apiBase: "",
     isDemo: true,
     isPreview: true,
-    isDraft: false,
+    isDraft: draft,
     canonicalOrigin: null,
     store: {
-      name: "SAPOK FASHION",
-      tagline: "Contemporary African fashion, made in Lagos.",
-      description: "SAPOK FASHION is a sample store used to demonstrate Oja.",
-      logoUrl: null,
-      faviconUrl: null,
+      name: st.name,
+      tagline: st.tagline || null,
+      description: st.description || null,
+      logoUrl: st.logoUrl || null,
+      faviconUrl: st.faviconUrl || null,
       currency: "NGN",
-      contactEmail: "hello@sapokfashion.demo",
-      contactPhone: "+234 800 000 0000",
-      whatsapp: null,
-      address: "Admiralty Way",
-      city: "Lekki",
-      state: "Lagos",
-      socialLinks: {},
-      businessHours: [],
-      policies: {
-        about: "SAPOK FASHION is a fictional brand created to demonstrate Oja. Products, orders and customers here are sample data.",
-        shipping: "Lagos deliveries take 1–2 days (₦2,500, free over ₦100,000). Other states take 3–5 days (₦4,500). Store pickup is free.",
-        returns: "Unworn items can be returned within 14 days for an exchange or refund.",
-        faq: [
-          { q: "Is this a real store?", a: "No. SAPOK FASHION is a demo store. No real orders, deliveries or payments happen here." },
-          { q: "Which discount codes work?", a: "Try WELCOME10 for 10% off, or FREESHIP for free delivery on orders over ₦30,000." },
-        ],
-      },
-      seoTitle: null,
-      seoDescription: null,
-      taxRateBps: 0,
-      taxInclusive: false,
+      contactEmail: st.contactEmail || null,
+      contactPhone: st.contactPhone || null,
+      whatsapp: st.whatsapp || null,
+      address: st.address || null,
+      city: st.city || null,
+      state: st.state || null,
+      socialLinks: social,
+      businessHours: st.businessHours,
+      policies: st.policies,
+      seoTitle: st.seoTitle || null,
+      seoDescription: st.seoDescription || null,
+      taxRateBps: st.taxRateBps,
+      taxInclusive: st.taxInclusive,
     },
-    theme: s.theme,
+    theme: draft ? s.design.draft : s.theme,
     customer: s.shopperSignedIn ? { id: "c-chioma", name: DEMO_IDENTITIES.customer.name, email: DEMO_IDENTITIES.customer.email } : null,
     paymentsReady: true,
     // The demo store is on a Business-level plan: shows what upgrading unlocks.
@@ -52,5 +51,7 @@ export function demoStoreContext(s: DemoState): StoreContext {
 
 export async function demoStore(nextPath: string) {
   const s = await requireDemo(`/demo/store${nextPath === "/" ? "" : nextPath}`, "customer");
-  return { s, ctx: demoStoreContext(s), repo: createDemoRepo(s), href: (p: string) => `/demo/store${p === "/" ? "" : p}` };
+  // The store editor previews the owner's unpublished draft (?preview=draft, flagged by the proxy).
+  const draft = (await headers()).get("x-store-preview") === "draft" && s.role === "vendor";
+  return { s, ctx: demoStoreContext(s, draft), repo: createDemoRepo(s), href: (p: string) => `/demo/store${p === "/" ? "" : p}${draft ? `${p.includes("?") ? "&" : "?"}preview=draft` : ""}` };
 }

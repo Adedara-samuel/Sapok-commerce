@@ -143,6 +143,7 @@ export function demoPlaceOrder(s: DemoState, input: { addressId: string | null; 
   const issues = q.ls.filter((l) => l.issue);
   if (issues.length) throw Errors.conflict(`Some items need attention: ${issues.map((i) => i.p.name).join(", ")}`);
   if (!q.method) throw Errors.validation("Choose a delivery option");
+  if (s.customers.find((c) => c.id === DEMO_CUSTOMER_ID)?.blocked) throw Errors.forbidden("This store can't accept your order. Please contact the store.");
   const id = `o-${++s.seq}`;
   const orderNumber = `SAP-${1000 + s.seq}`;
   const now = new Date().toISOString();

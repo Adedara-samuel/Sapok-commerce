@@ -33,13 +33,14 @@ export function proxy(req: NextRequest) {
   if (kind.kind === "app") {
     headers.set("x-sapok-surface", "app");
     // Draft preview is only a request flag here; the store layout authorises it against the vendor session.
-    if (pathname.startsWith("/store/") && req.nextUrl.searchParams.get("preview") === "draft") headers.set("x-store-preview", "draft");
+    if ((pathname.startsWith("/store/") || pathname.startsWith("/demo/store")) && req.nextUrl.searchParams.get("preview") === "draft") headers.set("x-store-preview", "draft");
     return NextResponse.next({ request: { headers } });
   }
 
   if (kind.kind === "demo") {
     if (pathname.startsWith("/api/")) return NextResponse.next({ request: { headers } });
     headers.set("x-sapok-surface", "demo");
+    if (req.nextUrl.searchParams.get("preview") === "draft") headers.set("x-store-preview", "draft");
     const target = pathname.startsWith("/demo") ? pathname : `/demo${pathname === "/" ? "" : pathname}`;
     return NextResponse.rewrite(new URL(`${target}${search}`, req.url), { request: { headers } });
   }
