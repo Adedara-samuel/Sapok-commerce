@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { requireVendor } from "@/server/auth/vendor";
 import { getActiveTheme } from "@/server/store/themes";
 import { getTenantEntitlements } from "@/server/entitlements/service";
@@ -7,9 +6,7 @@ import { parseTheme } from "@/server/storefront/context";
 import { db } from "@/server/db";
 import { themeConfigSchema } from "@/lib/themes/schema";
 import { getTemplate } from "@/lib/themes/templates";
-import { Button } from "@/components/ui/button";
-import { Card, EmptyState, Notice, PageHeader } from "@/components/ui/primitives";
-import { StoreEditor } from "./editor";
+import { StoreEditorView } from "./view";
 
 export const metadata = { title: "Store editor" };
 
@@ -22,45 +19,26 @@ export default async function StoreEditorPage() {
     primaryStoreUrl(t),
     db.category.findMany({ where: { tenantId: t, isActive: true }, select: { slug: true, name: true }, orderBy: { name: "asc" } }),
   ]);
-  if (!theme)
-    return (
-      <Card>
-        <EmptyState
-          title="No template selected"
-          description="Choose a template to start designing your store."
-          action={
-            <Button asChild>
-              <Link href="/vendor/store/templates">Browse templates</Link>
-            </Button>
-          }
-        />
-      </Card>
-    );
-
-  const draft = parseTheme(theme.draftConfig, theme.templateKey);
-  const pub = theme.publishedConfig ? themeConfigSchema.safeParse(theme.publishedConfig) : null;
-  const editable = ctx.access === "full";
-
+  const pub = theme?.publishedConfig ? themeConfigSchema.safeParse(theme.publishedConfig) : null;
   return (
-    <>
-      <PageHeader title="Oja Studio" description="Design your storefront. Changes stay in your draft until you publish." />
-      {!editable && (
-        <Notice tone="warning" className="mb-4">
-          Your subscription isn&apos;t active. You can look around, but saving and publishing are disabled.
-        </Notice>
-      )}
-      <StoreEditor
-        themeId={theme.id}
-        templateName={getTemplate(theme.templateKey).name}
-        initial={draft}
-        published={pub?.success ? pub.data : null}
-        advanced={ents["storefront.advancedCustomization"].enabled}
-        previewUrl={`/store/${encodeURIComponent(ctx.tenant.slug)}?preview=draft`}
-        liveUrl={liveUrl}
-        versions={theme.versions.map((v) => ({ id: v.id, version: v.version, createdAt: v.createdAt.toISOString() }))}
-        categories={categories}
-        canPublish={editable}
-      />
-    </>
+    <StoreEditorView
+      base="/vendor"
+      data={
+        theme
+          ? {
+              themeId: theme.id,
+              templateName: getTemplate(theme.templateKey).name,
+              draft: parseTheme(theme.draftConfig, theme.templateKey),
+              published: pub?.success ? pub.data : null,
+              versions: theme.versions.map((v) => ({ id: v.id, version: v.version, createdAt: v.createdAt.toISOString() })),
+            }
+          : null
+      }
+      advanced={ents["storefront.advancedCustomization"].enabled}
+      previewUrl={`/store/${encodeURIComponent(ctx.tenant.slug)}?preview=draft`}
+      liveUrl={liveUrl}
+      categories={categories}
+      editable={ctx.access === "full"}
+    />
   );
 }
