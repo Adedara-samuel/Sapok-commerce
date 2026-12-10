@@ -12,10 +12,21 @@ import { available, logActivity, token, type DemoState } from "./state";
  */
 
 const DEMO_CUSTOMER_ID = "c-chioma";
-export const DEMO_METHODS = [
-  { id: "m-delivery", name: "Home delivery", type: "DELIVERY" as const, description: "Delivered by our riders" },
-  { id: "m-pickup", name: "Store pickup", type: "PICKUP" as const, description: "Collect from our Lekki studio", pickupAddress: "SAPOK FASHION Studio, Admiralty Way, Lekki" },
-];
+
+/** The delivery methods shoppers can pick (the store owner manages them under Delivery). */
+const activeMethods = (s: DemoState) => s.methods.filter((m) => m.isActive).sort((a, b) => a.sortOrder - b.sortOrder);
+
+/** Most specific active zone for an address: a city match, then a state match, then a nationwide zone. */
+function zoneFor(s: DemoState, state: string, city: string) {
+  const zones = s.zones.filter((z) => z.isActive);
+  return (
+    zones.find((z) => z.states.includes(state) && z.cities.some((c) => c.toLowerCase() === city.toLowerCase())) ??
+    zones.find((z) => z.states.includes(state) && z.cities.length === 0) ??
+    zones.find((z) => z.states.includes("*")) ??
+    null
+  );
+}
+const tax = (s: DemoState) => ({ taxRateBps: s.settings.taxRateBps, taxInclusive: s.settings.taxInclusive });
 
 function findVariant(s: DemoState, variantId: string) {
   for (const p of s.products) {
@@ -28,7 +39,7 @@ function findVariant(s: DemoState, variantId: string) {
 function couponFor(s: DemoState, code: string | null): PricingCoupon | null {
   const c = code ? s.coupons.find((x) => x.code === code) : null;
   if (!c) return null;
-  return { code: c.code, type: c.type, scope: "ORDER", value: c.value, minSubtotalMinor: c.minSubtotalMinor, maxDiscountMinor: null, startsAt: null, endsAt: null, usageLimit: c.usageLimit, usedCount: c.usedCount, perCustomerLimit: null, productIds: [], categoryIds: [], customerIds: [], isActive: c.isActive };
+  return { code: c.code, type: c.type, scope: c.scope, value: c.value, minSubtotalMinor: c.minSubtotalMinor, maxDiscountMinor: c.maxDiscountMinor, startsAt: c.startsAt ? new Date(c.startsAt) : null, endsAt: c.endsAt ? new Date(c.endsAt) : null, usageLimit: c.usageLimit, usedCount: c.usedCount, perCustomerLimit: null, productIds: c.productIds, categoryIds: c.categoryIds, customerIds: [], isActive: c.isActive };
 }
 
 function lines(s: DemoState) {
@@ -49,6 +60,7 @@ export function demoCartView(s: DemoState): CartView {
     lines: ls.filter((l) => !l.issue).map((l) => ({ variantId: l.v.id, productId: l.p.id, categoryId: l.p.categoryId, unitPriceMinor: l.v.priceMinor, quantity: l.quantity })),
     coupon: couponFor(s, s.cart.couponCode),
     customerId: s.shopperSignedIn ? DEMO_CUSTOMER_ID : null,
+    ...tax(s),
   });
   return {
     items: ls.map((l) => ({ variantId: l.v.id, productId: l.p.id, slug: l.p.slug, productName: l.p.name, variantTitle: l.v.title === "Default" ? null : l.v.title, image: l.p.images[0] ?? null, unitPriceMinor: l.v.priceMinor, compareAtMinor: l.v.compareAtMinor, quantity: l.quantity, lineTotalMinor: l.v.priceMinor * l.quantity, available: l.avail, issue: l.issue })),
@@ -89,35 +101,39 @@ export function demoSetCoupon(s: DemoState, code: string | null) {
   if (!s.cart.items.length) throw Errors.validation("Your cart is empty");
   if (code) {
     const c = s.coupons.find((x) => x.code === code.trim().toUpperCase());
-    if (!c || !c.isActive) throw Errors.validation("That code isn't valid. Try WELCOME10 or FREESHIP.");
+    const now = Date.now();
+    if (!c || !c.isActive || (c.startsAt && new Date(c.startsAt).getTime() > now) || (c.endsAt && new Date(c.endsAt).getTime() < now) || (c.usageLimit != null && c.usedCount >= c.usageLimit))
+      throw Errors.validation(`That code isn't valid.${s.coupons.some((x) => x.isActive) ? ` Try ${s.coupons.filter((x) => x.isActive).slice(0, 2).map((x) => x.code).join(" or ")}.` : ""}`);
   }
   s.cart.couponCode = code ? code.trim().toUpperCase() : null;
-}
-
-function deliveryFor(state: string) {
-  return state === "Lagos" ? { feeMinor: 2_500_00, freeOverMinor: 100_000_00, eta: "1–2 days" } : { feeMinor: 4_500_00, freeOverMinor: null, eta: "3–5 days" };
 }
 
 export function demoQuote(s: DemoState, input: { addressId: string | null; deliveryMethodId: string | null }) {
   const ls = lines(s);
   if (!ls.length) throw Errors.validation("Your cart is empty");
+  if (!s.settings.isOnline) throw Errors.conflict(s.settings.offlineMessage || "The store is offline right now");
   const address = input.addressId ? s.addresses.find((a) => a.id === input.addressId) ?? null : null;
   const base = priceCart({ lines: ls.map((l) => ({ variantId: l.v.id, productId: l.p.id, categoryId: l.p.categoryId, unitPriceMinor: l.v.priceMinor, quantity: l.quantity })), coupon: couponFor(s, s.cart.couponCode), customerId: DEMO_CUSTOMER_ID });
   const after = base.subtotalMinor - base.discountMinor;
-  const options: DeliveryOption[] = DEMO_METHODS.map((m) => {
-    if (m.type === "PICKUP") return { id: m.id, name: m.name, type: "PICKUP", description: m.description, feeMinor: 0, etaLabel: "Ready next day", pickupAddress: m.pickupAddress, available: true };
+  const zone = address ? zoneFor(s, address.state, address.city) : null;
+  const eta = (z: NonNullable<typeof zone>) => (z.etaMinDays === z.etaMaxDays ? `${z.etaMinDays} day${z.etaMinDays === 1 ? "" : "s"}` : `${z.etaMinDays}–${z.etaMaxDays} days`);
+  const methods = activeMethods(s);
+  const options: DeliveryOption[] = methods.map((m) => {
+    if (m.type === "PICKUP") return { id: m.id, name: m.name, type: "PICKUP", description: m.description, feeMinor: m.surchargeMinor, etaLabel: "Ready next day", pickupAddress: m.pickupAddress, available: true };
     if (!address) return { id: m.id, name: m.name, type: "DELIVERY", description: m.description, feeMinor: null, etaLabel: null, pickupAddress: null, available: false, reason: "Add an address to see delivery fees" };
-    const d = deliveryFor(address.state);
-    return { id: m.id, name: m.name, type: "DELIVERY", description: m.description, feeMinor: d.freeOverMinor != null && after >= d.freeOverMinor ? 0 : d.feeMinor, etaLabel: d.eta, pickupAddress: null, available: true };
+    if (!zone) return { id: m.id, name: m.name, type: "DELIVERY", description: m.description, feeMinor: null, etaLabel: null, pickupAddress: null, available: false, reason: `We don't deliver to ${address.state} yet` };
+    const fee = zone.freeOverMinor != null && after >= zone.freeOverMinor ? 0 : zone.feeMinor;
+    return { id: m.id, name: m.name, type: "DELIVERY", description: m.description, feeMinor: fee + m.surchargeMinor, etaLabel: eta(zone), pickupAddress: null, available: true };
   });
-  const method = DEMO_METHODS.find((m) => m.id === input.deliveryMethodId) ?? null;
+  const method = methods.find((m) => m.id === input.deliveryMethodId) ?? null;
   if (method?.type === "DELIVERY" && !address) throw Errors.validation("Add a delivery address");
-  const d = address ? deliveryFor(address.state) : null;
+  if (method?.type === "DELIVERY" && !zone) throw Errors.validation("Delivery isn't available to this address. Choose pickup or another address.");
   const pricing = priceCart({
     lines: ls.map((l) => ({ variantId: l.v.id, productId: l.p.id, categoryId: l.p.categoryId, unitPriceMinor: l.v.priceMinor, quantity: l.quantity })),
     coupon: couponFor(s, s.cart.couponCode),
     customerId: DEMO_CUSTOMER_ID,
-    delivery: method?.type === "PICKUP" ? { type: "PICKUP" } : method && d ? { type: "DELIVERY", feeMinor: d.feeMinor, freeOverMinor: d.freeOverMinor } : null,
+    ...tax(s),
+    delivery: method?.type === "PICKUP" ? { type: "PICKUP", surchargeMinor: method.surchargeMinor } : method && zone ? { type: "DELIVERY", feeMinor: zone.feeMinor, freeOverMinor: zone.freeOverMinor, surchargeMinor: method.surchargeMinor } : null,
   });
   return { ls, address, method, options, pricing };
 }

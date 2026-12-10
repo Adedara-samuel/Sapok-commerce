@@ -14,7 +14,7 @@ export const DEMO_IDENTITIES = {
 export const DEMO_PASSWORD = "demo1234";
 export type DemoRole = keyof typeof DEMO_IDENTITIES;
 
-export type DemoVariant = { id: string; title: string; optionValues: Record<string, string>; priceMinor: number; compareAtMinor: number | null; costMinor: number | null; sku: string; onHand: number; reserved: number; lowStockThreshold: number };
+export type DemoVariant = { id: string; title: string; optionValues: Record<string, string>; priceMinor: number; compareAtMinor: number | null; costMinor: number | null; sku: string; onHand: number; reserved: number; lowStockThreshold: number; trackInventory?: boolean; allowBackorder?: boolean };
 export type DemoProduct = {
   id: string;
   slug: string;
@@ -32,8 +32,13 @@ export type DemoProduct = {
   isFeatured: boolean;
   createdDaysAgo: number;
   sold: number;
+  type?: "PHYSICAL" | "DIGITAL" | "SERVICE";
+  seoTitle?: string;
+  seoDescription?: string;
+  collectionIds?: string[];
+  updatedAt?: string;
 };
-export type DemoCustomer = { id: string; name: string; email: string; phone: string; city: string; state: string; joinedDaysAgo: number };
+export type DemoCustomer = { id: string; name: string; email: string; phone: string; city: string; state: string; joinedDaysAgo: number; blocked?: boolean; notes?: string; marketingOptIn?: boolean };
 export type DemoOrderItem = { productId: string; variantId: string; name: string; variantTitle: string | null; image: string | null; unitPriceMinor: number; quantity: number };
 export type DemoOrder = {
   id: string;
@@ -55,6 +60,11 @@ export type DemoOrder = {
   trackingToken: string;
   riderName: string | null;
   note: string | null;
+  riderPhone?: string | null;
+  carrier?: string | null;
+  trackingRef?: string | null;
+  receivedBy?: string | null;
+  refunds?: { id: string; amountMinor: number; reason: string; status: "SUCCESS" | "PENDING" | "FAILED"; at: string }[];
 };
 
 const C = { women: "cat-women", men: "cat-men", shoes: "cat-shoes", bags: "cat-bags", acc: "cat-accessories" };
