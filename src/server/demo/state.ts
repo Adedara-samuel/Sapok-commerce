@@ -21,6 +21,27 @@ import {
   type DemoReview,
   type DemoRole,
 } from "./fixtures";
+import {
+  DEMO_COLLECTION_PRODUCTS,
+  DEMO_COLLECTIONS,
+  DEMO_DELIVERY_METHODS,
+  DEMO_PAYMENT,
+  DEMO_RIDERS,
+  DEMO_ROLES,
+  DEMO_SETTINGS,
+  DEMO_STAFF,
+  DEMO_TICKETS,
+  DEMO_ZONES,
+  type DemoCollection,
+  type DemoMethod,
+  type DemoPayment,
+  type DemoRider,
+  type DemoSettings,
+  type DemoStaff,
+  type DemoStaffRole,
+  type DemoTicket,
+  type DemoZone,
+} from "./vendor-fixtures";
 
 /**
  * Isolated demo state, one copy per visitor session: in memory locally, in
@@ -129,6 +150,12 @@ async function load(id: string): Promise<DemoState | null> {
   } else {
     s = memory.get(id) ?? null;
   }
+  // A sandbox saved before the demo gained the full vendor dashboard: start it again.
+  if (s && s.v !== DEMO_STATE_VERSION) {
+    const role = s.role;
+    s = fresh(id);
+    s.role = role;
+  }
   if (s) actionScope.getStore()?.set(id, s);
   return s;
 }
@@ -221,23 +248,38 @@ function fresh(id: string): DemoState {
       const v = products.flatMap((p) => p.variants).find((x) => x.id === it.variantId);
       if (v) v.reserved += it.quantity;
     }
+  for (const p of products) p.collectionIds = Object.entries(DEMO_COLLECTION_PRODUCTS).filter(([, ids]) => ids.includes(p.id)).map(([c]) => c);
+  const theme = demoTheme();
+  const coupon = (c: Partial<DemoCoupon> & Pick<DemoCoupon, "id" | "code" | "type" | "value" | "description">): DemoCoupon => ({ scope: "ORDER", minSubtotalMinor: 0, maxDiscountMinor: null, startsAt: null, endsAt: null, usageLimit: null, perCustomerLimit: null, productIds: [], categoryIds: [], isActive: true, usedCount: 0, ...c });
   return {
+    v: DEMO_STATE_VERSION,
     id,
     createdAt: Date.now(),
     lastSeen: Date.now(),
     role: null,
     shopperSignedIn: false,
     storeOnline: true,
-    theme: demoTheme(),
-    categories: structuredClone(DEMO_CATEGORIES),
+    theme,
+    design: { templateKey: "atelier", draft: structuredClone(theme), versions: [{ id: "tv-1", version: 1, createdAt: new Date(Date.now() - 30 * 86_400_000).toISOString(), config: structuredClone(theme) }], saved: {} },
+    categories: DEMO_CATEGORIES.map((c, i) => ({ ...c, parentId: null, description: null, sortOrder: i, isActive: true })),
     brands: structuredClone(DEMO_BRANDS),
+    collections: structuredClone(DEMO_COLLECTIONS),
     products,
     customers,
     orders,
     coupons: [
-      { code: "WELCOME10", type: "PERCENTAGE", value: 1000, minSubtotalMinor: 0, isActive: true, usedCount: 12, usageLimit: null, description: "10% off for first orders" },
-      { code: "FREESHIP", type: "FREE_SHIPPING", value: 0, minSubtotalMinor: 30_000_00, isActive: true, usedCount: 5, usageLimit: 100, description: "Free delivery over ₦30,000" },
+      coupon({ id: "cp-welcome", code: "WELCOME10", type: "PERCENTAGE", value: 1000, usedCount: 12, perCustomerLimit: 1, description: "10% off for first orders" }),
+      coupon({ id: "cp-freeship", code: "FREESHIP", type: "FREE_SHIPPING", value: 0, minSubtotalMinor: 30_000_00, usedCount: 5, usageLimit: 100, description: "Free delivery over ₦30,000" }),
     ],
+    stockMoves: [],
+    zones: structuredClone(DEMO_ZONES),
+    methods: structuredClone(DEMO_DELIVERY_METHODS),
+    riders: structuredClone(DEMO_RIDERS),
+    roles: structuredClone(DEMO_ROLES),
+    staff: structuredClone(DEMO_STAFF),
+    tickets: structuredClone(DEMO_TICKETS),
+    settings: structuredClone(DEMO_SETTINGS),
+    payment: structuredClone(DEMO_PAYMENT),
     addresses: [{ id: "addr-1", label: "Home", recipient: "Chioma Nwosu", phone: "+234 803 000 1101", line1: "14 Admiralty Way", line2: null, area: "Lekki Phase 1", city: "Lekki", state: "Lagos", landmark: "Near Circle Mall", instructions: null, isDefault: true }],
     wishlist: [],
     reviews: structuredClone(DEMO_REVIEWS),
