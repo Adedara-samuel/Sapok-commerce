@@ -32,10 +32,34 @@ const TTL_MS = 6 * 60 * 60 * 1000;
 const MAX_SESSIONS = 2000;
 
 export type DemoAddress = { id: string; label: string | null; recipient: string; phone: string; line1: string; line2: string | null; area: string | null; city: string; state: string; landmark: string | null; instructions: string | null; isDefault: boolean };
-export type DemoCoupon = { code: string; type: "PERCENTAGE" | "FIXED" | "FREE_SHIPPING"; value: number; minSubtotalMinor: number; isActive: boolean; usedCount: number; usageLimit: number | null; description: string };
+export type DemoCoupon = {
+  id: string;
+  code: string;
+  type: "PERCENTAGE" | "FIXED" | "FREE_SHIPPING";
+  scope: "ORDER" | "PRODUCTS" | "CATEGORIES";
+  value: number;
+  minSubtotalMinor: number;
+  maxDiscountMinor: number | null;
+  startsAt: string | null;
+  endsAt: string | null;
+  usageLimit: number | null;
+  perCustomerLimit: number | null;
+  productIds: string[];
+  categoryIds: string[];
+  isActive: boolean;
+  usedCount: number;
+  description: string;
+};
 export type DemoActivity = { at: string; actor: string; action: string; summary: string };
+export type DemoCategory = (typeof DEMO_CATEGORIES)[number] & { parentId: string | null; description: string | null; sortOrder: number; isActive: boolean };
+export type DemoStockMove = { id: string; at: string; variantId: string; productName: string; variantTitle: string; type: string; quantity: number; onHandAfter: number; reason: string | null };
+export type DemoThemeVersion = { id: string; version: number; createdAt: string; config: ThemeConfig };
+/** The store's design: the live (published) look is `theme`; this holds the editor's draft and history. */
+export type DemoDesign = { templateKey: string; draft: ThemeConfig; versions: DemoThemeVersion[]; saved: Record<string, ThemeConfig> };
 
 export type DemoState = {
+  /** Shape version: sandboxes from an older shape are replaced with a fresh one. */
+  v: number;
   id: string;
   createdAt: number;
   lastSeen: number;
@@ -43,8 +67,10 @@ export type DemoState = {
   shopperSignedIn: boolean;
   storeOnline: boolean;
   theme: ThemeConfig;
-  categories: typeof DEMO_CATEGORIES;
+  design: DemoDesign;
+  categories: DemoCategory[];
   brands: typeof DEMO_BRANDS;
+  collections: DemoCollection[];
   products: DemoProduct[];
   customers: DemoCustomer[];
   orders: DemoOrder[];
@@ -54,8 +80,19 @@ export type DemoState = {
   reviews: DemoReview[];
   cart: { items: { variantId: string; quantity: number }[]; couponCode: string | null };
   activity: DemoActivity[];
+  stockMoves: DemoStockMove[];
+  zones: DemoZone[];
+  methods: DemoMethod[];
+  riders: DemoRider[];
+  roles: DemoStaffRole[];
+  staff: DemoStaff[];
+  tickets: DemoTicket[];
+  settings: DemoSettings;
+  payment: DemoPayment;
   seq: number;
 };
+
+export const DEMO_STATE_VERSION = 2;
 
 /*
  * Storage. Locally: this process's memory. In production on serverless hosts
