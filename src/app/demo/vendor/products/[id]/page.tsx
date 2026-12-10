@@ -1,34 +1,14 @@
 import { notFound } from "next/navigation";
-import { ExternalLink } from "lucide-react";
+import { EditProductView } from "@/app/vendor/(dashboard)/products/view";
+import { demoProductDraft, demoTaxonomy } from "@/server/demo/vendor-views";
 import { requireDemo } from "../../../gate";
-import { PageHeader } from "@/components/ui/primitives";
-import { Button } from "@/components/ui/button";
-import { DemoProductEditor } from "./editor";
 
-export const metadata = { title: "Product" };
+export const metadata = { title: "Edit product" };
 
-export default async function DemoProductPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function DemoEditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const s = await requireDemo(`/demo/vendor/products/${id}`, "vendor");
-  const p = s.products.find((x) => x.id === id);
-  if (!p) notFound();
-  return (
-    <>
-      <PageHeader
-        back={{ href: "/demo/vendor/products", label: "Products" }}
-        title={p.name}
-        description={p.shortDescription}
-        actions={
-          p.status === "ACTIVE" ? (
-            <Button variant="secondary" asChild>
-              <a href={`/demo/store/products/${p.slug}`} target="_blank" rel="noreferrer">
-                View in store <ExternalLink />
-              </a>
-            </Button>
-          ) : undefined
-        }
-      />
-      <DemoProductEditor key={JSON.stringify(p.variants)} id={p.id} status={p.status} isFeatured={p.isFeatured} variants={p.variants.map((v) => ({ id: v.id, title: v.title, priceMinor: v.priceMinor, onHand: v.onHand, reserved: v.reserved }))} />
-    </>
-  );
+  const draft = demoProductDraft(s, id);
+  if (!draft) notFound();
+  return <EditProductView base="/demo/vendor" draft={draft} currency="NGN" taxonomy={demoTaxonomy(s)} storeUrl="/demo/store" canEdit readOnlyReason="" />;
 }
