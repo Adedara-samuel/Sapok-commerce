@@ -22,6 +22,8 @@ if (process.env.SKIP_DB_MIGRATE === "1") {
   console.log("SKIP_DB_MIGRATE=1: not applying migrations.");
 } else if (direct) {
   run("pnpm", ["exec", "prisma", "migrate", "deploy"], { ...process.env, DATABASE_URL: direct });
+  // Store addresses follow ROOT_DOMAIN: stores saved under an earlier domain are moved to it.
+  run("node", ["scripts/sync-store-hosts.mjs"], { ...process.env, DATABASE_URL: direct });
   // First-deploy convenience: RUN_SEED=1 creates plans, settings and the Super Admin.
   // The seed never overwrites existing rows or an existing admin, so re-runs are harmless.
   // A password must be supplied so none is ever printed into build logs.
